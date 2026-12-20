@@ -49,7 +49,7 @@ export const RegisterView = ({ navigate, onRegister }: RegisterViewProps) => {
     setLoading(true);
     window.setTimeout(() => {
       setLoading(false);
-      notify('Compte créé ! 3 crédits-temps de bienvenue vous ont été offerts.');
+      notify('Compte créé ! Enseignez une première heure pour gagner vos 60 premiers SkillCoins.');
       onRegister();
     }, 800);
   };
@@ -59,7 +59,7 @@ export const RegisterView = ({ navigate, onRegister }: RegisterViewProps) => {
       navigate={navigate}
       heading="Rejoignez la communauté d'entraide étudiante"
       text="Enseignez ce que vous maîtrisez, apprenez ce qui vous manque. Votre temps a de la valeur."
-      bullets={['3 crédits-temps offerts à l’inscription', 'Profil vérifié par votre université', 'Gratuit, sans publicité']}
+      bullets={['1 heure enseignée = 60 SkillCoins', 'Profil vérifié par votre université', 'Gratuit, sans publicité']}
     >
       <h1 className="text-2xl font-extrabold text-ink-900">Créer un compte étudiant</h1>
       <p className="mt-1 text-sm text-slate-500">Quelques secondes suffisent pour commencer.</p>

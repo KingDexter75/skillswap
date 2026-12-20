@@ -1,4 +1,5 @@
 import type { SessionStatus } from '@/types/skillswap';
+import { STATUS_LABEL } from '@/domain/sessionFlow';
 
 const MONTHS_SHORT = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'] as const;
 
@@ -33,9 +34,17 @@ export const relativeTime = (minutesAgo: number): string => {
 
 export const cx = (...classes: Array<string | false | null | undefined>): string => classes.filter(Boolean).join(' ');
 
-export const SESSION_STATUS: Record<SessionStatus, { label: string; tone: string }> = {
-  upcoming: { label: 'À venir', tone: 'bg-brand-100 text-brand-700' },
-  ongoing: { label: 'En cours', tone: 'bg-emerald-100 text-emerald-700' },
-  completed: { label: 'Terminée', tone: 'bg-slate-100 text-slate-600' },
-  cancelled: { label: 'Annulée', tone: 'bg-red-100 text-red-700' },
+const STATUS_TONE: Record<SessionStatus, string> = {
+  pending: 'bg-amber-100 text-amber-700',
+  accepted: 'bg-sky-100 text-sky-700',
+  declined: 'bg-slate-100 text-slate-600',
+  confirmed: 'bg-brand-100 text-brand-700',
+  ongoing: 'bg-emerald-100 text-emerald-700',
+  completed: 'bg-slate-100 text-slate-600',
+  cancelled: 'bg-red-100 text-red-700',
+  disputed: 'bg-orange-100 text-orange-700',
 };
+
+export const statusBadge = (status: SessionStatus) => ({ label: STATUS_LABEL[status], tone: STATUS_TONE[status] });
+
+export const coins = (amount: number): string => `${integerFr(amount)} SkillCoins`;

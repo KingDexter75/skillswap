@@ -1,6 +1,6 @@
 import { useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { SESSION_STATUS, cx, shortDate } from '@/lib/format';
+import { cx, shortDate, statusBadge } from '@/lib/format';
 
 export const AdminSessionsPage = () => {
   const { sessions } = useAppData();
@@ -14,7 +14,7 @@ export const AdminSessionsPage = () => {
           </thead>
           <tbody>
             {sessions.map((s) => {
-              const st = SESSION_STATUS[s.status];
+              const st = statusBadge(s.status);
               return (
                 <tr key={s.id} className="hover:bg-base-200/60">
                   <td><p className="font-semibold text-ink-900">{s.subject}</p><p className="text-xs text-slate-500">{s.topic}</p></td>

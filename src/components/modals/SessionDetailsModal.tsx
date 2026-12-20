@@ -1,67 +1,43 @@
-import { CalendarDays, Clock3, Coins, MapPin, Video, StickyNote, GraduationCap } from 'lucide-react';
-import type { SessionItem } from '@/types/skillswap';
+import { CalendarDays, Clock3, Coins, GraduationCap, MapPin, StickyNote, Video } from 'lucide-react';
+import { ME } from '@/data/mockData';
+import { isPaid, sessionCost } from '@/domain/wallet';
 import { Modal } from '@/components/ui/Modal';
 import { Avatar } from '@/components/ui/Avatar';
 import { SubjectIcon } from '@/components/ui/SubjectIcon';
 import { useAppData } from '@/context/AppData';
-import { useToast } from '@/components/ui/Toast';
-import { SESSION_STATUS, decimalFr, longDate } from '@/lib/format';
+import { coins, longDate, statusBadge } from '@/lib/format';
+import { SessionActions } from './SessionActions';
 
-export const SessionDetailsModal = ({ session, onClose }: { session: SessionItem | null; onClose: () => void }) => {
-  const { updateSessionStatus } = useAppData();
-  const { notify } = useToast();
+export const SessionDetailsModal = ({ sessionId, onClose }: { sessionId: string | null; onClose: () => void }) => {
+  const { sessions, ledger } = useAppData();
+  const session = sessions.find((s) => s.id === sessionId);
   if (!session) return null;
 
-  const status = SESSION_STATUS[session.status];
+  const status = statusBadge(session.status);
   const remote = session.mode === 'Distanciel';
+  const isTutor = session.tutorId === ME;
+  const cost = coins(sessionCost(session.hours));
+  const payment = isPaid(ledger, session.id)
+    ? `${isTutor ? '+' : '-'}${cost} (transférés)`
+    : `${cost} ${isTutor ? 'à gagner' : 'à dépenser'} après validation des deux participants`;
+  const validation = session.status === 'completed' && `Validée par le tuteur : ${session.validatedBy.tutor ? 'oui' : 'non'} · par l'apprenant : ${session.validatedBy.learner ? 'oui' : 'non'}`;
 
   const rows = [
     { icon: CalendarDays, label: 'Date', value: longDate(session.date) },
-    { icon: Clock3, label: 'Créneau', value: `${session.startTime} – ${session.endTime}` },
+    { icon: Clock3, label: 'Créneau', value: `${session.startTime} – ${session.endTime} (${session.hours} h)` },
     { icon: remote ? Video : MapPin, label: remote ? 'Lien de visio' : 'Lieu', value: session.location },
-    { icon: Coins, label: 'Crédits-temps', value: `${decimalFr(session.credits)} crédit${session.credits > 1 ? 's' : ''} ${session.role === 'tutor' ? 'gagnés' : 'dépensés'}` },
+    { icon: Coins, label: 'SkillCoins', value: payment },
   ];
 
   return (
     <Modal
       open
       onClose={onClose}
-      title="Détails de la session"
+      title="Détails de la séance"
       footer={
         <>
-          {session.status === 'upcoming' && (
-            <button
-              type="button"
-              className="btn btn-ghost text-error"
-              onClick={() => {
-                updateSessionStatus(session.id, 'cancelled');
-                notify('La session a été annulée. Votre partenaire a été prévenu.', 'info');
-                onClose();
-              }}
-            >
-              Annuler la session
-            </button>
-          )}
-          {session.status === 'ongoing' && (
-            <button
-              type="button"
-              className="btn btn-outline"
-              onClick={() => {
-                updateSessionStatus(session.id, 'completed');
-                notify('Session marquée comme terminée. Les crédits ont été transférés.');
-                onClose();
-              }}
-            >
-              Terminer la session
-            </button>
-          )}
-          {remote && session.status !== 'cancelled' && session.status !== 'completed' ? (
-            <button type="button" className="btn btn-primary" onClick={() => notify('Ouverture de la salle de visioconférence…', 'info')}>
-              <Video className="size-4" aria-hidden="true" /> Rejoindre
-            </button>
-          ) : (
-            <button type="button" className="btn btn-primary" onClick={onClose}>Fermer</button>
-          )}
+          <SessionActions session={session} />
+          <button type="button" className="btn btn-ghost" onClick={onClose}>Fermer</button>
         </>
       }
     >
@@ -80,7 +56,7 @@ export const SessionDetailsModal = ({ session, onClose }: { session: SessionItem
           <p className="text-sm font-semibold text-ink-900">{session.partnerName}</p>
           <p className="flex items-center gap-1 text-xs text-slate-500">
             <GraduationCap className="size-3.5" aria-hidden="true" />
-            {session.role === 'tutor' ? 'Vous êtes le tuteur' : 'Vous êtes l’apprenant'}
+            {isTutor ? 'Vous êtes le tuteur' : 'Vous êtes l’apprenant'}
           </p>
         </div>
       </div>
@@ -96,6 +72,8 @@ export const SessionDetailsModal = ({ session, onClose }: { session: SessionItem
         ))}
       </dl>
 
+      {validation && <p className="mt-4 rounded-xl bg-base-200 p-3 text-sm text-slate-600">{validation}</p>}
+      {session.status === 'disputed' && <p className="mt-4 rounded-xl bg-orange-50 p-3 text-sm text-orange-800">Séance contestée : aucun transfert tant que l'administrateur n'a pas tranché.</p>}
       {session.notes && (
         <div className="mt-4 flex gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
           <StickyNote className="size-4 shrink-0" aria-hidden="true" />

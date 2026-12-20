@@ -5,7 +5,7 @@ import { StudentIllustration } from '@/components/ui/StudentIllustration';
 
 const PILLARS: { icon: LucideIcon; title: string }[] = [
   { icon: Users, title: 'Tutorat entre pairs' },
-  { icon: Clock3, title: 'Crédits-temps (1h = 1 crédit)' },
+  { icon: Clock3, title: 'SkillCoins (1 h = 60)' },
   { icon: BookOpen, title: 'Ressources pédagogiques' },
   { icon: Award, title: 'Notation & badges' },
 ];
@@ -27,7 +27,7 @@ export const Hero = ({ navigate }: Props) => (
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">
             Partagez ce que vous maîtrisez, apprenez ce qui vous manque. Sur SkillSwap, le temps est la seule monnaie :
-            <strong className="font-semibold text-ink-900"> 1 heure de tutorat = 1 crédit-temps</strong>.
+            <strong className="font-semibold text-ink-900"> 1 heure de tutorat = 60 SkillCoins</strong>.
           </p>
 
           <ul className="mt-8 grid gap-3 sm:grid-cols-2">
@@ -71,7 +71,7 @@ export const Hero = ({ navigate }: Props) => (
               <Coins className="size-5" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-sm font-bold text-ink-900">+1 crédit-temps</p>
+              <p className="text-sm font-bold text-ink-900">+60 SkillCoins</p>
               <p className="text-xs text-slate-500">Session React terminée</p>
             </div>
           </div>

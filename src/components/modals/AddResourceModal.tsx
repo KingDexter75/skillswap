@@ -2,14 +2,14 @@ import { useRef, useState, type DragEvent, type FormEvent } from 'react';
 import { FileUp, FileText, X } from 'lucide-react';
 import type { ResourceFileType } from '@/types/skillswap';
 import { Modal } from '@/components/ui/Modal';
-import { useAppData } from '@/context/AppData';
+import { uid, useAppData } from '@/context/AppData';
 import { useToast } from '@/components/ui/Toast';
 import { subjectsList } from '@/data/mockData';
 
 const ACCEPTED: Record<string, ResourceFileType> = { pdf: 'PDF', docx: 'DOCX', doc: 'DOCX', pptx: 'PPTX' };
 
 export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
-  const { addResource } = useAppData();
+  const { dispatch } = useAppData();
   const { notify } = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -56,7 +56,8 @@ export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: ()
     }
     const ext = file.name.split('.').pop()?.toLowerCase() ?? 'pdf';
     const sizeMb = Math.max(0.1, Math.round((file.size / (1024 * 1024)) * 10) / 10);
-    addResource({
+    dispatch({ type: 'resource/add', resource: {
+      id: uid('rs'),
       title: title.trim() || file.name,
       subject,
       author: 'Dexter D.',
@@ -67,7 +68,7 @@ export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: ()
       downloads: 0,
       uploadedAt: '2026-12-20',
       description: description.trim() || 'Ressource partagée par la communauté SkillSwap.',
-    });
+    } });
     notify('Ressource publiée. Merci pour votre contribution !');
     reset();
     onClose();

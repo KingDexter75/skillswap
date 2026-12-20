@@ -8,7 +8,7 @@ const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: UserPlus, title: 'Créez votre profil', text: 'Inscrivez-vous avec votre email universitaire et listez ce que vous savez faire et ce que vous voulez apprendre.' },
   { icon: Search, title: 'Trouvez un partenaire', text: 'Notre moteur de matching vous propose les étudiants les plus compatibles selon la matière, le niveau et vos disponibilités.' },
   { icon: CalendarCheck, title: 'Planifiez une session', text: 'En présentiel à la bibliothèque ou en distanciel : choisissez le créneau qui vous convient.' },
-  { icon: Coins, title: 'Échangez vos crédits', text: 'Chaque heure enseignée vous rapporte 1 crédit, que vous dépensez pour apprendre à votre tour.' },
+  { icon: Coins, title: 'Échangez vos SkillCoins', text: 'Chaque heure enseignée vous rapporte 60 SkillCoins, que vous dépensez pour apprendre à votre tour. Ce n’est pas de l’argent réel.' },
 ];
 
 interface Props {
@@ -22,7 +22,7 @@ export const LandingSections = ({ navigate }: Props) => (
         {[
           ['2 847', 'Étudiants inscrits'],
           ['1 563', 'Sessions réalisées'],
-          ['4 290', 'Crédits échangés'],
+          ['2 925', 'Heures de tutorat'],
           ['4,7 / 5', 'Satisfaction moyenne'],
         ].map(([value, label]) => (
           <div key={label} className="text-center">
@@ -90,7 +90,7 @@ export const LandingSections = ({ navigate }: Props) => (
           <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-ink-900">Né sur les bancs de l'Université de Douala</h2>
           <p className="mt-4 leading-relaxed text-slate-600">
             SkillSwap est né d'un constat simple : chaque étudiant possède une compétence qui peut aider un autre.
-            Nous avons conçu une plateforme où l'entraide est valorisée, traçable et équitable grâce aux crédits-temps.
+            Nous avons conçu une plateforme où l'entraide est valorisée, traçable et équitable grâce aux SkillCoins.
           </p>
           <ul className="mt-6 space-y-3">
             {['Profils vérifiés par email universitaire', 'Modération active des contenus et des signalements', 'Gratuit pour tous les étudiants'].map((item) => (
@@ -102,7 +102,7 @@ export const LandingSections = ({ navigate }: Props) => (
         </div>
         <div className="sidebar-gradient rounded-3xl p-8 text-white sm:p-10">
           <h3 className="text-2xl font-extrabold">Prêt à rejoindre la communauté ?</h3>
-          <p className="mt-2 text-slate-300">Recevez 3 crédits-temps de bienvenue dès votre inscription.</p>
+          <p className="mt-2 text-slate-300">Enseignez ce que vous savez, gagnez des SkillCoins, apprenez ce qui vous manque.</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <button type="button" className="btn btn-primary" onClick={() => navigate('register')}>Créer mon compte</button>
             <button type="button" className="btn border-white/20 bg-white/10 text-white hover:bg-white/20" onClick={() => navigate('login')}>J'ai déjà un compte</button>

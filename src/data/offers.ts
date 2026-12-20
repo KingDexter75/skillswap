@@ -12,7 +12,6 @@ export const tutoringOffers: TutoringOffer[] = [
     mode: 'Distanciel',
     institution: 'Université de Yaoundé I',
     availabilityLabel: 'Soirs de semaine',
-    matchScore: 96,
     description: 'Analyse, équations différentielles et probabilités. Exercices corrigés fournis.',
   },
   {
@@ -24,7 +23,6 @@ export const tutoringOffers: TutoringOffer[] = [
     mode: 'Présentiel',
     institution: 'Université de Douala',
     availabilityLabel: 'Week-end',
-    matchScore: 91,
     description: 'Vocabulaire IT, rédaction de rapports et préparation aux soutenances en anglais.',
   },
   {
@@ -36,7 +34,6 @@ export const tutoringOffers: TutoringOffer[] = [
     mode: 'Distanciel',
     institution: 'Université de Ngaoundéré',
     availabilityLabel: 'Après-midi',
-    matchScore: 84,
     description: 'Initiation à Figma, wireframes et principes d’accessibilité.',
   },
   {
@@ -48,7 +45,6 @@ export const tutoringOffers: TutoringOffer[] = [
     mode: 'Présentiel',
     institution: 'Université de Douala',
     availabilityLabel: 'Soirs de semaine',
-    matchScore: 62,
     description: 'Bilan, compte de résultat et écritures de clôture.',
   },
   {
@@ -60,7 +56,6 @@ export const tutoringOffers: TutoringOffer[] = [
     mode: 'Distanciel',
     institution: 'Université de Dschang',
     availabilityLabel: 'Week-end',
-    matchScore: 88,
     description: 'Je cherche quelqu’un pour m’initier à NumPy et Matplotlib pour mes TP de physique.',
   },
   {
@@ -72,7 +67,6 @@ export const tutoringOffers: TutoringOffer[] = [
     mode: 'Présentiel',
     institution: 'Université de Douala',
     availabilityLabel: 'Soirs de semaine',
-    matchScore: 93,
     description: 'Besoin d’aide sur les jointures et la modélisation relationnelle.',
   },
   {
@@ -84,7 +78,6 @@ export const tutoringOffers: TutoringOffer[] = [
     mode: 'Distanciel',
     institution: 'Université de Ngaoundéré',
     availabilityLabel: 'Après-midi',
-    matchScore: 79,
     description: 'Révision des tris et de la complexité avant les examens de janvier.',
   },
 ];

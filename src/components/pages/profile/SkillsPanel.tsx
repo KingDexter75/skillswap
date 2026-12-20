@@ -1,18 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import type { Skill, SkillLevel, SubjectIcon as SubjectIconKey } from '@/types/skillswap';
-import { useAppData } from '@/context/AppData';
+import type { Skill, SkillLevel } from '@/types/skillswap';
+import { TOPICS } from '@/data/mockData';
+import { uid, useAppData } from '@/context/AppData';
 import { LevelBadge } from '@/components/ui/LevelBadge';
 import { SubjectIcon } from '@/components/ui/SubjectIcon';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
 
 type SkillList = 'offers' | 'wants';
-
-const DOMAINS: Record<SubjectIconKey, string> = {
-  code: 'Informatique', math: 'Mathématiques', database: 'Bases de données', language: 'Langues',
-  design: 'Design', network: 'Réseaux', physics: 'Physique', finance: 'Finance',
-};
 
 const COLUMNS: { list: SkillList; title: string; subtitle: string }[] = [
   { list: 'offers', title: 'Compétences que je propose', subtitle: 'Ce que vous pouvez enseigner' },
@@ -36,12 +32,13 @@ export const SkillsPanel = () => {
   const [target, setTarget] = useState<SkillList | null>(null);
   const [name, setName] = useState('');
   const [level, setLevel] = useState<SkillLevel>('Intermédiaire');
-  const [icon, setIcon] = useState<SubjectIconKey>('code');
+  const [topic, setTopic] = useState(TOPICS[0]!.id);
 
   const save = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!target || !name.trim()) return;
-    data.addSkill(target, { name: name.trim(), level, icon });
+    const icon = TOPICS.find((t) => t.id === topic)?.icon ?? 'code';
+    data.dispatch({ type: 'skill/add', list: target, skill: { id: uid('sk'), name: name.trim(), topic, level, icon } });
     notify(`Compétence « ${name.trim()} » ajoutée.`);
     setName('');
     setTarget(null);
@@ -64,7 +61,7 @@ export const SkillsPanel = () => {
             <p className="mt-6 rounded-xl border border-dashed border-base-300 p-6 text-center text-sm text-slate-500">Aucune compétence pour le moment. Cliquez sur + pour en ajouter.</p>
           ) : (
             <ul className="mt-4 space-y-2">
-              {data[list].map((s) => <SkillRow key={s.id} skill={s} onRemove={() => data.removeSkill(list, s.id)} />)}
+              {data[list].map((s) => <SkillRow key={s.id} skill={s} onRemove={() => data.dispatch({ type: 'skill/remove', list, id: s.id })} />)}
             </ul>
           )}
         </section>
@@ -89,8 +86,8 @@ export const SkillsPanel = () => {
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
               <span className="mb-1.5 block text-sm font-semibold">Domaine</span>
-              <select className="select w-full" value={icon} onChange={(e) => setIcon(e.target.value as SubjectIconKey)}>
-                {Object.entries(DOMAINS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              <select className="select w-full" value={topic} onChange={(e) => setTopic(e.target.value)}>
+                {TOPICS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
               </select>
             </label>
             <label className="block">

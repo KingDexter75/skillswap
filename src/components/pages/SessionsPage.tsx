@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { CalendarX2, Plus } from 'lucide-react';
-import type { SessionItem, SessionStatus } from '@/types/skillswap';
+import { inGroup, type StatusGroup } from '@/domain/sessionFlow';
 import { useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Tabs } from '@/components/ui/Tabs';
@@ -11,7 +11,7 @@ import { SessionDetailsModal } from '@/components/modals/SessionDetailsModal';
 import { PlanSessionModal } from '@/components/modals/PlanSessionModal';
 import { useSimulatedLoading } from '@/hooks/useSimulatedLoading';
 
-const EMPTY_COPY: Record<SessionStatus, { title: string; description: string }> = {
+const EMPTY_COPY: Record<StatusGroup, { title: string; description: string }> = {
   upcoming: { title: 'Aucune session à venir', description: 'Planifiez une session avec un partenaire pour la voir ici.' },
   ongoing: { title: 'Aucune session en cours', description: 'Les sessions démarrées apparaîtront ici en temps réel.' },
   completed: { title: 'Aucune session terminée', description: 'Votre historique de sessions s’affichera ici.' },
@@ -20,21 +20,17 @@ const EMPTY_COPY: Record<SessionStatus, { title: string; description: string }> 
 
 export const SessionsPage = () => {
   const { sessions } = useAppData();
-  const [tab, setTab] = useState<SessionStatus>('upcoming');
-  const [selected, setSelected] = useState<SessionItem | null>(null);
+  const [tab, setTab] = useState<StatusGroup>('upcoming');
+  const [selected, setSelected] = useState<string | null>(null);
   const [planOpen, setPlanOpen] = useState(false);
   const loading = useSimulatedLoading(`sessions-${tab}`, 350);
 
-  const counts = useMemo(() => {
-    const base: Record<SessionStatus, number> = { upcoming: 0, ongoing: 0, completed: 0, cancelled: 0 };
-    sessions.forEach((s) => { base[s.status] += 1; });
-    return base;
-  }, [sessions]);
+  const count = (group: StatusGroup) => sessions.filter((s) => inGroup(s.status, group)).length;
 
   const list = useMemo(
     () =>
       sessions
-        .filter((s) => s.status === tab)
+        .filter((s) => inGroup(s.status, tab))
         .sort((a, b) => (tab === 'upcoming' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date))),
     [sessions, tab],
   );
@@ -51,15 +47,15 @@ export const SessionsPage = () => {
         }
       />
 
-      <Tabs<SessionStatus>
+      <Tabs<StatusGroup>
         ariaLabel="Statut des sessions"
         active={tab}
         onChange={setTab}
         items={[
-          { id: 'upcoming', label: 'À venir', count: counts.upcoming },
-          { id: 'ongoing', label: 'En cours', count: counts.ongoing },
-          { id: 'completed', label: 'Terminées', count: counts.completed },
-          { id: 'cancelled', label: 'Annulées', count: counts.cancelled },
+          { id: 'upcoming', label: 'À venir', count: count('upcoming') },
+          { id: 'ongoing', label: 'En cours', count: count('ongoing') },
+          { id: 'completed', label: 'Terminées', count: count('completed') },
+          { id: 'cancelled', label: 'Annulées', count: count('cancelled') },
         ]}
       />
 
@@ -75,12 +71,12 @@ export const SessionsPage = () => {
           />
         ) : (
           <div className="space-y-3">
-            {list.map((s) => <SessionCard key={s.id} session={s} onDetails={setSelected} />)}
+            {list.map((s) => <SessionCard key={s.id} session={s} onDetails={(s) => setSelected(s.id)} />)}
           </div>
         )}
       </div>
 
-      <SessionDetailsModal session={selected} onClose={() => setSelected(null)} />
+      <SessionDetailsModal sessionId={selected} onClose={() => setSelected(null)} />
       <PlanSessionModal open={planOpen} onClose={() => setPlanOpen(false)} />
     </>
   );

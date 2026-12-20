@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { RotateCcw, Search, SearchX, Sparkles } from 'lucide-react';
 import type { TutoringOffer } from '@/types/skillswap';
 import { institutionsList, tutoringOffers } from '@/data/mockData';
@@ -10,6 +10,10 @@ import { ExchangeRequestModal } from '@/components/modals/ExchangeRequestModal';
 import { useSimulatedLoading } from '@/hooks/useSimulatedLoading';
 import { cx } from '@/lib/format';
 import { ProfileCard } from './matching/ProfileCard';
+import { CycleCard } from './matching/CycleCard';
+import { useMatching } from '@/hooks/useMatching';
+
+const RECOMMENDED_MIN = 75;
 
 type MatchTab = 'recommendations' | 'offers' | 'requests';
 
@@ -33,27 +37,28 @@ export const MatchingPage = () => {
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [requested, setRequested] = useState<TutoringOffer | null>(null);
   const loading = useSimulatedLoading(`matching-${tab}`, 400);
+  const { matchOf, cycles, weights } = useMatching();
+  const scoreOf = (o: TutoringOffer) => matchOf(o.student.id)?.score ?? 0;
+  const inTab = (o: TutoringOffer, t: MatchTab) => (t === 'offers' ? o.kind === 'offer' : t === 'requests' ? o.kind === 'request' : o.kind === 'offer' && scoreOf(o) >= RECOMMENDED_MIN);
 
   const setFilter = (key: keyof Filters, value: string) => setFilters((f) => ({ ...f, [key]: value }));
   const activeCount = Object.values(filters).filter(Boolean).length;
 
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return tutoringOffers
-      .filter((o) => (tab === 'offers' ? o.kind === 'offer' : tab === 'requests' ? o.kind === 'request' : o.matchScore >= 80))
+  const q = query.trim().toLowerCase();
+  const results = tutoringOffers
+      .filter((o) => inTab(o, tab))
       .filter((o) => !q || [o.subject, o.student.fullName, o.student.field, ...o.student.offers.map((s) => s.name)].some((v) => v.toLowerCase().includes(q)))
       .filter((o) => !filters.subject || o.subject === filters.subject)
       .filter((o) => !filters.level || o.level === filters.level)
       .filter((o) => !filters.mode || o.mode === filters.mode)
       .filter((o) => !filters.institution || o.institution === filters.institution)
       .filter((o) => !filters.availability || o.availabilityLabel === filters.availability)
-      .sort((a, b) => b.matchScore - a.matchScore);
-  }, [tab, query, filters]);
+    .sort((a, b) => scoreOf(b) - scoreOf(a));
 
   const counts = {
-    recommendations: tutoringOffers.filter((o) => o.matchScore >= 80).length,
-    offers: tutoringOffers.filter((o) => o.kind === 'offer').length,
-    requests: tutoringOffers.filter((o) => o.kind === 'request').length,
+    recommendations: tutoringOffers.filter((o) => inTab(o, 'recommendations')).length,
+    offers: tutoringOffers.filter((o) => inTab(o, 'offers')).length,
+    requests: tutoringOffers.filter((o) => inTab(o, 'requests')).length,
   };
 
   const selectClass = (active: boolean) => cx('select select-sm w-full', active && 'border-brand-600 bg-brand-50 font-semibold text-brand-700');
@@ -96,8 +101,13 @@ export const MatchingPage = () => {
       {tab === 'recommendations' && !loading && results.length > 0 && (
         <p className="mt-4 flex items-center gap-2 text-sm text-slate-500">
           <Sparkles className="size-4 text-brand-600" aria-hidden="true" />
-          Sélection basée sur vos compétences recherchées : Mathématiques, Anglais technique, Design.
+          Offres dont le score de compatibilité atteint {RECOMMENDED_MIN} %, calculé sur 6 critères pondérés.
         </p>
+      )}
+      {tab === 'recommendations' && !loading && cycles.length > 0 && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          {cycles.map((c) => <CycleCard key={c.map((s) => s.learner.id).join('-')} steps={c} />)}
+        </div>
       )}
 
       <div className="mt-4" role="tabpanel" aria-live="polite">
@@ -115,7 +125,10 @@ export const MatchingPage = () => {
           />
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {results.map((o) => <ProfileCard key={o.id} offer={o} onRequest={setRequested} />)}
+            {results.map((o) => {
+              const m = matchOf(o.student.id)!;
+              return <ProfileCard key={o.id} offer={o} score={m.score} details={m.details} weights={weights} onRequest={setRequested} />;
+            })}
           </div>
         )}
       </div>

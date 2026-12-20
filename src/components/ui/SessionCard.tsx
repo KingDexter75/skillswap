@@ -3,6 +3,7 @@ import type { SessionItem } from '@/types/skillswap';
 import { SubjectIcon } from './SubjectIcon';
 import { Avatar } from './Avatar';
 import { cx, dateBadge } from '@/lib/format';
+import { ME } from '@/data/mockData';
 
 interface SessionCardProps {
   session: SessionItem;
@@ -36,7 +37,7 @@ export const SessionCard = ({ session, onDetails, compact = false }: SessionCard
           {!compact && (
             <span className="inline-flex items-center gap-1.5">
               <Avatar initials={session.partnerInitials} size="xs" />
-              {session.role === 'tutor' ? 'avec' : 'par'} {session.partnerName}
+              {session.tutorId === ME ? 'avec' : 'par'} {session.partnerName}
             </span>
           )}
         </div>

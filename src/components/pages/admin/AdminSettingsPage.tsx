@@ -1,26 +1,20 @@
 import { useState } from 'react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useToast } from '@/components/ui/Toast';
+import { WeightsForm } from './WeightsForm';
 
 export const AdminSettingsPage = () => {
   const { notify } = useToast();
-  const [welcomeCredits, setWelcomeCredits] = useState(3);
   const [requireUnivEmail, setRequireUnivEmail] = useState(true);
   const [autoModeration, setAutoModeration] = useState(true);
   return (
     <>
       <PageHeader title="Paramètres" subtitle="Configuration générale de la plateforme." />
+      <WeightsForm />
       <form
-        className="card-surface max-w-2xl divide-y divide-base-300"
+        className="card-surface mt-6 max-w-2xl divide-y divide-base-300"
         onSubmit={(e) => { e.preventDefault(); notify('Paramètres enregistrés.'); }}
       >
-        <label className="flex items-center justify-between gap-4 p-5">
-          <span>
-            <span className="block font-semibold text-ink-900">Crédits de bienvenue</span>
-            <span className="block text-sm text-slate-500">Offerts à chaque nouvel inscrit.</span>
-          </span>
-          <input type="number" min={0} max={10} className="input input-sm w-20" value={welcomeCredits} onChange={(e) => setWelcomeCredits(Number(e.target.value))} />
-        </label>
         <label className="flex cursor-pointer items-center justify-between gap-4 p-5">
           <span>
             <span className="block font-semibold text-ink-900">Email universitaire obligatoire</span>
