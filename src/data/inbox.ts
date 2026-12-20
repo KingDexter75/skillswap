@@ -46,6 +46,7 @@ export const notifications: NotificationItem[] = [
 export const conversations: ConversationItem[] = [
   {
     id: 'cv-1',
+    partnerId: 'stu-003',
     name: 'Yann K.',
     initials: 'YK',
     lastMessage: 'Est-ce qu’on peut décaler à 18h30 ?',
@@ -60,6 +61,7 @@ export const conversations: ConversationItem[] = [
   },
   {
     id: 'cv-2',
+    partnerId: 'stu-002',
     name: 'Marie T.',
     initials: 'MT',
     lastMessage: 'Parfait, à mercredi à la bibliothèque.',
@@ -72,6 +74,7 @@ export const conversations: ConversationItem[] = [
   },
   {
     id: 'cv-3',
+    partnerId: 'stu-004',
     name: 'Aïcha B.',
     initials: 'AB',
     lastMessage: 'Je t’envoie le lien Figma.',

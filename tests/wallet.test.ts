@@ -6,7 +6,7 @@ import { canTransition, nextStatuses } from '@/domain/sessionFlow';
 const session = (id: string, tutorId: string, learnerId: string, hours: number, over: Partial<SessionItem> = {}): SessionItem => ({
   id, subject: 'Python', topic: '', icon: 'code', partnerId: '', partnerName: '', partnerInitials: '', tutorId, learnerId,
   date: '2026-12-20', startTime: '10:00', endTime: '11:00', mode: 'Distanciel', location: '', hours,
-  status: 'completed', validatedBy: { tutor: true, learner: true }, ...over,
+  status: 'completed', validatedBy: { tutor: true, learner: true }, requestedBy: learnerId, ...over,
 });
 
 const settle = (ledger: Ledger, s: SessionItem): Ledger => {

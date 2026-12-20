@@ -1,5 +1,4 @@
 import type { TutoringOffer } from '@/types/skillswap';
-
 import { aicha, grace, marie, paul, yann } from './peers';
 
 export const tutoringOffers: TutoringOffer[] = [
@@ -13,6 +12,8 @@ export const tutoringOffers: TutoringOffer[] = [
     institution: 'Université de Yaoundé I',
     availabilityLabel: 'Soirs de semaine',
     description: 'Analyse, équations différentielles et probabilités. Exercices corrigés fournis.',
+    hours: 1,
+    rate: 60,
   },
   {
     id: 'of-2',
@@ -24,6 +25,8 @@ export const tutoringOffers: TutoringOffer[] = [
     institution: 'Université de Douala',
     availabilityLabel: 'Week-end',
     description: 'Vocabulaire IT, rédaction de rapports et préparation aux soutenances en anglais.',
+    hours: 1,
+    rate: 60,
   },
   {
     id: 'of-3',
@@ -35,6 +38,8 @@ export const tutoringOffers: TutoringOffer[] = [
     institution: 'Université de Ngaoundéré',
     availabilityLabel: 'Après-midi',
     description: 'Initiation à Figma, wireframes et principes d’accessibilité.',
+    hours: 1,
+    rate: 60,
   },
   {
     id: 'of-4',
@@ -46,6 +51,8 @@ export const tutoringOffers: TutoringOffer[] = [
     institution: 'Université de Douala',
     availabilityLabel: 'Soirs de semaine',
     description: 'Bilan, compte de résultat et écritures de clôture.',
+    hours: 1,
+    rate: 60,
   },
   {
     id: 'rq-1',
@@ -57,6 +64,8 @@ export const tutoringOffers: TutoringOffer[] = [
     institution: 'Université de Dschang',
     availabilityLabel: 'Week-end',
     description: 'Je cherche quelqu’un pour m’initier à NumPy et Matplotlib pour mes TP de physique.',
+    hours: 1,
+    rate: 60,
   },
   {
     id: 'rq-2',
@@ -68,6 +77,8 @@ export const tutoringOffers: TutoringOffer[] = [
     institution: 'Université de Douala',
     availabilityLabel: 'Soirs de semaine',
     description: 'Besoin d’aide sur les jointures et la modélisation relationnelle.',
+    hours: 1,
+    rate: 60,
   },
   {
     id: 'rq-3',
@@ -79,6 +90,8 @@ export const tutoringOffers: TutoringOffer[] = [
     institution: 'Université de Ngaoundéré',
     availabilityLabel: 'Après-midi',
     description: 'Révision des tris et de la complexité avant les examens de janvier.',
+    hours: 1,
+    rate: 60,
   },
 ];
 

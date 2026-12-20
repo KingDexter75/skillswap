@@ -1,6 +1,6 @@
 import { Wallet, BookOpen, CalendarDays, CircleHelp, FileStack, Flag, LayoutDashboard, LineChart, MessageSquare, Settings, ShieldCheck, User, Users, UsersRound, type LucideIcon } from 'lucide-react';
 import type { AppRoute, UserRole } from '@/types/skillswap';
-import { adminReports, conversations } from '@/data/mockData';
+import { useAppData } from '@/context/AppData';
 import { useWallet } from '@/hooks/useWallet';
 import { COINS_PER_HOUR } from '@/domain/wallet';
 import { Logo } from '@/components/ui/Logo';
@@ -10,16 +10,15 @@ interface NavItem {
   route: AppRoute;
   label: string;
   icon: LucideIcon;
-  badge?: number;
 }
 
 const STUDENT_NAV: NavItem[] = [
   { route: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
   { route: 'matching', label: 'Matchings', icon: UsersRound },
-  { route: 'sessions', label: 'Mes sessions', icon: CalendarDays },
+  { route: 'sessions', label: 'Réservations', icon: CalendarDays },
   { route: 'wallet', label: 'Portefeuille', icon: Wallet },
   { route: 'resources', label: 'Ressources', icon: BookOpen },
-  { route: 'messages', label: 'Messages', icon: MessageSquare, badge: conversations.reduce((s, c) => s + c.unread, 0) },
+  { route: 'messages', label: 'Messages', icon: MessageSquare },
   { route: 'profile', label: 'Mon profil', icon: User },
 ];
 
@@ -28,7 +27,7 @@ const ADMIN_NAV: NavItem[] = [
   { route: 'admin-users', label: 'Utilisateurs', icon: Users },
   { route: 'admin-content', label: 'Contenus & Ressources', icon: FileStack },
   { route: 'admin-sessions', label: 'Sessions', icon: CalendarDays },
-  { route: 'admin-reports', label: 'Signalements', icon: Flag, badge: adminReports.length },
+  { route: 'admin-reports', label: 'Signalements', icon: Flag },
   { route: 'admin-stats', label: 'Statistiques', icon: LineChart },
   { route: 'admin-settings', label: 'Paramètres', icon: Settings },
 ];
@@ -42,6 +41,8 @@ interface SidebarProps {
 
 export const Sidebar = ({ route, role, go, onHelp }: SidebarProps) => {
   const wallet = useWallet();
+  const { conversations, reports } = useAppData();
+  const badges: Partial<Record<AppRoute, number>> = { messages: conversations.reduce((s, c) => s + c.unread, 0), 'admin-reports': reports.length };
   return (
   <aside className="sidebar-gradient flex min-h-full w-72 flex-col px-4 py-6 text-slate-300" aria-label="Navigation principale">
     <div className="px-2">
@@ -56,7 +57,8 @@ export const Sidebar = ({ route, role, go, onHelp }: SidebarProps) => {
     <nav className="mt-8 flex-1">
       <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Menu</p>
       <ul className="space-y-1">
-        {(role === 'admin' ? ADMIN_NAV : STUDENT_NAV).map(({ route: r, label, icon: Icon, badge }) => {
+        {(role === 'admin' ? ADMIN_NAV : STUDENT_NAV).map(({ route: r, label, icon: Icon }) => {
+          const badge = badges[r];
           const active = route === r;
           return (
             <li key={r}>

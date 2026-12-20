@@ -2,7 +2,7 @@ import type { SessionItem, Student } from '@/types/skillswap';
 import { ME } from './student';
 import { aicha, grace, marie, paul, yann } from './peers';
 
-type SessionSeed = Omit<SessionItem, 'partnerId' | 'partnerName' | 'partnerInitials' | 'tutorId' | 'learnerId' | 'validatedBy'> & {
+type SessionSeed = Omit<SessionItem, 'partnerId' | 'partnerName' | 'partnerInitials' | 'tutorId' | 'learnerId' | 'validatedBy' | 'requestedBy'> & {
   partner: Student;
   asTutor: boolean;
 };
@@ -14,6 +14,7 @@ const session = ({ partner, asTutor, ...s }: SessionSeed): SessionItem => ({
   partnerInitials: partner.initials,
   tutorId: asTutor ? ME : partner.id,
   learnerId: asTutor ? partner.id : ME,
+  requestedBy: asTutor ? partner.id : ME,
   validatedBy: { tutor: s.status === 'completed', learner: s.status === 'completed' },
 });
 

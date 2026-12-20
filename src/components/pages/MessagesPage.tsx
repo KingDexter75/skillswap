@@ -1,55 +1,47 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowLeft, MessageSquare, Send } from 'lucide-react';
-import type { ConversationItem } from '@/types/skillswap';
-import { conversations as initialConversations } from '@/data/mockData';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Flag, MessageSquare } from 'lucide-react';
+import type { Attachment } from '@/types/skillswap';
+import { uid, useAppData } from '@/context/AppData';
+import { usePartner } from '@/hooks/usePartner';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Avatar } from '@/components/ui/Avatar';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ReportModal } from '@/components/modals/ReportModal';
 import { cx, relativeTime } from '@/lib/format';
+import { MessageBubble } from './messages/MessageBubble';
+import { Composer } from './messages/Composer';
 
 export const MessagesPage = () => {
-  const [convs, setConvs] = useState<ConversationItem[]>(initialConversations);
-  const [activeId, setActiveId] = useState<string | null>(initialConversations[0]?.id ?? null);
+  const { conversations, dispatch } = useAppData();
+  const partner = usePartner();
+  const [activeId, setActiveId] = useState<string | null>(conversations[0]?.id ?? null);
   const [mobileThread, setMobileThread] = useState(false);
-  const [draft, setDraft] = useState('');
+  const [reporting, setReporting] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
-
-  const active = convs.find((c) => c.id === activeId) ?? null;
+  const active = conversations.find((c) => c.id === activeId) ?? null;
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: 'end' });
-  }, [active?.messages.length, activeId]);
+    endRef.current?.scrollIntoView?.({ block: 'end' });
+    if (active?.unread) dispatch({ type: 'conversation/read', id: active.id });
+  }, [active?.messages.length, active?.unread, active?.id, dispatch]);
 
-  const open = (id: string) => {
-    setActiveId(id);
-    setMobileThread(true);
-    setConvs((list) => list.map((c) => (c.id === id ? { ...c, unread: 0 } : c)));
-  };
-
-  const send = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const text = draft.trim();
-    if (!text || !active) return;
+  const send = (text: string, attachment?: Attachment) => {
+    if (!active) return;
     const time = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-    setConvs((list) =>
-      list.map((c) =>
-        c.id === active.id
-          ? { ...c, lastMessage: text, minutesAgo: 0, messages: [...c.messages, { id: `m-${Date.now()}`, fromMe: true, text, time }] }
-          : c,
-      ),
-    );
-    setDraft('');
+    dispatch({ type: 'message/send', conversationId: active.id, message: { id: uid('m'), fromMe: true, text, time, attachment } });
+    partner.reply(active.id, active.name);
   };
 
   return (
     <>
-      <PageHeader title="Messages" subtitle="Échangez avec vos partenaires de tutorat." />
+      <PageHeader title="Messages" subtitle="Discutez avec vos partenaires avant et après vos séances." />
       <div className="card-surface grid h-[calc(100vh-13rem)] min-h-[28rem] overflow-hidden md:grid-cols-[18rem_1fr]">
-        <aside className={cx('border-r border-base-300', mobileThread && 'hidden md:block')} aria-label="Conversations">
-          <ul className="divide-y divide-base-300 overflow-y-auto">
-            {convs.map((c) => (
+        <aside className={cx('overflow-y-auto border-r border-base-300', mobileThread && 'hidden md:block')} aria-label="Conversations">
+          {conversations.length === 0 && <p className="p-4 text-sm text-slate-500">Aucune conversation. Réservez une séance pour contacter un partenaire.</p>}
+          <ul className="divide-y divide-base-300">
+            {conversations.map((c) => (
               <li key={c.id}>
-                <button type="button" onClick={() => open(c.id)} className={cx('flex w-full items-center gap-3 p-4 text-left transition hover:bg-base-200', c.id === activeId && 'bg-brand-50')} aria-current={c.id === activeId ? 'true' : undefined}>
+                <button type="button" onClick={() => { setActiveId(c.id); setMobileThread(true); }} className={cx('flex w-full items-center gap-3 p-4 text-left transition hover:bg-base-200', c.id === activeId && 'bg-brand-50')} aria-current={c.id === activeId ? 'true' : undefined}>
                   <Avatar initials={c.initials} size="sm" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
@@ -73,23 +65,16 @@ export const MessagesPage = () => {
                   <ArrowLeft className="size-4" />
                 </button>
                 <Avatar initials={active.initials} size="sm" online />
-                <p className="font-semibold text-ink-900">{active.name}</p>
+                <p className="flex-1 font-semibold text-ink-900">{active.name}</p>
+                <button type="button" className="btn btn-ghost btn-xs text-slate-500" onClick={() => setReporting(true)}>
+                  <Flag className="size-3.5" aria-hidden="true" /> Signaler
+                </button>
               </header>
               <div className="flex-1 space-y-3 overflow-y-auto bg-base-200/50 p-4">
-                {active.messages.map((m) => (
-                  <div key={m.id} className={cx('chat', m.fromMe ? 'chat-end' : 'chat-start')}>
-                    <div className={cx('chat-bubble text-sm', m.fromMe ? 'bg-brand-700 text-white' : 'border border-base-300 bg-base-100 text-ink-900')}>{m.text}</div>
-                    <div className="chat-footer mt-0.5 text-[11px] text-slate-400">{m.time}</div>
-                  </div>
-                ))}
+                {active.messages.map((m) => <MessageBubble key={m.id} message={m} />)}
                 <div ref={endRef} />
               </div>
-              <form onSubmit={send} className="flex gap-2 border-t border-base-300 p-3">
-                <input className="input flex-1" placeholder="Écrire un message…" value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Votre message" />
-                <button type="submit" className="btn btn-primary btn-square" disabled={!draft.trim()} aria-label="Envoyer">
-                  <Send className="size-4" />
-                </button>
-              </form>
+              <Composer conversationId={active.id} onSend={send} />
             </>
           ) : (
             <div className="grid flex-1 place-items-center p-6">
@@ -98,6 +83,7 @@ export const MessagesPage = () => {
           )}
         </section>
       </div>
+      {reporting && active && <ReportModal target={`Conversation avec ${active.name}`} onClose={() => setReporting(false)} />}
     </>
   );
 };

@@ -16,7 +16,7 @@ export const SessionDetailsModal = ({ sessionId, onClose }: { sessionId: string 
   const status = statusBadge(session.status);
   const remote = session.mode === 'Distanciel';
   const isTutor = session.tutorId === ME;
-  const cost = coins(sessionCost(session.hours));
+  const cost = coins(sessionCost(session.hours, session.rate));
   const payment = isPaid(ledger, session.id)
     ? `${isTutor ? '+' : '-'}${cost} (transférés)`
     : `${cost} ${isTutor ? 'à gagner' : 'à dépenser'} après validation des deux participants`;

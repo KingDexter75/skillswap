@@ -85,6 +85,8 @@ export interface TutoringOffer {
   institution: string;
   availabilityLabel: string;
   description: string;
+  hours: number;
+  rate: number;
 }
 
 export interface SessionItem {
@@ -103,8 +105,11 @@ export interface SessionItem {
   mode: SessionMode;
   location: string;
   hours: number;
+  rate?: number;
   status: SessionStatus;
   validatedBy: { tutor: boolean; learner: boolean };
+  requestedBy: string;
+  myRating?: Record<RatingCriterion, number>;
   notes?: string;
 }
 
@@ -177,12 +182,17 @@ export type AppRoute =
   | 'dashboard' | 'matching' | 'profile' | 'sessions' | 'wallet' | 'resources' | 'messages'
   | 'admin' | 'admin-users' | 'admin-content' | 'admin-sessions' | 'admin-reports' | 'admin-stats' | 'admin-settings';
 
+export interface Attachment { name: string; kind: 'pdf' | 'image' | 'document'; size: number; url?: string }
+
+export interface ChatMessage { id: string; fromMe: boolean; text: string; time: string; attachment?: Attachment }
+
 export interface ConversationItem {
   id: string;
+  partnerId: string;
   name: string;
   initials: string;
   lastMessage: string;
   minutesAgo: number;
   unread: number;
-  messages: { id: string; fromMe: boolean; text: string; time: string }[];
+  messages: ChatMessage[];
 }

@@ -25,7 +25,7 @@ export const HistoryPanel = () => {
                 <p className="text-sm font-semibold text-ink-900">{s.subject} · {s.topic}</p>
                 <p className="text-xs text-slate-500">{taught ? 'Enseigné à' : 'Appris avec'} {s.partnerName} · {shortDate(s.date)} · {s.hours} h</p>
               </div>
-              <span className={cx('text-sm font-bold', taught ? 'text-success' : 'text-error')}>{taught ? '+' : '-'}{coins(sessionCost(s.hours))}</span>
+              <span className={cx('text-sm font-bold', taught ? 'text-success' : 'text-error')}>{taught ? '+' : '-'}{coins(sessionCost(s.hours, s.rate))}</span>
             </li>
           );
         })}

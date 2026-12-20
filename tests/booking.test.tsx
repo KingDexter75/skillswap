@@ -1,0 +1,52 @@
+import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import { validateBooking } from '@/domain/booking';
+import { BookingModal } from '@/components/modals/BookingModal';
+import { SessionsPage } from '@/components/pages/SessionsPage';
+import { tutoringOffers } from '@/data/mockData';
+import { renderWithProviders } from './render';
+
+describe('règles de réservation', () => {
+  it('impose une date future cohérente avec le créneau choisi', () => {
+    expect(validateBooking('Week-end', '2026-12-26', '2026-12-20')).toBeNull();
+    expect(validateBooking('Week-end', '2026-12-23', '2026-12-20')).toMatch(/samedi ou un dimanche/);
+    expect(validateBooking('Soir', '2026-12-26', '2026-12-20')).toMatch(/semaine/);
+    expect(validateBooking('Soir', '2026-12-19', '2026-12-20')).toMatch(/postérieure/);
+    expect(validateBooking('Nuit', '2026-12-22', '2026-12-20')).toMatch(/créneau/);
+  });
+});
+
+describe('parcours de réservation', () => {
+  it("offre, profil, disponibilités, date, demande, acceptation puis confirmation", async () => {
+    vi.useFakeTimers();
+    const marie = tutoringOffers.find((o) => o.id === 'of-1')!;
+    renderWithProviders(
+      <>
+        <BookingModal offer={marie} onClose={() => {}} />
+        <SessionsPage />
+      </>,
+    );
+    const dialog = screen.getAllByRole('dialog')[0]!;
+    expect(within(dialog).getByText('60 SkillCoins')).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Continuer' }));
+    expect(within(dialog).getByText('Marie Tchamba')).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Continuer' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /Week-end/ }));
+    fireEvent.change(within(dialog).getByLabelText('Date'), { target: { value: '2026-12-26' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Continuer' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Envoyer la demande' }));
+
+    await act(() => vi.advanceTimersByTimeAsync(400));
+    expect(screen.getByRole('tab', { name: /Demandes envoyées/ })).toHaveTextContent('2');
+    await act(() => vi.advanceTimersByTimeAsync(1600));
+    fireEvent.click(screen.getByRole('tab', { name: /Demandes envoyées/ }));
+    await act(() => vi.advanceTimersByTimeAsync(400));
+    expect(screen.getAllByText('Acceptée')).toHaveLength(2);
+    const calendarBefore = screen.getByRole('tab', { name: /Calendrier/ }).textContent;
+    fireEvent.click(screen.getByRole('button', { name: /Détails de la session Mathématiques appliquées du 26/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmer la réservation' }));
+    expect(screen.getByRole('tab', { name: /Demandes envoyées/ })).toHaveTextContent('1');
+    expect(screen.getByRole('tab', { name: /Calendrier/ }).textContent).not.toBe(calendarBefore);
+    vi.useRealTimers();
+  });
+});

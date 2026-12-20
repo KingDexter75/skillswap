@@ -29,7 +29,7 @@ const PAGE_TITLES: Record<AppRoute, string> = {
   dashboard: 'Tableau de bord',
   matching: 'Matchings',
   profile: 'Mon profil',
-  sessions: 'Mes sessions',
+  sessions: 'Réservations',
   wallet: 'Portefeuille SkillCoins',
   resources: 'Ressources',
   messages: 'Messages',

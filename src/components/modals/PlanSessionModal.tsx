@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import type { SessionMode, SubjectIcon } from '@/types/skillswap';
+import type { SessionItem, SessionMode, SubjectIcon } from '@/types/skillswap';
 import { Modal } from '@/components/ui/Modal';
 import { uid, useAppData } from '@/context/AppData';
+import { usePartner } from '@/hooks/usePartner';
 import { ME, peers } from '@/data/mockData';
 import { canAfford, COINS_PER_HOUR, sessionCost } from '@/domain/wallet';
 import { coins } from '@/lib/format';
@@ -26,6 +27,7 @@ const toMinutes = (t: string) => {
 
 export const PlanSessionModal = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
   const { dispatch, ledger } = useAppData();
+  const partner = usePartner();
   const { notify } = useToast();
   const [subjectLabel, setSubjectLabel] = useState(SUBJECTS[0]!.label);
   const [partnerId, setPartnerId] = useState(peers[0]!.id);
@@ -55,12 +57,13 @@ export const PlanSessionModal = ({ open, onClose }: { open: boolean; onClose: ()
       return;
     }
     const p = peers.find((x) => x.id === partnerId) ?? peers[0]!;
-    dispatch({ type: 'session/add', session: {
+    const session: SessionItem = {
       id: uid('se'),
       partnerId: p.id,
       tutorId: role === 'tutor' ? ME : p.id,
       learnerId: role === 'tutor' ? p.id : ME,
       validatedBy: { tutor: false, learner: false },
+      requestedBy: ME,
       subject: subj.label,
       topic: topic.trim() || 'Séance de révision',
       icon: subj.icon,
@@ -73,7 +76,9 @@ export const PlanSessionModal = ({ open, onClose }: { open: boolean; onClose: ()
       location: mode === 'Distanciel' ? `meet.skillswap.cm/${subj.icon}-${date}` : 'Présentiel (Bibliothèque)',
       hours,
       status: 'pending',
-    } });
+    };
+    dispatch({ type: 'session/add', session });
+    partner.accept(session);
     notify(`Demande envoyée à ${p.shortName} : elle apparaît en attente.`);
     setTopic('');
     onClose();
@@ -83,7 +88,7 @@ export const PlanSessionModal = ({ open, onClose }: { open: boolean; onClose: ()
     <Modal
       open={open}
       onClose={onClose}
-      title="Planifier une session"
+      title="Planifier une séance"
       description={`1 heure de tutorat = ${COINS_PER_HOUR} SkillCoins, transférés après validation.`}
       size="lg"
       footer={

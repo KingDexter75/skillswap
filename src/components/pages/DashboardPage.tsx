@@ -25,7 +25,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ListSkeleton } from '@/components/ui/Skeleton';
 import { Avatar } from '@/components/ui/Avatar';
 import { SessionDetailsModal } from '@/components/modals/SessionDetailsModal';
-import { QuickActionModal } from '@/components/modals/QuickActionModal';
+import { OfferModal } from '@/components/modals/OfferModal';
 import { AddResourceModal } from '@/components/modals/AddResourceModal';
 import { useSimulatedLoading } from '@/hooks/useSimulatedLoading';
 import { decimalFr, integerFr, shortDate } from '@/lib/format';
@@ -145,7 +145,7 @@ export const DashboardPage = ({ navigate }: { navigate: (route: AppRoute) => voi
       </div>
 
       <SessionDetailsModal sessionId={selected} onClose={() => setSelected(null)} />
-      <QuickActionModal kind={quickKind} onClose={() => setQuickKind(null)} />
+      {quickKind && <OfferModal kind={quickKind} onClose={() => setQuickKind(null)} />}
       <AddResourceModal open={resourceOpen} onClose={() => setResourceOpen(false)} />
     </>
   );

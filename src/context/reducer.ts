@@ -1,10 +1,12 @@
-import type { Profile, ResourceItem, Review, SessionItem, SessionStatus, Skill } from '@/types/skillswap';
+import type { Profile, RatingCriterion, ResourceItem, Review, SessionItem, SessionStatus, Skill } from '@/types/skillswap';
 import { gradeTest } from '@/domain/skillTest';
+import { isCompleteRating } from '@/domain/rating';
+import { socialReducer, type SocialAction, type SocialState } from './socialReducer';
 import { canTransition } from '@/domain/sessionFlow';
 import { settleSession, type Ledger } from '@/domain/wallet';
 import { validateWeights, type Weights } from '@/domain/matching';
 
-export interface AppState {
+export interface AppState extends SocialState {
   profile: Profile;
   reviews: Review[];
   sessions: SessionItem[];
@@ -18,6 +20,9 @@ export interface AppState {
 export type SkillList = 'offers' | 'wants';
 
 export type Action =
+  | SocialAction
+  | { type: 'session/rate'; id: string; criteria: Record<RatingCriterion, number> }
+  | { type: 'review/receive'; review: Review; sessionId: string }
   | { type: 'session/add'; session: SessionItem }
   | { type: 'session/status'; id: string; status: SessionStatus }
   | { type: 'session/validate'; id: string; by: 'tutor' | 'learner' }
@@ -69,14 +74,22 @@ export const reducer = (state: AppState, action: Action): AppState => {
     case 'profile/update':
       return { ...state, profile: { ...state.profile, ...action.profile } };
     case 'account/register':
-      return { ...state, profile: action.profile, reviews: [], sessions: [], ledger: Object.freeze([]), offers: [], wants: [] };
+      return { ...state, profile: action.profile, reviews: [], sessions: [], ledger: Object.freeze([]), offers: [], wants: [], conversations: [], notifications: [] };
     case 'account/demo':
       return action.state;
     case 'skill/update':
       return { ...state, [action.list]: state[action.list].map((s) => (s.id === action.skill.id ? { ...action.skill, validation: s.topic === action.skill.topic ? s.validation : 'declared' } : s)) };
     case 'skill/evaluate':
       return mapSkill(state, action.id, (s) => (s.validation === 'declared' && gradeTest(s.topic, action.answers).passed ? { ...s, validation: 'evaluated' } : s));
+    case 'session/rate':
+      return updateSession(state, action.id, (s) => (s.status === 'completed' && !s.myRating && isCompleteRating(action.criteria) ? { ...s, myRating: action.criteria } : null));
+    case 'review/receive': {
+      const done = state.sessions.some((s) => s.id === action.sessionId && s.status === 'completed');
+      return done && !state.reviews.some((r) => r.id === action.review.id) ? { ...state, reviews: [action.review, ...state.reviews] } : state;
+    }
     case 'skill/request-certification':
       return mapSkill(state, action.id, (s) => (s.validation === 'evaluated' ? { ...s, certificationRequested: true } : s));
+    default:
+      return socialReducer(state, action);
   }
 };
