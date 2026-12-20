@@ -11,9 +11,9 @@ export interface CycleStep {
 }
 
 export const useMatching = () => {
-  const { offers, wants, weights } = useAppData();
+  const { offers, wants, weights, profile } = useAppData();
   return useMemo(() => {
-    const me = toMatchProfile(currentStudent, offers, wants);
+    const me = toMatchProfile({ ...currentStudent, ...profile }, offers, wants);
     const profiles = new Map<string, MatchProfile>([[me.id, me], ...peers.map((p) => [p.id, toMatchProfile(p)] as const)]);
     const students = new Map<string, Student>([[me.id, currentStudent], ...peers.map((p) => [p.id, p] as const)]);
     const matches = peers
@@ -31,5 +31,5 @@ export const useMatching = () => {
     );
     const byId = new Map(matches.map((m) => [m.student.id, m]));
     return { matches, cycles, matchOf: (id: string) => byId.get(id), weights };
-  }, [offers, wants, weights]);
+  }, [offers, wants, weights, profile]);
 };

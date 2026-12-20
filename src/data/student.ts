@@ -1,4 +1,10 @@
-import type { Student } from '@/types/skillswap';
+import type { Profile, Review, Student } from '@/types/skillswap';
+import { skill } from './catalog';
+
+const review = (id: string, author: string, authorInitials: string, [teaching, punctuality, clarity, commitment, mastery]: number[], comment: string, date: string, subject: string): Review => ({
+  id, author, authorInitials, comment, date, subject,
+  criteria: { teaching: teaching!, punctuality: punctuality!, clarity: clarity!, commitment: commitment!, mastery: mastery! },
+});
 
 export const currentStudent: Student = {
   id: 'stu-001',
@@ -7,6 +13,7 @@ export const currentStudent: Student = {
   initials: 'DD',
   email: 'dexter.dakleu@univ-douala.cm',
   university: 'Université de Douala',
+  faculty: 'École Nationale Supérieure Polytechnique',
   field: 'Génie Informatique',
   level: 'Master 1',
   city: 'Douala',
@@ -19,16 +26,16 @@ export const currentStudent: Student = {
   learningMode: 'Les deux',
   joinedAt: '2025-09-14',
   offers: [
-    { id: 'sk-1', name: 'Développement Web (React, TypeScript)', topic: 'web', level: 'Avancé', icon: 'code' },
-    { id: 'sk-2', name: 'Algorithmique & Structures de données', topic: 'algo', level: 'Avancé', icon: 'code' },
-    { id: 'sk-3', name: 'Bases de données SQL', topic: 'sql', level: 'Intermédiaire', icon: 'database' },
-    { id: 'sk-4', name: 'Réseaux informatiques', topic: 'reseaux', level: 'Intermédiaire', icon: 'network' },
+    skill('sk-1', 'Développement Web (React, TypeScript)', 'web', 'Avancé', { experience: '3 ans', availability: 'Soir', validation: 'evaluated' }),
+    skill('sk-2', 'Algorithmique & Structures de données', 'algo', 'Avancé', { experience: '2 ans', availability: 'Week-end', validation: 'certified' }),
+    skill('sk-3', 'Bases de données SQL', 'sql', 'Intermédiaire', { experience: '1 an', availability: 'Après-midi' }),
+    skill('sk-4', 'Réseaux informatiques', 'reseaux', 'Intermédiaire', { experience: '1 an', mode: 'Présentiel' }),
   ],
   wants: [
-    { id: 'sk-5', name: 'Mathématiques appliquées', topic: 'maths', level: 'Intermédiaire', icon: 'math' },
-    { id: 'sk-6', name: 'Anglais technique', topic: 'anglais', level: 'Débutant', icon: 'language' },
-    { id: 'sk-7', name: 'Design UI / UX', topic: 'design', level: 'Débutant', icon: 'design' },
-    { id: 'sk-8', name: 'Comptabilité de base', topic: 'compta', level: 'Débutant', icon: 'finance' },
+    skill('sk-5', 'Mathématiques appliquées', 'maths', 'Intermédiaire'),
+    skill('sk-6', 'Anglais technique', 'anglais', 'Débutant'),
+    skill('sk-7', 'Design UI / UX', 'design', 'Débutant'),
+    skill('sk-8', 'Comptabilité de base', 'compta', 'Débutant'),
   ],
   schedule: [
     { day: 'Lundi', slots: ['18:00 – 20:00'] },
@@ -40,33 +47,9 @@ export const currentStudent: Student = {
     { day: 'Dimanche', slots: [] },
   ],
   reviews: [
-    {
-      id: 'rv-1',
-      author: 'Marie Tchamba',
-      authorInitials: 'MT',
-      rating: 5,
-      comment: 'Explications très claires sur les hooks React. Dexter prend le temps de vérifier que tout est compris.',
-      date: '2026-12-12',
-      subject: 'React',
-    },
-    {
-      id: 'rv-2',
-      author: 'Yann Kamga',
-      authorInitials: 'YK',
-      rating: 5,
-      comment: 'Super session sur les arbres binaires, avec des exercices concrets. Je recommande.',
-      date: '2026-12-03',
-      subject: 'Algorithmique',
-    },
-    {
-      id: 'rv-3',
-      author: 'Aïcha Bello',
-      authorInitials: 'AB',
-      rating: 4,
-      comment: 'Bonne pédagogie, la session aurait pu être un peu plus longue pour les jointures SQL.',
-      date: '2026-11-21',
-      subject: 'SQL',
-    },
+    review('rv-1', 'Marie Tchamba', 'MT', [5, 5, 5, 5, 5], 'Explications très claires sur les hooks React. Dexter prend le temps de vérifier que tout est compris.', '2026-12-12', 'React'),
+    review('rv-2', 'Yann Kamga', 'YK', [5, 5, 4, 5, 5], 'Super session sur les arbres binaires, avec des exercices concrets. Je recommande.', '2026-12-03', 'Algorithmique'),
+    review('rv-3', 'Aïcha Bello', 'AB', [4, 4, 5, 4, 5], 'Bonne pédagogie, la session aurait pu être un peu plus longue pour les jointures SQL.', '2026-11-21', 'SQL'),
   ],
   badges: [
     { id: 'b-1', label: 'Tuteur confirmé', description: '20 sessions données', icon: 'award', earned: true },
@@ -79,3 +62,16 @@ export const currentStudent: Student = {
 };
 
 export const ME = currentStudent.id;
+
+export const demoProfile: Profile = {
+  fullName: currentStudent.fullName,
+  shortName: currentStudent.shortName,
+  initials: currentStudent.initials,
+  email: currentStudent.email,
+  university: currentStudent.university,
+  faculty: currentStudent.faculty,
+  field: currentStudent.field,
+  level: currentStudent.level,
+  city: currentStudent.city,
+  bio: currentStudent.bio,
+};

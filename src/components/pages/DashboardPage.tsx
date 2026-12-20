@@ -14,10 +14,10 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { AppRoute } from '@/types/skillswap';
-import { currentStudent } from '@/data/mockData';
 import { inGroup } from '@/domain/sessionFlow';
 import { useMatching } from '@/hooks/useMatching';
 import { useWallet } from '@/hooks/useWallet';
+import { useProfileStats } from '@/hooks/useProfileStats';
 import { useAppData } from '@/context/AppData';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { SessionCard } from '@/components/ui/SessionCard';
@@ -39,7 +39,8 @@ interface QuickAction {
 }
 
 export const DashboardPage = ({ navigate }: { navigate: (route: AppRoute) => void }) => {
-  const { sessions, offers, wants } = useAppData();
+  const { sessions, offers, wants, profile } = useAppData();
+  const stats = useProfileStats();
   const wallet = useWallet();
   const { matches } = useMatching();
   const loading = useSimulatedLoading('dashboard');
@@ -65,7 +66,7 @@ export const DashboardPage = ({ navigate }: { navigate: (route: AppRoute) => voi
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-ink-900 sm:text-[28px]">
-            Bonjour, {currentStudent.shortName} !
+            Bonjour, {profile.fullName.split(' ')[0]} !
             <Hand className="size-7 -rotate-12 text-amber-500" aria-hidden="true" />
           </h1>
           <p className="mt-1 text-sm text-slate-500">Voici un aperçu de votre activité sur SkillSwap.</p>
@@ -79,7 +80,7 @@ export const DashboardPage = ({ navigate }: { navigate: (route: AppRoute) => voi
         <KpiCard icon={Coins} value={integerFr(wallet.balance)} label="SkillCoins" tone="violet" hint={`+${integerFr(wallet.earned)} gagnés · -${integerFr(wallet.spent)} dépensés`} />
         <KpiCard icon={CalendarDays} value={String(upcoming.length)} label="Séances à venir" tone="sky" hint={upcoming[0] ? `Prochaine : ${shortDate(upcoming[0].date)}` : 'Aucune prévue'} />
         <KpiCard icon={BookOpen} value={String(offers.length + wants.length)} label="Compétences" tone="emerald" hint={`${offers.length} proposées · ${wants.length} recherchées`} />
-        <KpiCard icon={Star} value={`${decimalFr(currentStudent.rating)}`} label="Note moyenne" tone="amber" hint={`${currentStudent.reviewsCount} avis`} />
+        <KpiCard icon={Star} value={stats.reviewsCount ? decimalFr(stats.rating) : '—'} label="Note moyenne" tone="amber" hint={`${stats.reviewsCount} avis`} />
       </section>
 
       <section aria-labelledby="quick-actions-title" className="mt-8">

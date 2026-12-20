@@ -6,12 +6,21 @@ export type UserRole = 'student' | 'admin';
 export type ResourceFileType = 'PDF' | 'DOCX' | 'PPTX';
 export type SubjectIcon = 'code' | 'math' | 'database' | 'language' | 'physics' | 'design' | 'network' | 'finance';
 
+export type SkillValidation = 'declared' | 'evaluated' | 'certified';
+export type RatingCriterion = 'teaching' | 'punctuality' | 'clarity' | 'commitment' | 'mastery';
+
 export interface Skill {
   id: string;
   name: string;
   topic: string;
   level: SkillLevel;
   icon: SubjectIcon;
+  experience: string;
+  availability: string;
+  mode: LearningMode;
+  rate: number;
+  validation: SkillValidation;
+  certificationRequested?: boolean;
 }
 
 interface WeeklySlot {
@@ -19,11 +28,11 @@ interface WeeklySlot {
   slots: string[];
 }
 
-interface Review {
+export interface Review {
   id: string;
   author: string;
   authorInitials: string;
-  rating: number;
+  criteria: Record<RatingCriterion, number>;
   comment: string;
   date: string;
   subject: string;
@@ -44,10 +53,12 @@ export interface Student {
   initials: string;
   email: string;
   university: string;
+  faculty: string;
   field: string;
   level: string;
   city: string;
   bio: string;
+  photoUrl?: string;
   verified: boolean;
   rating: number;
   reviewsCount: number;
@@ -61,6 +72,8 @@ export interface Student {
   badges: Badge[];
   joinedAt: string;
 }
+
+export type Profile = Pick<Student, 'fullName' | 'shortName' | 'initials' | 'email' | 'university' | 'faculty' | 'field' | 'level' | 'city' | 'bio' | 'photoUrl'>;
 
 export interface TutoringOffer {
   id: string;

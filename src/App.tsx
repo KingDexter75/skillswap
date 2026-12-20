@@ -20,6 +20,7 @@ import { AdminReportsPage } from '@/components/pages/admin/AdminReportsPage';
 import { AdminStatsPage } from '@/components/pages/admin/AdminStatsPage';
 import { AdminSettingsPage } from '@/components/pages/admin/AdminSettingsPage';
 import { DemoSwitcher } from '@/components/layout/DemoSwitcher';
+import { initialState, useAppData } from '@/context/AppData';
 
 const PAGE_TITLES: Record<AppRoute, string> = {
   landing: 'Accueil',
@@ -43,6 +44,7 @@ const PAGE_TITLES: Record<AppRoute, string> = {
 
 export const App = () => {
   const [route, navigate] = useHashRoute();
+  const { dispatch } = useAppData();
   const [role, setRole] = useState<UserRole>(isAdminRoute(route) ? 'admin' : 'student');
 
   useEffect(() => {
@@ -77,8 +79,14 @@ export const App = () => {
 
   let content;
   if (route === 'landing') content = <LandingPage navigate={navigate} />;
-  else if (route === 'login') content = <LoginView navigate={navigate} onLogin={(r) => navigate(r === 'admin' ? 'admin' : 'dashboard')} />;
-  else if (route === 'register') content = <RegisterView navigate={navigate} onRegister={() => navigate('dashboard')} />;
+  else if (route === 'login') content = <LoginView navigate={navigate} onLogin={(r) => {
+    dispatch({ type: 'account/demo', state: initialState });
+    navigate(r === 'admin' ? 'admin' : 'dashboard');
+  }} />;
+  else if (route === 'register') content = <RegisterView navigate={navigate} onRegister={(profile) => {
+    dispatch({ type: 'account/register', profile });
+    navigate('profile');
+  }} />;
   else
     content = (
       <AppShell route={route} role={role} navigate={navigate} onRoleChange={changeRole} onLogout={() => navigate('login')}>

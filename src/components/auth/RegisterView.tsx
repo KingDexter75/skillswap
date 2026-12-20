@@ -1,56 +1,51 @@
-import { useState, type FormEvent } from 'react';
-import { Mail, User } from 'lucide-react';
-import type { AppRoute } from '@/types/skillswap';
-import { AuthSplitLayout } from './AuthSplitLayout';
-import { PasswordField } from './PasswordField';
+import { useMemo, useState, type FormEvent } from 'react';
+import { ArrowLeft, Mail, User } from 'lucide-react';
+import type { AppRoute, Profile } from '@/types/skillswap';
+import { toProfile, validateAccount, validateProfile, type AccountForm, type Errors, type ProfileForm } from '@/domain/registration';
 import { useToast } from '@/components/ui/Toast';
 import { cx } from '@/lib/format';
+import { AuthSplitLayout } from './AuthSplitLayout';
+import { PasswordField } from './PasswordField';
+import { TextField } from './TextField';
+import { RegisterProfileStep } from './RegisterProfileStep';
 
 interface RegisterViewProps {
   navigate: (route: AppRoute) => void;
-  onRegister: () => void;
+  onRegister: (profile: Profile) => void;
 }
 
-interface RegisterForm { fullName: string; email: string; password: string; confirm: string; terms: boolean }
-type RegisterErrors = Partial<Record<keyof RegisterForm, string>>;
-
-const UNIV_EMAIL_RE = /^[^\s@]+@[a-z0-9-]*univ[a-z0-9.-]*\.[a-z]{2,}$/i;
-
 const passwordStrength = (pwd: string): { score: number; label: string; tone: string } => {
-  let score = 0;
-  if (pwd.length >= 8) score++;
-  if (/[A-Z]/.test(pwd)) score++;
-  if (/\d/.test(pwd)) score++;
-  if (/[^A-Za-z0-9]/.test(pwd)) score++;
+  const score = [pwd.length >= 8, /[A-Z]/.test(pwd), /\d/.test(pwd), /[^A-Za-z0-9]/.test(pwd)].filter(Boolean).length;
   const labels = ['Très faible', 'Faible', 'Moyen', 'Bon', 'Excellent'] as const;
-  const tones = ['progress-error', 'progress-error', 'progress-warning', 'progress-success', 'progress-success'] as const;
-  return { score, label: labels[score] ?? 'Très faible', tone: tones[score] ?? 'progress-error' };
+  return { score, label: labels[score] ?? 'Très faible', tone: score < 2 ? 'progress-error' : score < 3 ? 'progress-warning' : 'progress-success' };
 };
 
 export const RegisterView = ({ navigate, onRegister }: RegisterViewProps) => {
-  const [form, setForm] = useState<RegisterForm>({ fullName: '', email: '', password: '', confirm: '', terms: false });
-  const [errors, setErrors] = useState<RegisterErrors>({});
+  const [step, setStep] = useState<1 | 2>(1);
+  const [account, setAccount] = useState<AccountForm>({ fullName: '', email: '', password: '', confirm: '' });
+  const [details, setDetails] = useState<ProfileForm>({ university: '', faculty: '', field: '', level: '', city: '', bio: '', terms: false });
+  const [photo, setPhoto] = useState<File | undefined>();
+  const [errors, setErrors] = useState<Errors<AccountForm & ProfileForm>>({});
   const [loading, setLoading] = useState(false);
   const { notify } = useToast();
 
-  const update = <K extends keyof RegisterForm>(key: K, value: RegisterForm[K]) => setForm((f) => ({ ...f, [key]: value }));
-  const strength = passwordStrength(form.password);
+  const setA = <K extends keyof AccountForm>(k: K, v: AccountForm[K]) => setAccount((f) => ({ ...f, [k]: v }));
+  const setD = <K extends keyof ProfileForm>(k: K, v: ProfileForm[K]) => setDetails((f) => ({ ...f, [k]: v }));
+  const strength = passwordStrength(account.password);
+  const photoUrl = useMemo(() => (photo && photo.type.startsWith('image/') ? URL.createObjectURL(photo) : undefined), [photo]);
+  const initials = account.fullName.trim().split(/\s+/).map((p) => p.charAt(0)).join('').slice(0, 2).toUpperCase();
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const next: RegisterErrors = {};
-    if (form.fullName.trim().split(/\s+/).length < 2) next.fullName = 'Indiquez votre prénom et votre nom.';
-    if (!UNIV_EMAIL_RE.test(form.email)) next.email = 'Utilisez votre email universitaire (ex. nom@univ-xxx.cm).';
-    if (form.password.length < 8) next.password = 'Au moins 8 caractères requis.';
-    if (form.confirm !== form.password || form.confirm === '') next.confirm = 'Les mots de passe ne correspondent pas.';
-    if (!form.terms) next.terms = 'Vous devez accepter les conditions pour continuer.';
+    const next = step === 1 ? validateAccount(account) : validateProfile(details, photo);
     setErrors(next);
     if (Object.keys(next).length > 0) return;
+    if (step === 1) return setStep(2);
     setLoading(true);
     window.setTimeout(() => {
       setLoading(false);
-      notify('Compte créé ! Enseignez une première heure pour gagner vos 60 premiers SkillCoins.');
-      onRegister();
+      notify('Compte créé ! Ajoutez vos compétences pour trouver vos premiers partenaires.');
+      onRegister(toProfile(account, details, photoUrl));
     }, 800);
   };
 
@@ -58,61 +53,41 @@ export const RegisterView = ({ navigate, onRegister }: RegisterViewProps) => {
     <AuthSplitLayout
       navigate={navigate}
       heading="Rejoignez la communauté d'entraide étudiante"
-      text="Enseignez ce que vous maîtrisez, apprenez ce qui vous manque. Votre temps a de la valeur."
+      text="Construisez votre identité académique : ce que vous savez enseigner, ce que vous voulez apprendre."
       bullets={['1 heure enseignée = 60 SkillCoins', 'Profil vérifié par votre université', 'Gratuit, sans publicité']}
     >
-      <h1 className="text-2xl font-extrabold text-ink-900">Créer un compte étudiant</h1>
-      <p className="mt-1 text-sm text-slate-500">Quelques secondes suffisent pour commencer.</p>
+      <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">Étape {step} sur 2 · {step === 1 ? 'Compte' : 'Profil étudiant'}</p>
+      <h1 className="mt-1 text-2xl font-extrabold text-ink-900">Créer un compte étudiant</h1>
+      <progress className="progress progress-primary mt-3 h-1.5 w-full" value={step} max={2} aria-label={`Étape ${step} sur 2`} />
 
-      <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
-        <div>
-          <label htmlFor="reg-name" className="mb-1.5 block text-sm font-semibold text-ink-900">Nom complet</label>
-          <label className={cx('input w-full', errors.fullName && 'input-error')}>
-            <User className="size-4 text-slate-400" aria-hidden="true" />
-            <input id="reg-name" autoComplete="name" placeholder="Ex. Dexter Dakleu" value={form.fullName} onChange={(e) => update('fullName', e.target.value)} aria-invalid={Boolean(errors.fullName)} aria-describedby={errors.fullName ? 'reg-name-err' : undefined} />
-          </label>
-          {errors.fullName && <p id="reg-name-err" className="mt-1 text-xs font-medium text-error">{errors.fullName}</p>}
-        </div>
-
-        <div>
-          <label htmlFor="reg-email" className="mb-1.5 block text-sm font-semibold text-ink-900">Email universitaire</label>
-          <label className={cx('input w-full', errors.email && 'input-error')}>
-            <Mail className="size-4 text-slate-400" aria-hidden="true" />
-            <input id="reg-email" type="email" autoComplete="email" placeholder="nom@univ-xxx.cm" value={form.email} onChange={(e) => update('email', e.target.value)} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'reg-email-err' : 'reg-email-hint'} />
-          </label>
-          {errors.email ? (
-            <p id="reg-email-err" className="mt-1 text-xs font-medium text-error">{errors.email}</p>
-          ) : (
-            <p id="reg-email-hint" className="mt-1 text-xs text-slate-400">Exemple : nom@univ-xxx.cm</p>
-          )}
-        </div>
-
-        <div>
-          <PasswordField label="Mot de passe" value={form.password} onChange={(v) => update('password', v)} error={errors.password} autoComplete="new-password" />
-          {form.password && (
-            <div className="mt-2 flex items-center gap-2">
-              <progress className={cx('progress h-1.5 flex-1', strength.tone)} value={strength.score} max={4} aria-label="Robustesse du mot de passe" />
-              <span className="text-xs font-medium text-slate-500">{strength.label}</span>
+      <form className="mt-6 space-y-4" onSubmit={submit} noValidate>
+        {step === 1 ? (
+          <>
+            <TextField label="Nom complet" value={account.fullName} onChange={(v) => setA('fullName', v)} error={errors.fullName} icon={<User className="size-4 text-slate-400" aria-hidden="true" />} placeholder="Ex. Sarah Nkoa" autoComplete="name" />
+            <TextField label="Email universitaire" type="email" value={account.email} onChange={(v) => setA('email', v)} error={errors.email} hint="Exemple : nom@univ-xxx.cm" icon={<Mail className="size-4 text-slate-400" aria-hidden="true" />} placeholder="nom@univ-xxx.cm" autoComplete="email" />
+            <div>
+              <PasswordField label="Mot de passe" value={account.password} onChange={(v) => setA('password', v)} error={errors.password} autoComplete="new-password" />
+              {account.password && (
+                <div className="mt-2 flex items-center gap-2">
+                  <progress className={cx('progress h-1.5 flex-1', strength.tone)} value={strength.score} max={4} aria-label="Robustesse du mot de passe" />
+                  <span className="text-xs font-medium text-slate-500">{strength.label}</span>
+                </div>
+              )}
             </div>
+            <PasswordField label="Confirmer le mot de passe" value={account.confirm} onChange={(v) => setA('confirm', v)} error={errors.confirm} autoComplete="new-password" />
+          </>
+        ) : (
+          <RegisterProfileStep form={details} errors={errors} update={setD} photoUrl={photoUrl} initials={initials} onPhoto={setPhoto} />
+        )}
+
+        <div className="flex gap-2">
+          {step === 2 && (
+            <button type="button" className="btn btn-ghost" onClick={() => setStep(1)}><ArrowLeft className="size-4" aria-hidden="true" /> Retour</button>
           )}
+          <button type="submit" className="btn btn-primary flex-1" disabled={loading}>
+            {loading ? <span className="loading loading-spinner loading-sm" aria-label="Création du compte" /> : step === 1 ? 'Continuer' : "S'inscrire"}
+          </button>
         </div>
-
-        <PasswordField label="Confirmer le mot de passe" value={form.confirm} onChange={(v) => update('confirm', v)} error={errors.confirm} autoComplete="new-password" />
-
-        <div>
-          <label className="flex cursor-pointer items-start gap-2.5 text-sm text-slate-600">
-            <input type="checkbox" className={cx('checkbox checkbox-primary checkbox-sm mt-0.5', errors.terms && 'checkbox-error')} checked={form.terms} onChange={(e) => update('terms', e.target.checked)} aria-invalid={Boolean(errors.terms)} />
-            <span>
-              J'accepte les <a href="#cgu" className="link font-semibold text-brand-700" onClick={(e) => e.preventDefault()}>conditions générales d'utilisation</a> et la{' '}
-              <a href="#confidentialite" className="link font-semibold text-brand-700" onClick={(e) => e.preventDefault()}>politique de confidentialité</a>.
-            </span>
-          </label>
-          {errors.terms && <p className="mt-1 text-xs font-medium text-error">{errors.terms}</p>}
-        </div>
-
-        <button type="submit" className="btn btn-primary w-full" disabled={loading}>
-          {loading ? <span className="loading loading-spinner loading-sm" aria-label="Création du compte" /> : "S'inscrire"}
-        </button>
       </form>
 
       <p className="mt-6 text-center text-sm text-slate-500">

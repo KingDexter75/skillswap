@@ -1,9 +1,12 @@
-import type { ResourceItem, SessionItem, SessionStatus, Skill } from '@/types/skillswap';
+import type { Profile, ResourceItem, Review, SessionItem, SessionStatus, Skill } from '@/types/skillswap';
+import { gradeTest } from '@/domain/skillTest';
 import { canTransition } from '@/domain/sessionFlow';
 import { settleSession, type Ledger } from '@/domain/wallet';
 import { validateWeights, type Weights } from '@/domain/matching';
 
 export interface AppState {
+  profile: Profile;
+  reviews: Review[];
   sessions: SessionItem[];
   ledger: Ledger;
   resources: ResourceItem[];
@@ -22,7 +25,18 @@ export type Action =
   | { type: 'resource/download'; id: string }
   | { type: 'skill/add'; list: SkillList; skill: Skill }
   | { type: 'skill/remove'; list: SkillList; id: string }
-  | { type: 'weights/set'; weights: Weights };
+  | { type: 'weights/set'; weights: Weights }
+  | { type: 'profile/update'; profile: Partial<Profile> }
+  | { type: 'account/register'; profile: Profile }
+  | { type: 'account/demo'; state: AppState }
+  | { type: 'skill/update'; list: SkillList; skill: Skill }
+  | { type: 'skill/evaluate'; id: string; answers: Record<string, string> }
+  | { type: 'skill/request-certification'; id: string };
+
+const mapSkill = (state: AppState, id: string, change: (s: Skill) => Skill): AppState => ({
+  ...state,
+  offers: state.offers.map((s) => (s.id === id ? change(s) : s)),
+});
 
 const updateSession = (state: AppState, id: string, change: (s: SessionItem) => SessionItem | null): AppState => {
   const current = state.sessions.find((s) => s.id === id);
@@ -47,10 +61,22 @@ export const reducer = (state: AppState, action: Action): AppState => {
     case 'resource/download':
       return { ...state, resources: state.resources.map((r) => (r.id === action.id ? { ...r, downloads: r.downloads + 1 } : r)) };
     case 'skill/add':
-      return { ...state, [action.list]: [...state[action.list], action.skill] };
+      return { ...state, [action.list]: [...state[action.list], { ...action.skill, validation: 'declared', certificationRequested: false }] };
     case 'skill/remove':
       return { ...state, [action.list]: state[action.list].filter((s) => s.id !== action.id) };
     case 'weights/set':
       return validateWeights(action.weights) ? state : { ...state, weights: action.weights };
+    case 'profile/update':
+      return { ...state, profile: { ...state.profile, ...action.profile } };
+    case 'account/register':
+      return { ...state, profile: action.profile, reviews: [], sessions: [], ledger: Object.freeze([]), offers: [], wants: [] };
+    case 'account/demo':
+      return action.state;
+    case 'skill/update':
+      return { ...state, [action.list]: state[action.list].map((s) => (s.id === action.skill.id ? { ...action.skill, validation: s.topic === action.skill.topic ? s.validation : 'declared' } : s)) };
+    case 'skill/evaluate':
+      return mapSkill(state, action.id, (s) => (s.validation === 'declared' && gradeTest(s.topic, action.answers).passed ? { ...s, validation: 'evaluated' } : s));
+    case 'skill/request-certification':
+      return mapSkill(state, action.id, (s) => (s.validation === 'evaluated' ? { ...s, certificationRequested: true } : s));
   }
 };
