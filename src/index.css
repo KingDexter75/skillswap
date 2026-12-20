@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: skillswap --default;
+  logs: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "skillswap";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: #ffffff;
+  --color-base-200: #f8fafc;
+  --color-base-300: #e2e8f0;
+  --color-base-content: #0f172a;
+
+  --color-primary: #5b21b6;
+  --color-primary-content: #ffffff;
+  --color-secondary: #6d28d9;
+  --color-secondary-content: #ffffff;
+  --color-accent: #f59e0b;
+  --color-accent-content: #1f1300;
+
+  --color-neutral: #0f172a;
+  --color-neutral-content: #e2e8f0;
+
+  --color-info: #2563eb;
+  --color-info-content: #ffffff;
+  --color-success: #059669;
+  --color-success-content: #ffffff;
+  --color-warning: #d97706;
+  --color-warning-content: #ffffff;
+  --color-error: #dc2626;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.75rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-brand-50: #f5f3ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-200: #ddd6fe;
+  --color-brand-500: #7c3aed;
+  --color-brand-600: #6d28d9;
+  --color-brand-700: #5b21b6;
+  --color-brand-800: #4c1d95;
+  --color-ink-900: #0f172a;
+  --color-ink-950: #1e1b4b;
+  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.04);
+  --shadow-lift: 0 10px 30px -12px rgb(91 33 182 / 0.25);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-base-200 text-base-content;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card-surface {
+    @apply rounded-xl border border-base-300 bg-base-100 shadow-card;
+  }
+  .sidebar-gradient {
+    background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
+  }
+  .hero-gradient {
+    background:
+      radial-gradient(60% 60% at 85% 20%, rgb(124 58 237 / 0.12) 0%, transparent 70%),
+      radial-gradient(40% 40% at 10% 90%, rgb(91 33 182 / 0.08) 0%, transparent 70%),
+      #ffffff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

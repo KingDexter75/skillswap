@@ -1,0 +1,132 @@
+import { useRef, useState, type DragEvent, type FormEvent } from 'react';
+import { FileUp, FileText, X } from 'lucide-react';
+import type { ResourceFileType } from '@/types/skillswap';
+import { Modal } from '@/components/ui/Modal';
+import { useAppData } from '@/context/AppData';
+import { useToast } from '@/components/ui/Toast';
+import { subjectsList } from '@/data/mockData';
+
+const ACCEPTED: Record<string, ResourceFileType> = { pdf: 'PDF', docx: 'DOCX', doc: 'DOCX', pptx: 'PPTX' };
+
+export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
+  const { addResource } = useAppData();
+  const { notify } = useToast();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [title, setTitle] = useState('');
+  const [subject, setSubject] = useState<string>(subjectsList[0]);
+  const [description, setDescription] = useState('');
+  const [dragging, setDragging] = useState(false);
+  const [error, setError] = useState('');
+
+  const pick = (f: File | undefined) => {
+    if (!f) return;
+    const ext = f.name.split('.').pop()?.toLowerCase() ?? '';
+    if (!ACCEPTED[ext]) {
+      setError('Format non pris en charge. Utilisez PDF, DOCX ou PPTX.');
+      return;
+    }
+    if (f.size > 20 * 1024 * 1024) {
+      setError('Le fichier dépasse 20 Mo.');
+      return;
+    }
+    setError('');
+    setFile(f);
+    if (!title) setTitle(f.name.replace(/\.[^.]+$/, ''));
+  };
+
+  const onDrop = (e: DragEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    setDragging(false);
+    pick(e.dataTransfer.files[0]);
+  };
+
+  const reset = () => {
+    setFile(null);
+    setTitle('');
+    setDescription('');
+    setError('');
+  };
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!file) {
+      setError('Veuillez sélectionner un fichier.');
+      return;
+    }
+    const ext = file.name.split('.').pop()?.toLowerCase() ?? 'pdf';
+    const sizeMb = Math.max(0.1, Math.round((file.size / (1024 * 1024)) * 10) / 10);
+    addResource({
+      title: title.trim() || file.name,
+      subject,
+      author: 'Dexter D.',
+      fileType: ACCEPTED[ext] ?? 'PDF',
+      pages: Math.max(1, Math.round(sizeMb * 25)),
+      sizeMb,
+      rating: 0,
+      downloads: 0,
+      uploadedAt: '2026-12-20',
+      description: description.trim() || 'Ressource partagée par la communauté SkillSwap.',
+    });
+    notify('Ressource publiée. Merci pour votre contribution !');
+    reset();
+    onClose();
+  };
+
+  return (
+    <Modal
+      open={open}
+      onClose={() => { reset(); onClose(); }}
+      title="Ajouter une ressource"
+      description="Partagez vos cours, fiches et TP avec la communauté."
+      footer={
+        <>
+          <button type="button" className="btn btn-ghost" onClick={() => { reset(); onClose(); }}>Annuler</button>
+          <button type="submit" form="add-resource-form" className="btn btn-primary">Publier</button>
+        </>
+      }
+    >
+      <form id="add-resource-form" className="space-y-4" onSubmit={submit}>
+        <input ref={inputRef} type="file" accept=".pdf,.doc,.docx,.pptx" className="hidden" onChange={(e) => pick(e.target.files?.[0])} aria-label="Choisir un fichier" />
+        {file ? (
+          <div className="flex items-center gap-3 rounded-xl border border-base-300 p-3">
+            <span className="grid size-10 place-items-center rounded-lg bg-brand-100 text-brand-700"><FileText className="size-5" aria-hidden="true" /></span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">{file.name}</p>
+              <p className="text-xs text-slate-500">{(file.size / 1024).toFixed(0)} Ko</p>
+            </div>
+            <button type="button" className="btn btn-ghost btn-sm btn-square" onClick={() => setFile(null)} aria-label="Retirer le fichier"><X className="size-4" /></button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={onDrop}
+            className={`flex w-full flex-col items-center rounded-xl border-2 border-dashed px-4 py-8 text-center transition ${dragging ? 'border-brand-600 bg-brand-50' : 'border-base-300 hover:border-brand-500 hover:bg-base-200'}`}
+          >
+            <FileUp className="size-8 text-brand-600" aria-hidden="true" />
+            <span className="mt-2 text-sm font-semibold text-ink-900">Glissez-déposez votre fichier ou cliquez pour parcourir</span>
+            <span className="mt-1 text-xs text-slate-500">PDF, DOCX ou PPTX — 20 Mo maximum</span>
+          </button>
+        )}
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-semibold">Titre</span>
+          <input className="input w-full" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex. Fiches de révision — Probabilités" required />
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-semibold">Matière</span>
+          <select className="select w-full" value={subject} onChange={(e) => setSubject(e.target.value)}>
+            {subjectsList.map((s) => <option key={s}>{s}</option>)}
+          </select>
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-semibold">Description</span>
+          <textarea className="textarea h-20 w-full" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Contenu, niveau, chapitres couverts…" />
+        </label>
+        {error && <p className="text-sm font-medium text-error" role="alert">{error}</p>}
+      </form>
+    </Modal>
+  );
+};

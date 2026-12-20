@@ -1,0 +1,92 @@
+import { useEffect, useState } from 'react';
+import type { AppRoute, UserRole } from '@/types/skillswap';
+import { isAdminRoute, isPublicRoute, useHashRoute } from '@/hooks/useHashRoute';
+import { AppShell } from '@/components/layout/AppShell';
+import { LandingPage } from '@/components/landing/LandingPage';
+import { LoginView } from '@/components/auth/LoginView';
+import { RegisterView } from '@/components/auth/RegisterView';
+import { DashboardPage } from '@/components/pages/DashboardPage';
+import { MatchingPage } from '@/components/pages/MatchingPage';
+import { ProfilePage } from '@/components/pages/ProfilePage';
+import { SessionsPage } from '@/components/pages/SessionsPage';
+import { ResourcesPage } from '@/components/pages/ResourcesPage';
+import { MessagesPage } from '@/components/pages/MessagesPage';
+import { AdminDashboardPage } from '@/components/pages/admin/AdminDashboardPage';
+import { AdminUsersPage } from '@/components/pages/admin/AdminUsersPage';
+import { AdminContentPage } from '@/components/pages/admin/AdminContentPage';
+import { AdminSessionsPage } from '@/components/pages/admin/AdminSessionsPage';
+import { AdminReportsPage } from '@/components/pages/admin/AdminReportsPage';
+import { AdminStatsPage } from '@/components/pages/admin/AdminStatsPage';
+import { AdminSettingsPage } from '@/components/pages/admin/AdminSettingsPage';
+import { DemoSwitcher } from '@/components/layout/DemoSwitcher';
+
+const PAGE_TITLES: Record<AppRoute, string> = {
+  landing: 'Accueil',
+  login: 'Connexion',
+  register: 'Créer un compte étudiant',
+  dashboard: 'Tableau de bord',
+  matching: 'Matchings',
+  profile: 'Mon profil',
+  sessions: 'Mes sessions',
+  resources: 'Ressources',
+  messages: 'Messages',
+  admin: 'Tableau de bord administrateur',
+  'admin-users': 'Utilisateurs',
+  'admin-content': 'Contenus & Ressources',
+  'admin-sessions': 'Sessions',
+  'admin-reports': 'Signalements',
+  'admin-stats': 'Statistiques',
+  'admin-settings': 'Paramètres',
+};
+
+export const App = () => {
+  const [route, navigate] = useHashRoute();
+  const [role, setRole] = useState<UserRole>(isAdminRoute(route) ? 'admin' : 'student');
+
+  useEffect(() => {
+    document.title = `${PAGE_TITLES[route]} — SkillSwap`;
+    if (!isPublicRoute(route)) setRole(isAdminRoute(route) ? 'admin' : 'student');
+  }, [route]);
+
+  const changeRole = (next: UserRole) => {
+    setRole(next);
+    navigate(next === 'admin' ? 'admin' : 'dashboard');
+  };
+
+  const renderPage = () => {
+    switch (route) {
+      case 'dashboard': return <DashboardPage navigate={navigate} />;
+      case 'matching': return <MatchingPage />;
+      case 'profile': return <ProfilePage />;
+      case 'sessions': return <SessionsPage />;
+      case 'resources': return <ResourcesPage />;
+      case 'messages': return <MessagesPage />;
+      case 'admin': return <AdminDashboardPage navigate={navigate} />;
+      case 'admin-users': return <AdminUsersPage />;
+      case 'admin-content': return <AdminContentPage />;
+      case 'admin-sessions': return <AdminSessionsPage />;
+      case 'admin-reports': return <AdminReportsPage />;
+      case 'admin-stats': return <AdminStatsPage />;
+      case 'admin-settings': return <AdminSettingsPage />;
+      default: return null;
+    }
+  };
+
+  let content;
+  if (route === 'landing') content = <LandingPage navigate={navigate} />;
+  else if (route === 'login') content = <LoginView navigate={navigate} onLogin={(r) => navigate(r === 'admin' ? 'admin' : 'dashboard')} />;
+  else if (route === 'register') content = <RegisterView navigate={navigate} onRegister={() => navigate('dashboard')} />;
+  else
+    content = (
+      <AppShell route={route} role={role} navigate={navigate} onRoleChange={changeRole} onLogout={() => navigate('login')}>
+        {renderPage()}
+      </AppShell>
+    );
+
+  return (
+    <>
+      {content}
+      <DemoSwitcher route={route} navigate={navigate} />
+    </>
+  );
+};
