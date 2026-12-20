@@ -1,13 +1,16 @@
 import { Award, BookOpen, Building2, CalendarDays, Flame, GraduationCap, Lock, Mail, Shield, Star, Users, type LucideIcon } from 'lucide-react';
 import type { Badge } from '@/types/skillswap';
-import { currentStudent as student, timeCredit } from '@/data/mockData';
+import { currentStudent as student } from '@/data/mockData';
+import { useWallet } from '@/hooks/useWallet';
 import { Avatar } from '@/components/ui/Avatar';
 import { StarRating } from '@/components/ui/StarRating';
-import { cx, shortDate } from '@/lib/format';
+import { cx, integerFr, shortDate } from '@/lib/format';
 
 const BADGE_ICON: Record<Badge['icon'], LucideIcon> = { award: Award, flame: Flame, star: Star, shield: Shield, book: BookOpen, users: Users };
 
-export const AboutPanel = ({ field, bio }: { field: string; bio: string }) => (
+export const AboutPanel = ({ field, bio }: { field: string; bio: string }) => {
+  const wallet = useWallet();
+  return (
   <div className="grid gap-6 lg:grid-cols-3">
     <section className="card-surface p-6 lg:col-span-2">
       <h3 className="font-bold text-ink-900">Biographie</h3>
@@ -30,16 +33,17 @@ export const AboutPanel = ({ field, bio }: { field: string; bio: string }) => (
       </dl>
     </section>
     <section className="card-surface p-6">
-      <h3 className="font-bold text-ink-900">Crédits-temps</h3>
-      <p className="mt-3 text-4xl font-extrabold text-brand-700">{timeCredit.balance}</p>
-      <p className="text-sm text-slate-500">crédits disponibles</p>
+      <h3 className="font-bold text-ink-900">Portefeuille</h3>
+      <p className="mt-3 text-4xl font-extrabold text-brand-700">{integerFr(wallet.balance)}</p>
+      <p className="text-sm text-slate-500">SkillCoins disponibles</p>
       <div className="mt-5 grid grid-cols-2 gap-3 text-center">
-        <div className="rounded-xl bg-emerald-50 p-3"><p className="text-lg font-bold text-emerald-700">+{timeCredit.earned}</p><p className="text-xs text-slate-500">gagnés</p></div>
-        <div className="rounded-xl bg-red-50 p-3"><p className="text-lg font-bold text-red-700">−{timeCredit.spent}</p><p className="text-xs text-slate-500">dépensés</p></div>
+        <div className="rounded-xl bg-emerald-50 p-3"><p className="text-lg font-bold text-emerald-700">+{integerFr(wallet.earned)}</p><p className="text-xs text-slate-500">gagnés</p></div>
+        <div className="rounded-xl bg-red-50 p-3"><p className="text-lg font-bold text-red-700">−{integerFr(wallet.spent)}</p><p className="text-xs text-slate-500">dépensés</p></div>
       </div>
     </section>
   </div>
-);
+  );
+};
 
 export const AvailabilityPanel = () => (
   <section className="card-surface p-6">

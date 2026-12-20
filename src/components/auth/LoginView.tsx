@@ -49,8 +49,8 @@ export const LoginView = ({ navigate, onLogin }: LoginViewProps) => {
     <AuthSplitLayout
       navigate={navigate}
       heading="Content de vous revoir sur SkillSwap"
-      text="Retrouvez vos sessions, vos partenaires de tutorat et votre solde de crédits-temps."
-      bullets={['Vos sessions synchronisées', 'Messagerie avec vos partenaires', 'Suivi de vos crédits en temps réel']}
+      text="Retrouvez vos sessions, vos partenaires de tutorat et votre solde de SkillCoins."
+      bullets={['Vos sessions synchronisées', 'Messagerie avec vos partenaires', 'Suivi de vos SkillCoins en temps réel']}
     >
       <h1 className="text-2xl font-extrabold text-ink-900">Connexion</h1>
       <p className="mt-1 text-sm text-slate-500">Connectez-vous avec votre compte universitaire.</p>

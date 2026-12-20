@@ -1,4 +1,4 @@
-import type { Student, TimeCredit } from '@/types/skillswap';
+import type { Student } from '@/types/skillswap';
 
 export const currentStudent: Student = {
   id: 'stu-001',
@@ -15,17 +15,20 @@ export const currentStudent: Student = {
   rating: 4.8,
   reviewsCount: 32,
   availability: 'Disponible',
+  slots: ['Après-midi', 'Soir', 'Week-end'],
+  learningMode: 'Les deux',
   joinedAt: '2025-09-14',
   offers: [
-    { id: 'sk-1', name: 'Développement Web (React, TypeScript)', level: 'Avancé', icon: 'code' },
-    { id: 'sk-2', name: 'Algorithmique & Structures de données', level: 'Avancé', icon: 'code' },
-    { id: 'sk-3', name: 'Bases de données SQL', level: 'Intermédiaire', icon: 'database' },
-    { id: 'sk-4', name: 'Réseaux informatiques', level: 'Intermédiaire', icon: 'network' },
+    { id: 'sk-1', name: 'Développement Web (React, TypeScript)', topic: 'web', level: 'Avancé', icon: 'code' },
+    { id: 'sk-2', name: 'Algorithmique & Structures de données', topic: 'algo', level: 'Avancé', icon: 'code' },
+    { id: 'sk-3', name: 'Bases de données SQL', topic: 'sql', level: 'Intermédiaire', icon: 'database' },
+    { id: 'sk-4', name: 'Réseaux informatiques', topic: 'reseaux', level: 'Intermédiaire', icon: 'network' },
   ],
   wants: [
-    { id: 'sk-5', name: 'Mathématiques appliquées', level: 'Intermédiaire', icon: 'math' },
-    { id: 'sk-6', name: 'Anglais technique', level: 'Débutant', icon: 'language' },
-    { id: 'sk-7', name: 'Design UI / UX', level: 'Débutant', icon: 'design' },
+    { id: 'sk-5', name: 'Mathématiques appliquées', topic: 'maths', level: 'Intermédiaire', icon: 'math' },
+    { id: 'sk-6', name: 'Anglais technique', topic: 'anglais', level: 'Débutant', icon: 'language' },
+    { id: 'sk-7', name: 'Design UI / UX', topic: 'design', level: 'Débutant', icon: 'design' },
+    { id: 'sk-8', name: 'Comptabilité de base', topic: 'compta', level: 'Débutant', icon: 'finance' },
   ],
   schedule: [
     { day: 'Lundi', slots: ['18:00 – 20:00'] },
@@ -75,14 +78,4 @@ export const currentStudent: Student = {
   ],
 };
 
-export const timeCredit: TimeCredit = {
-  balance: 12,
-  earned: 27,
-  spent: 15,
-};
-
-export const studentKpis = {
-  credits: 12,
-  skills: 18,
-  rating: 4.8,
-};
+export const ME = currentStudent.id;

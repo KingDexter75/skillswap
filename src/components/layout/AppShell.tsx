@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { ChevronDown, Coins, LayoutDashboard, LogOut, Menu, Search, ShieldCheck, User } from 'lucide-react';
 import type { AppRoute, UserRole } from '@/types/skillswap';
-import { currentStudent, timeCredit } from '@/data/mockData';
+import { currentStudent } from '@/data/mockData';
+import { useWallet } from '@/hooks/useWallet';
 import { Avatar } from '@/components/ui/Avatar';
-import { cx } from '@/lib/format';
+import { coins, cx } from '@/lib/format';
 import { Sidebar } from './Sidebar';
 import { NotificationsMenu } from './NotificationsMenu';
 import { HelpModal } from './HelpModal';
@@ -26,6 +27,7 @@ export const AppShell = ({ route, role, navigate, onRoleChange, onLogout, childr
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const admin = role === 'admin';
+  const wallet = useWallet();
 
   const go = (next: AppRoute) => {
     navigate(next);
@@ -62,8 +64,8 @@ export const AppShell = ({ route, role, navigate, onRoleChange, onLogout, childr
             </div>
 
             {!admin && (
-              <span className="hidden items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700 xl:inline-flex">
-                <Coins className="size-4" aria-hidden="true" /> {timeCredit.balance} crédits
+              <span className="hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700 xl:inline-flex">
+                <Coins className="size-4" aria-hidden="true" /> {coins(wallet.balance)}
               </span>
             )}
 

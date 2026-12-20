@@ -1,6 +1,7 @@
 export type SkillLevel = 'Débutant' | 'Intermédiaire' | 'Avancé';
 export type SessionMode = 'Distanciel' | 'Présentiel';
-export type SessionStatus = 'upcoming' | 'ongoing' | 'completed' | 'cancelled';
+export type SessionStatus = 'pending' | 'accepted' | 'declined' | 'confirmed' | 'ongoing' | 'completed' | 'cancelled' | 'disputed';
+export type LearningMode = 'En ligne' | 'Présentiel' | 'Les deux';
 export type UserRole = 'student' | 'admin';
 export type ResourceFileType = 'PDF' | 'DOCX' | 'PPTX';
 export type SubjectIcon = 'code' | 'math' | 'database' | 'language' | 'physics' | 'design' | 'network' | 'finance';
@@ -8,6 +9,7 @@ export type SubjectIcon = 'code' | 'math' | 'database' | 'language' | 'physics' 
 export interface Skill {
   id: string;
   name: string;
+  topic: string;
   level: SkillLevel;
   icon: SubjectIcon;
 }
@@ -50,18 +52,14 @@ export interface Student {
   rating: number;
   reviewsCount: number;
   availability: 'Disponible' | 'Occupé' | 'Absent';
+  slots: string[];
+  learningMode: LearningMode;
   offers: Skill[];
   wants: Skill[];
   schedule: WeeklySlot[];
   reviews: Review[];
   badges: Badge[];
   joinedAt: string;
-}
-
-export interface TimeCredit {
-  balance: number;
-  earned: number;
-  spent: number;
 }
 
 export interface TutoringOffer {
@@ -73,7 +71,6 @@ export interface TutoringOffer {
   mode: SessionMode;
   institution: string;
   availabilityLabel: string;
-  matchScore: number;
   description: string;
 }
 
@@ -82,16 +79,19 @@ export interface SessionItem {
   subject: string;
   topic: string;
   icon: SubjectIcon;
+  partnerId: string;
   partnerName: string;
   partnerInitials: string;
-  role: 'tutor' | 'learner';
+  tutorId: string;
+  learnerId: string;
   date: string;
   startTime: string;
   endTime: string;
   mode: SessionMode;
   location: string;
-  credits: number;
+  hours: number;
   status: SessionStatus;
+  validatedBy: { tutor: boolean; learner: boolean };
   notes?: string;
 }
 
@@ -122,11 +122,11 @@ export interface AdminStats {
   studentsTrend: number;
   sessionsDone: number;
   sessionsTrend: number;
-  creditsExchanged: number;
-  creditsTrend: number;
+  coinsExchanged: number;
+  coinsTrend: number;
   globalRating: number;
   ratingTrend: number;
-  monthly: { month: string; sessions: number; credits: number }[];
+  monthly: { month: string; sessions: number; hours: number }[];
   activities: AdminActivity[];
 }
 
@@ -161,7 +161,7 @@ export interface ReportItem {
 
 export type AppRoute =
   | 'landing' | 'login' | 'register'
-  | 'dashboard' | 'matching' | 'profile' | 'sessions' | 'resources' | 'messages'
+  | 'dashboard' | 'matching' | 'profile' | 'sessions' | 'wallet' | 'resources' | 'messages'
   | 'admin' | 'admin-users' | 'admin-content' | 'admin-sessions' | 'admin-reports' | 'admin-stats' | 'admin-settings';
 
 export interface ConversationItem {

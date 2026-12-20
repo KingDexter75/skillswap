@@ -27,8 +27,8 @@ export const HelpModal = ({ open, onClose }: { open: boolean; onClose: () => voi
       >
         <label className="block">
           <span className="mb-1.5 block text-sm font-semibold">Sujet</span>
-          <select className="select w-full" defaultValue="Crédits-temps">
-            <option>Crédits-temps</option>
+          <select className="select w-full" defaultValue="SkillCoins">
+            <option>SkillCoins</option>
             <option>Sessions</option>
             <option>Compte et profil</option>
             <option>Signaler un problème</option>

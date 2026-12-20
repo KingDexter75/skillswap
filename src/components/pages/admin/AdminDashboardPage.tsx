@@ -27,7 +27,7 @@ const ChartTooltip = ({ active, payload, label }: TooltipProps<number, string>) 
       {payload.map((p) => (
         <p key={p.dataKey as string} className="mt-0.5 flex items-center gap-1.5 text-slate-600">
           <span className="size-2 rounded-full" style={{ background: p.color }} aria-hidden="true" />
-          {p.dataKey === 'sessions' ? 'Sessions' : 'Crédits'} : <strong className="text-ink-900">{integerFr(Number(p.value))}</strong>
+          {p.dataKey === 'sessions' ? 'Séances' : 'Heures de tutorat'} : <strong className="text-ink-900">{integerFr(Number(p.value))}</strong>
         </p>
       ))}
     </div>
@@ -47,7 +47,7 @@ export const AdminDashboardPage = ({ navigate }: { navigate: (route: AppRoute) =
       <section aria-label="Indicateurs clés" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard icon={Users} value={integerFr(adminStats.studentsCount)} label="Étudiants inscrits" trend={`+${decimalFr(adminStats.studentsTrend)} %`} hint=" vs mois dernier" />
         <KpiCard icon={CalendarCheck} value={integerFr(adminStats.sessionsDone)} label="Sessions réalisées" tone="sky" trend={`+${decimalFr(adminStats.sessionsTrend)} %`} hint=" vs mois dernier" />
-        <KpiCard icon={Coins} value={integerFr(adminStats.creditsExchanged)} label="Crédits-temps échangés" tone="emerald" trend={`+${decimalFr(adminStats.creditsTrend)} %`} hint=" vs mois dernier" />
+        <KpiCard icon={Coins} value={integerFr(adminStats.coinsExchanged)} label="SkillCoins échangés" tone="emerald" trend={`+${decimalFr(adminStats.coinsTrend)} %`} hint=" vs mois dernier" />
         <KpiCard icon={Star} value={`${decimalFr(adminStats.globalRating)} / 5`} label="Note globale" tone="amber" trend={`+${decimalFr(adminStats.ratingTrend)}`} hint=" vs mois dernier" />
       </section>
 
@@ -65,7 +65,7 @@ export const AdminDashboardPage = ({ navigate }: { navigate: (route: AppRoute) =
           </div>
           <div className="mt-4 flex gap-4 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-brand-700" aria-hidden="true" />Sessions</span>
-            <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-amber-500" aria-hidden="true" />Crédits échangés</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-amber-500" aria-hidden="true" />Heures de tutorat</span>
           </div>
           <div className="mt-2 h-72" role="img" aria-label={`Graphique : ${data.map((m) => `${m.month} ${m.sessions} sessions`).join(', ')}`}>
             {loading ? (
@@ -87,7 +87,7 @@ export const AdminDashboardPage = ({ navigate }: { navigate: (route: AppRoute) =
                   <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
                   <YAxis tickLine={false} axisLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
                   <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#c4b5fd', strokeDasharray: '4 4' }} />
-                  <Area type="monotone" dataKey="credits" stroke="#F59E0B" strokeWidth={2} fill="url(#gCredits)" />
+                  <Area type="monotone" dataKey="hours" stroke="#F59E0B" strokeWidth={2} fill="url(#gCredits)" />
                   <Area type="monotone" dataKey="sessions" stroke="#5B21B6" strokeWidth={2.5} fill="url(#gSessions)" activeDot={{ r: 5 }} />
                 </AreaChart>
               </ResponsiveContainer>

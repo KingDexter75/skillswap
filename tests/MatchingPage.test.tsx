@@ -6,12 +6,12 @@ import { renderWithProviders } from './render';
 describe('MatchingPage', () => {
   it("affiche l'état vide quand aucun profil ne correspond, puis restaure la liste", async () => {
     renderWithProviders(<MatchingPage />);
-    expect(await screen.findAllByRole('button', { name: 'Demander un échange' })).toHaveLength(3);
+    expect(await screen.findAllByRole('button', { name: 'Demander un échange' })).toHaveLength(4);
 
-    fireEvent.change(screen.getByLabelText('Matière'), { target: { value: 'Comptabilité générale' } });
+    fireEvent.change(screen.getByLabelText('Matière'), { target: { value: 'Python pour la science' } });
     expect(await screen.findByText('Aucun profil ne correspond')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Réinitialiser/ }));
-    expect(await screen.findAllByRole('button', { name: 'Demander un échange' })).toHaveLength(3);
+    expect(await screen.findAllByRole('button', { name: 'Demander un échange' })).toHaveLength(4);
   });
 });

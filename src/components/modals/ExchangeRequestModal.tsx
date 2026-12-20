@@ -4,9 +4,12 @@ import type { TutoringOffer } from '@/types/skillswap';
 import { Modal } from '@/components/ui/Modal';
 import { Avatar } from '@/components/ui/Avatar';
 import { StarRating } from '@/components/ui/StarRating';
-import { useAppData } from '@/context/AppData';
+import { uid, useAppData } from '@/context/AppData';
 import { useToast } from '@/components/ui/Toast';
-import { timeCredit } from '@/data/mockData';
+import { ME } from '@/data/mockData';
+import { canAfford, sessionCost } from '@/domain/wallet';
+import { useWallet } from '@/hooks/useWallet';
+import { coins } from '@/lib/format';
 
 const SLOTS = ['Lun. 18:00', 'Mer. 14:00', 'Jeu. 17:00', 'Sam. 09:00', 'Sam. 15:00'] as const;
 const SLOT_DATES: Record<(typeof SLOTS)[number], { date: string; start: string; end: string }> = {
@@ -18,7 +21,8 @@ const SLOT_DATES: Record<(typeof SLOTS)[number], { date: string; start: string; 
 };
 
 export const ExchangeRequestModal = ({ offer, onClose }: { offer: TutoringOffer | null; onClose: () => void }) => {
-  const { addSession } = useAppData();
+  const { dispatch, ledger } = useAppData();
+  const wallet = useWallet();
   const { notify } = useToast();
   const [slot, setSlot] = useState<(typeof SLOTS)[number]>('Mer. 14:00');
   const [hours, setHours] = useState(1);
@@ -34,7 +38,8 @@ export const ExchangeRequestModal = ({ offer, onClose }: { offer: TutoringOffer 
   if (!offer) return null;
 
   const isOffer = offer.kind === 'offer';
-  const insufficient = isOffer && hours > timeCredit.balance;
+  const insufficient = isOffer && !canAfford(ledger, ME, hours);
+  const cost = coins(sessionCost(hours));
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -42,21 +47,25 @@ export const ExchangeRequestModal = ({ offer, onClose }: { offer: TutoringOffer 
     const s = SLOT_DATES[slot];
     const [h, m] = s.start.split(':').map(Number);
     const endH = String((h ?? 0) + hours).padStart(2, '0');
-    addSession({
+    dispatch({ type: 'session/add', session: {
+      id: uid('se'),
+      partnerId: offer.student.id,
+      tutorId: isOffer ? offer.student.id : ME,
+      learnerId: isOffer ? ME : offer.student.id,
+      validatedBy: { tutor: false, learner: false },
       subject: offer.subject,
       topic: 'Demande d’échange en attente de confirmation',
       icon: offer.student.offers[0]?.icon ?? 'code',
       partnerName: offer.student.shortName,
       partnerInitials: offer.student.initials,
-      role: isOffer ? 'learner' : 'tutor',
       date: s.date,
       startTime: s.start,
       endTime: `${endH}:${String(m ?? 0).padStart(2, '0')}`,
       mode: offer.mode,
       location: offer.mode === 'Distanciel' ? 'Lien envoyé après confirmation' : 'Présentiel (Bibliothèque)',
-      credits: hours,
-      status: 'upcoming',
-    });
+      hours,
+      status: 'pending',
+    } });
     notify(`Demande envoyée à ${offer.student.shortName} : vous serez notifié de sa réponse.`);
     onClose();
   };
@@ -99,7 +108,7 @@ export const ExchangeRequestModal = ({ offer, onClose }: { offer: TutoringOffer 
         </fieldset>
         <label className="block">
           <span className="mb-1.5 flex justify-between text-sm font-semibold">
-            Durée <span className="font-normal text-slate-500">{hours} h = {hours} crédit{hours > 1 ? 's' : ''}</span>
+            Durée <span className="font-normal text-slate-500">{hours} h = {cost}</span>
           </span>
           <input type="range" min={1} max={3} step={1} value={hours} onChange={(e) => setHours(Number(e.target.value))} className="range range-primary range-sm w-full" aria-label="Durée en heures" />
         </label>
@@ -111,9 +120,9 @@ export const ExchangeRequestModal = ({ offer, onClose }: { offer: TutoringOffer 
           <Coins className="size-4 shrink-0" aria-hidden="true" />
           {isOffer
             ? insufficient
-              ? `Solde insuffisant : vous disposez de ${timeCredit.balance} crédits.`
-              : `${hours > 1 ? `${hours} crédits seront débités` : '1 crédit sera débité'} après la session (solde actuel : ${timeCredit.balance}).`
-            : `Vous gagnerez ${hours} crédit${hours > 1 ? 's' : ''} une fois la session validée.`}
+              ? `Solde insuffisant : ${cost} nécessaires, vous disposez de ${coins(wallet.balance)}.`
+              : `${cost} seront débités après validation de la séance (solde actuel : ${coins(wallet.balance)}).`
+            : `Vous gagnerez ${cost} une fois la séance validée par les deux participants.`}
         </div>
       </form>
     </Modal>

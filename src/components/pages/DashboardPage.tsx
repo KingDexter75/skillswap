@@ -13,8 +13,11 @@ import {
   Star,
   type LucideIcon,
 } from 'lucide-react';
-import type { AppRoute, SessionItem } from '@/types/skillswap';
-import { currentStudent, studentKpis, tutoringOffers } from '@/data/mockData';
+import type { AppRoute } from '@/types/skillswap';
+import { currentStudent } from '@/data/mockData';
+import { inGroup } from '@/domain/sessionFlow';
+import { useMatching } from '@/hooks/useMatching';
+import { useWallet } from '@/hooks/useWallet';
 import { useAppData } from '@/context/AppData';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { SessionCard } from '@/components/ui/SessionCard';
@@ -25,7 +28,7 @@ import { SessionDetailsModal } from '@/components/modals/SessionDetailsModal';
 import { QuickActionModal } from '@/components/modals/QuickActionModal';
 import { AddResourceModal } from '@/components/modals/AddResourceModal';
 import { useSimulatedLoading } from '@/hooks/useSimulatedLoading';
-import { decimalFr } from '@/lib/format';
+import { decimalFr, integerFr, shortDate } from '@/lib/format';
 
 interface QuickAction {
   label: string;
@@ -36,17 +39,19 @@ interface QuickAction {
 }
 
 export const DashboardPage = ({ navigate }: { navigate: (route: AppRoute) => void }) => {
-  const { sessions } = useAppData();
+  const { sessions, offers, wants } = useAppData();
+  const wallet = useWallet();
+  const { matches } = useMatching();
   const loading = useSimulatedLoading('dashboard');
-  const [selected, setSelected] = useState<SessionItem | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
   const [quickKind, setQuickKind] = useState<'offer' | 'request' | null>(null);
   const [resourceOpen, setResourceOpen] = useState(false);
 
   const upcoming = useMemo(
-    () => sessions.filter((s) => s.status === 'upcoming').sort((a, b) => a.date.localeCompare(b.date)),
+    () => sessions.filter((s) => inGroup(s.status, 'upcoming')).sort((a, b) => a.date.localeCompare(b.date)),
     [sessions],
   );
-  const recommendations = tutoringOffers.filter((o) => o.kind === 'offer').slice(0, 3);
+  const recommendations = matches.slice(0, 3);
 
   const actions: QuickAction[] = [
     { label: 'Publier une offre de tutorat', description: 'Partagez une compétence', icon: Megaphone, tone: 'bg-brand-100 text-brand-700', onClick: () => setQuickKind('offer') },
@@ -71,10 +76,10 @@ export const DashboardPage = ({ navigate }: { navigate: (route: AppRoute) => voi
       </div>
 
       <section aria-label="Indicateurs clés" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard icon={Coins} value={String(studentKpis.credits)} label="Crédits-temps" tone="violet" trend="+3" hint=" ce mois-ci" />
-        <KpiCard icon={CalendarDays} value={String(upcoming.length)} label="Sessions à venir" tone="sky" hint="Prochaine : 25 Déc." />
-        <KpiCard icon={BookOpen} value={String(studentKpis.skills)} label="Compétences" tone="emerald" hint="7 proposées · 11 acquises" />
-        <KpiCard icon={Star} value={`${decimalFr(studentKpis.rating)}`} label="Note moyenne" tone="amber" hint={`${currentStudent.reviewsCount} avis`} />
+        <KpiCard icon={Coins} value={integerFr(wallet.balance)} label="SkillCoins" tone="violet" hint={`+${integerFr(wallet.earned)} gagnés · -${integerFr(wallet.spent)} dépensés`} />
+        <KpiCard icon={CalendarDays} value={String(upcoming.length)} label="Séances à venir" tone="sky" hint={upcoming[0] ? `Prochaine : ${shortDate(upcoming[0].date)}` : 'Aucune prévue'} />
+        <KpiCard icon={BookOpen} value={String(offers.length + wants.length)} label="Compétences" tone="emerald" hint={`${offers.length} proposées · ${wants.length} recherchées`} />
+        <KpiCard icon={Star} value={`${decimalFr(currentStudent.rating)}`} label="Note moyenne" tone="amber" hint={`${currentStudent.reviewsCount} avis`} />
       </section>
 
       <section aria-labelledby="quick-actions-title" className="mt-8">
@@ -109,7 +114,7 @@ export const DashboardPage = ({ navigate }: { navigate: (route: AppRoute) => voi
             <EmptyState icon={CalendarDays} title="Aucune session prévue" description="Planifiez votre première session pour commencer à échanger." action={<button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('matching')}>Trouver un partenaire</button>} />
           ) : (
             <div className="space-y-3">
-              {upcoming.slice(0, 3).map((s) => <SessionCard key={s.id} session={s} onDetails={setSelected} />)}
+              {upcoming.slice(0, 3).map((s) => <SessionCard key={s.id} session={s} onDetails={(s) => setSelected(s.id)} />)}
             </div>
           )}
         </section>
@@ -119,14 +124,14 @@ export const DashboardPage = ({ navigate }: { navigate: (route: AppRoute) => voi
             <h2 id="reco-title" className="text-lg font-bold text-ink-900">Recommandés pour vous</h2>
           </div>
           <div className="card-surface divide-y divide-base-300">
-            {recommendations.map((o) => (
-              <div key={o.id} className="flex items-center gap-3 p-4">
-                <Avatar initials={o.student.initials} size="sm" online={o.student.availability === 'Disponible'} />
+            {recommendations.map(({ student, score }) => (
+              <div key={student.id} className="flex items-center gap-3 p-4">
+                <Avatar initials={student.initials} size="sm" online={student.availability === 'Disponible'} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-ink-900">{o.student.shortName}</p>
-                  <p className="truncate text-xs text-slate-500">{o.subject}</p>
+                  <p className="text-sm font-semibold text-ink-900">{student.shortName}</p>
+                  <p className="truncate text-xs text-slate-500">{student.offers.map((s) => s.name).join(', ')}</p>
                 </div>
-                <span className="badge badge-sm border-0 bg-emerald-50 font-semibold text-emerald-700">{o.matchScore}%</span>
+                <span className="badge badge-sm border-0 bg-emerald-50 font-semibold text-emerald-700">{score} %</span>
               </div>
             ))}
             <div className="p-3">
@@ -138,7 +143,7 @@ export const DashboardPage = ({ navigate }: { navigate: (route: AppRoute) => voi
         </section>
       </div>
 
-      <SessionDetailsModal session={selected} onClose={() => setSelected(null)} />
+      <SessionDetailsModal sessionId={selected} onClose={() => setSelected(null)} />
       <QuickActionModal kind={quickKind} onClose={() => setQuickKind(null)} />
       <AddResourceModal open={resourceOpen} onClose={() => setResourceOpen(false)} />
     </>

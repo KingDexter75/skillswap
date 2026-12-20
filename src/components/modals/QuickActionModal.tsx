@@ -33,7 +33,7 @@ export const QuickActionModal = ({ kind, onClose }: QuickActionModalProps) => {
       open
       onClose={onClose}
       title={isOffer ? 'Publier une offre de tutorat' : "Créer une demande d'aide"}
-      description={isOffer ? 'Chaque heure donnée vous rapporte 1 crédit-temps.' : 'Décrivez ce dont vous avez besoin, la communauté vous répond.'}
+      description={isOffer ? 'Chaque heure donnée vous rapporte 60 SkillCoins, après validation de la séance.' : 'Décrivez ce dont vous avez besoin, la communauté vous répond.'}
       footer={
         <>
           <button type="button" className="btn btn-ghost" onClick={onClose}>Annuler</button>

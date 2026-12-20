@@ -1,7 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { SessionMode, SubjectIcon } from '@/types/skillswap';
 import { Modal } from '@/components/ui/Modal';
-import { useAppData } from '@/context/AppData';
+import { uid, useAppData } from '@/context/AppData';
+import { ME, peers } from '@/data/mockData';
+import { canAfford, COINS_PER_HOUR, sessionCost } from '@/domain/wallet';
+import { coins } from '@/lib/format';
 import { useToast } from '@/components/ui/Toast';
 
 const SUBJECTS: { label: string; icon: SubjectIcon }[] = [
@@ -16,24 +19,16 @@ const SUBJECTS: { label: string; icon: SubjectIcon }[] = [
   { label: 'Comptabilité générale', icon: 'finance' },
 ];
 
-const PARTNERS = [
-  { name: 'Marie T.', initials: 'MT' },
-  { name: 'Yann K.', initials: 'YK' },
-  { name: 'Aïcha B.', initials: 'AB' },
-  { name: 'Paul N.', initials: 'PN' },
-  { name: 'Grâce E.', initials: 'GE' },
-];
-
 const toMinutes = (t: string) => {
   const [h, m] = t.split(':').map(Number);
   return (h ?? 0) * 60 + (m ?? 0);
 };
 
 export const PlanSessionModal = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
-  const { addSession } = useAppData();
+  const { dispatch, ledger } = useAppData();
   const { notify } = useToast();
   const [subjectLabel, setSubjectLabel] = useState(SUBJECTS[0]!.label);
-  const [partnerName, setPartnerName] = useState(PARTNERS[0]!.name);
+  const [partnerId, setPartnerId] = useState(peers[0]!.id);
   const [role, setRole] = useState<'tutor' | 'learner'>('tutor');
   const [topic, setTopic] = useState('');
   const [date, setDate] = useState('2026-12-30');
@@ -54,23 +49,32 @@ export const PlanSessionModal = ({ open, onClose }: { open: boolean; onClose: ()
       return;
     }
     const subj = SUBJECTS.find((s) => s.label === subjectLabel) ?? SUBJECTS[0]!;
-    const p = PARTNERS.find((x) => x.name === partnerName) ?? PARTNERS[0]!;
-    addSession({
+    const hours = Math.round(duration * 2) / 2;
+    if (role === 'learner' && !canAfford(ledger, ME, hours)) {
+      setError(`Solde insuffisant : ${coins(sessionCost(hours))} nécessaires.`);
+      return;
+    }
+    const p = peers.find((x) => x.id === partnerId) ?? peers[0]!;
+    dispatch({ type: 'session/add', session: {
+      id: uid('se'),
+      partnerId: p.id,
+      tutorId: role === 'tutor' ? ME : p.id,
+      learnerId: role === 'tutor' ? p.id : ME,
+      validatedBy: { tutor: false, learner: false },
       subject: subj.label,
       topic: topic.trim() || 'Séance de révision',
       icon: subj.icon,
-      partnerName: p.name,
+      partnerName: p.shortName,
       partnerInitials: p.initials,
-      role,
       date,
       startTime: start,
       endTime: end,
       mode,
       location: mode === 'Distanciel' ? `meet.skillswap.cm/${subj.icon}-${date}` : 'Présentiel (Bibliothèque)',
-      credits: Math.round(duration * 2) / 2,
-      status: 'upcoming',
-    });
-    notify(`Session planifiée avec ${p.name}. Une invitation lui a été envoyée.`);
+      hours,
+      status: 'pending',
+    } });
+    notify(`Demande envoyée à ${p.shortName} : elle apparaît en attente.`);
     setTopic('');
     onClose();
   };
@@ -80,7 +84,7 @@ export const PlanSessionModal = ({ open, onClose }: { open: boolean; onClose: ()
       open={open}
       onClose={onClose}
       title="Planifier une session"
-      description="1 heure de tutorat = 1 crédit-temps."
+      description={`1 heure de tutorat = ${COINS_PER_HOUR} SkillCoins, transférés après validation.`}
       size="lg"
       footer={
         <>
@@ -98,8 +102,8 @@ export const PlanSessionModal = ({ open, onClose }: { open: boolean; onClose: ()
         </label>
         <label className="form-control">
           <span className="mb-1.5 block text-sm font-semibold">Partenaire</span>
-          <select className="select w-full" value={partnerName} onChange={(e) => setPartnerName(e.target.value)}>
-            {PARTNERS.map((p) => <option key={p.name}>{p.name}</option>)}
+          <select className="select w-full" value={partnerId} onChange={(e) => setPartnerId(e.target.value)}>
+            {peers.map((p) => <option key={p.id} value={p.id}>{p.shortName}</option>)}
           </select>
         </label>
         <label className="form-control sm:col-span-2">

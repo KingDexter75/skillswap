@@ -10,6 +10,7 @@ import { MatchingPage } from '@/components/pages/MatchingPage';
 import { ProfilePage } from '@/components/pages/ProfilePage';
 import { SessionsPage } from '@/components/pages/SessionsPage';
 import { ResourcesPage } from '@/components/pages/ResourcesPage';
+import { WalletPage } from '@/components/pages/WalletPage';
 import { MessagesPage } from '@/components/pages/MessagesPage';
 import { AdminDashboardPage } from '@/components/pages/admin/AdminDashboardPage';
 import { AdminUsersPage } from '@/components/pages/admin/AdminUsersPage';
@@ -28,6 +29,7 @@ const PAGE_TITLES: Record<AppRoute, string> = {
   matching: 'Matchings',
   profile: 'Mon profil',
   sessions: 'Mes sessions',
+  wallet: 'Portefeuille SkillCoins',
   resources: 'Ressources',
   messages: 'Messages',
   admin: 'Tableau de bord administrateur',
@@ -59,6 +61,7 @@ export const App = () => {
       case 'matching': return <MatchingPage />;
       case 'profile': return <ProfilePage />;
       case 'sessions': return <SessionsPage />;
+      case 'wallet': return <WalletPage />;
       case 'resources': return <ResourcesPage />;
       case 'messages': return <MessagesPage />;
       case 'admin': return <AdminDashboardPage navigate={navigate} />;

@@ -1,8 +1,10 @@
-import { BookOpen, CalendarDays, CircleHelp, FileStack, Flag, LayoutDashboard, LineChart, MessageSquare, Settings, ShieldCheck, User, Users, UsersRound, type LucideIcon } from 'lucide-react';
+import { Wallet, BookOpen, CalendarDays, CircleHelp, FileStack, Flag, LayoutDashboard, LineChart, MessageSquare, Settings, ShieldCheck, User, Users, UsersRound, type LucideIcon } from 'lucide-react';
 import type { AppRoute, UserRole } from '@/types/skillswap';
-import { adminReports, conversations, timeCredit } from '@/data/mockData';
+import { adminReports, conversations } from '@/data/mockData';
+import { useWallet } from '@/hooks/useWallet';
+import { COINS_PER_HOUR } from '@/domain/wallet';
 import { Logo } from '@/components/ui/Logo';
-import { cx } from '@/lib/format';
+import { cx, integerFr } from '@/lib/format';
 
 interface NavItem {
   route: AppRoute;
@@ -15,6 +17,7 @@ const STUDENT_NAV: NavItem[] = [
   { route: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
   { route: 'matching', label: 'Matchings', icon: UsersRound },
   { route: 'sessions', label: 'Mes sessions', icon: CalendarDays },
+  { route: 'wallet', label: 'Portefeuille', icon: Wallet },
   { route: 'resources', label: 'Ressources', icon: BookOpen },
   { route: 'messages', label: 'Messages', icon: MessageSquare, badge: conversations.reduce((s, c) => s + c.unread, 0) },
   { route: 'profile', label: 'Mon profil', icon: User },
@@ -37,7 +40,9 @@ interface SidebarProps {
   onHelp: () => void;
 }
 
-export const Sidebar = ({ route, role, go, onHelp }: SidebarProps) => (
+export const Sidebar = ({ route, role, go, onHelp }: SidebarProps) => {
+  const wallet = useWallet();
+  return (
   <aside className="sidebar-gradient flex min-h-full w-72 flex-col px-4 py-6 text-slate-300" aria-label="Navigation principale">
     <div className="px-2">
       <Logo variant="light" onClick={() => go(role === 'admin' ? 'admin' : 'dashboard')} />
@@ -77,12 +82,11 @@ export const Sidebar = ({ route, role, go, onHelp }: SidebarProps) => (
 
     {role === 'student' && (
       <div className="mb-4 rounded-xl border border-white/10 bg-white/5 p-4">
-        <p className="text-xs text-slate-400">Solde crédits-temps</p>
+        <p className="text-xs text-slate-400">Solde SkillCoins</p>
         <p className="mt-1 flex items-baseline gap-1.5 text-2xl font-extrabold text-white">
-          {timeCredit.balance}<span className="text-xs font-medium text-slate-400">crédits</span>
+          {integerFr(wallet.balance)}<span className="text-xs font-medium text-slate-400">SkillCoins</span>
         </p>
-        <progress className="progress progress-primary mt-2 h-1.5 w-full bg-white/10" value={timeCredit.balance} max={20} aria-label="Progression vers 20 crédits" />
-        <p className="mt-1.5 text-[11px] text-slate-400">1 heure de tutorat = 1 crédit</p>
+        <p className="mt-1.5 text-[11px] text-slate-400">1 heure de tutorat = {COINS_PER_HOUR} SkillCoins</p>
       </div>
     )}
 
@@ -95,4 +99,5 @@ export const Sidebar = ({ route, role, go, onHelp }: SidebarProps) => (
       </button>
     </div>
   </aside>
-);
+  );
+};

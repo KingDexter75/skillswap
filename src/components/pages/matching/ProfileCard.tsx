@@ -4,6 +4,16 @@ import type { TutoringOffer } from '@/types/skillswap';
 import { Avatar } from '@/components/ui/Avatar';
 import { StarRating } from '@/components/ui/StarRating';
 import { cx } from '@/lib/format';
+import type { Criterion, Weights } from '@/domain/matching';
+import { ScoreDetails } from './ScoreDetails';
+
+interface ProfileCardProps {
+  offer: TutoringOffer;
+  score: number;
+  details: Record<Criterion, number>;
+  weights: Weights;
+  onRequest: (o: TutoringOffer) => void;
+}
 
 const AVAILABILITY_TONE = {
   Disponible: 'bg-emerald-50 text-emerald-700',
@@ -11,7 +21,7 @@ const AVAILABILITY_TONE = {
   Absent: 'bg-slate-100 text-slate-500',
 } as const;
 
-export const ProfileCard = ({ offer, onRequest }: { offer: TutoringOffer; onRequest: (o: TutoringOffer) => void }) => {
+export const ProfileCard = ({ offer, score, details, weights, onRequest }: ProfileCardProps) => {
   const { student } = offer;
   const remote = offer.mode === 'Distanciel';
   return (
@@ -27,8 +37,8 @@ export const ProfileCard = ({ offer, onRequest }: { offer: TutoringOffer; onRequ
           <StarRating value={student.rating} reviews={student.reviewsCount} className="mt-1" />
         </div>
         <div className="text-right">
-          <span className="radial-progress bg-brand-50 text-xs font-bold text-brand-700" style={{ '--value': offer.matchScore, '--size': '2.75rem', '--thickness': '4px' } as CSSProperties} role="img" aria-label={`Compatibilité ${offer.matchScore} %`}>
-            {offer.matchScore}%
+          <span className="radial-progress bg-brand-50 text-xs font-bold text-brand-700" style={{ '--value': score, '--size': '2.75rem', '--thickness': '4px' } as CSSProperties} role="img" aria-label={`Compatibilité ${score} %`}>
+            {score}%
           </span>
         </div>
       </div>
@@ -60,6 +70,8 @@ export const ProfileCard = ({ offer, onRequest }: { offer: TutoringOffer; onRequ
         <span className="inline-flex items-center gap-1"><Clock3 className="size-3.5" aria-hidden="true" />{offer.availabilityLabel}</span>
         <span className="inline-flex items-center gap-1"><Building2 className="size-3.5" aria-hidden="true" />{offer.institution.replace('Université de ', 'U. ')}</span>
       </div>
+
+      <ScoreDetails details={details} weights={weights} />
 
       <button type="button" className="btn btn-primary mt-4 w-full" onClick={() => onRequest(offer)}>
         {offer.kind === 'offer' ? 'Demander un échange' : 'Proposer mon aide'}

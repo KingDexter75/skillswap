@@ -26,7 +26,7 @@ const FILE_STYLE: Record<ResourceFileType, { icon: typeof FileText; tone: string
 const daysSince = (iso: string) => Math.round((TODAY.getTime() - parseIsoDate(iso).getTime()) / 86_400_000);
 
 export const ResourcesPage = () => {
-  const { resources, incrementDownloads } = useAppData();
+  const { resources, dispatch } = useAppData();
   const { notify } = useToast();
   const [query, setQuery] = useState('');
   const [subject, setSubject] = useState('');
@@ -63,7 +63,7 @@ export const ResourcesPage = () => {
       a.download = `${r.title.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}.txt`;
       a.click();
       URL.revokeObjectURL(url);
-      incrementDownloads(r.id);
+      dispatch({ type: 'resource/download', id: r.id });
       setDownloaded((s) => new Set(s).add(r.id));
       setDownloading(null);
       notify(`« ${r.title} » téléchargé.`);
