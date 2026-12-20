@@ -2,7 +2,7 @@ import { ArrowRight, Clock3, MapPin, Video } from 'lucide-react';
 import type { SessionItem } from '@/types/skillswap';
 import { SubjectIcon } from './SubjectIcon';
 import { Avatar } from './Avatar';
-import { cx, dateBadge } from '@/lib/format';
+import { cx, dateBadge, statusBadge } from '@/lib/format';
 import { ME } from '@/data/mockData';
 
 interface SessionCardProps {
@@ -26,7 +26,10 @@ export const SessionCard = ({ session, onDetails, compact = false }: SessionCard
       </div>
 
       <div className="min-w-0 flex-1">
-        <h3 className={cx('font-bold text-ink-900', muted && 'line-through decoration-slate-400')}>{session.subject}</h3>
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className={cx('font-bold text-ink-900', muted && 'line-through decoration-slate-400')}>{session.subject}</h3>
+          <span className={cx('badge badge-sm border-0 font-semibold', statusBadge(session.status).tone)}>{statusBadge(session.status).label}</span>
+        </div>
         <p className="truncate text-sm text-slate-500">{session.topic}</p>
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
           <span className="inline-flex items-center gap-1"><Clock3 className="size-3.5" aria-hidden="true" />{session.startTime} – {session.endTime}</span>

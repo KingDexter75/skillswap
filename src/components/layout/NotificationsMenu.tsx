@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import { Bell, CalendarDays, CheckCheck, Coins, Info, MessageCircle, Star, type LucideIcon } from 'lucide-react';
 import type { NotificationItem } from '@/types/skillswap';
-import { notifications } from '@/data/mockData';
+import { useAppData } from '@/context/AppData';
 import { cx, relativeTime } from '@/lib/format';
 
 const ICONS: Record<NotificationItem['kind'], LucideIcon> = {
@@ -13,9 +12,9 @@ const ICONS: Record<NotificationItem['kind'], LucideIcon> = {
 };
 
 export const NotificationsMenu = () => {
-  const [items, setItems] = useState(notifications);
+  const { notifications: items, dispatch } = useAppData();
   const unread = items.filter((n) => !n.read).length;
-  const markRead = (id?: string) => setItems((l) => l.map((n) => (!id || n.id === id ? { ...n, read: true } : n)));
+  const markRead = (id?: string) => dispatch({ type: 'notification/read', id });
 
   return (
     <div className="dropdown dropdown-end">
@@ -32,6 +31,7 @@ export const NotificationsMenu = () => {
             <CheckCheck className="size-3.5" aria-hidden="true" /> Tout marquer comme lu
           </button>
         </div>
+        {items.length === 0 && <p className="px-4 py-6 text-center text-sm text-slate-500">Aucune notification.</p>}
         <ul className="max-h-80 overflow-y-auto py-1">
           {items.map((n) => {
             const Icon = ICONS[n.kind];

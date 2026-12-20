@@ -2,7 +2,7 @@ import type { SessionItem, Student } from '@/types/skillswap';
 import { ME } from './student';
 import { aicha, grace, marie, paul, yann } from './peers';
 
-type SessionSeed = Omit<SessionItem, 'partnerId' | 'partnerName' | 'partnerInitials' | 'tutorId' | 'learnerId' | 'validatedBy'> & {
+type SessionSeed = Omit<SessionItem, 'partnerId' | 'partnerName' | 'partnerInitials' | 'tutorId' | 'learnerId' | 'validatedBy' | 'requestedBy'> & {
   partner: Student;
   asTutor: boolean;
 };
@@ -14,6 +14,7 @@ const session = ({ partner, asTutor, ...s }: SessionSeed): SessionItem => ({
   partnerInitials: partner.initials,
   tutorId: asTutor ? ME : partner.id,
   learnerId: asTutor ? partner.id : ME,
+  requestedBy: asTutor ? partner.id : ME,
   validatedBy: { tutor: s.status === 'completed', learner: s.status === 'completed' },
 });
 
@@ -33,5 +34,6 @@ export const sessions: SessionItem[] = [
   session({ id: 'se-11', subject: 'Développement Web', topic: 'Bases de HTML et CSS', icon: 'code', partner: marie, asTutor: true, date: '2026-11-28', startTime: '14:00', endTime: '16:00', mode: 'Distanciel', location: 'meet.skillswap.cm/html-css', hours: 2, status: 'completed' }),
   session({ id: 'se-12', subject: 'Algorithmique', topic: 'Récursivité', icon: 'code', partner: aicha, asTutor: true, date: '2026-11-14', startTime: '14:00', endTime: '16:00', mode: 'Distanciel', location: 'meet.skillswap.cm/recursivite', hours: 2, status: 'completed' }),
   session({ id: 'se-13', subject: 'Bases de données SQL', topic: 'Modélisation Merise', icon: 'database', partner: yann, asTutor: true, date: '2026-10-30', startTime: '09:00', endTime: '11:00', mode: 'Présentiel', location: LIB, hours: 2, status: 'completed' }),
+  session({ id: 'se-15', subject: 'Comptabilité générale', topic: 'Bilan et compte de résultat', icon: 'finance', partner: grace, asTutor: false, date: '2026-12-17', startTime: '18:00', endTime: '19:00', mode: 'Présentiel', location: LIB, hours: 1, status: 'disputed', notes: 'Contestée : la séance a duré 20 minutes au lieu d’une heure.' }),
   session({ id: 'se-14', subject: 'Mathématiques appliquées', topic: 'Suites et séries', icon: 'math', partner: marie, asTutor: false, date: '2026-10-21', startTime: '18:00', endTime: '19:00', mode: 'Distanciel', location: 'meet.skillswap.cm/suites', hours: 1, status: 'completed' }),
 ];

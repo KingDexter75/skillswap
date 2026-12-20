@@ -22,3 +22,19 @@ describe('reducer', () => {
     expect(reducer(initialState, { type: 'weights/set', weights: { ...initialState.weights, skills: 90 } })).toBe(initialState);
   });
 });
+
+describe('inscription', () => {
+  it('un nouvel inscrit démarre à 0 SkillCoins, sans compétences ni historique', () => {
+    const profile = { ...initialState.profile, fullName: 'Sarah Nkoa' };
+    const state = reducer(initialState, { type: 'account/register', profile });
+    expect(balance(state.ledger, ME)).toBe(0);
+    expect([state.offers, state.wants, state.sessions, state.reviews].map((l) => l.length)).toEqual([0, 0, 0, 0]);
+    expect(state.profile.fullName).toBe('Sarah Nkoa');
+  });
+
+  it('une compétence ajoutée est toujours non vérifiée, même si on tente de la déclarer certifiée', () => {
+    const skill = { ...initialState.offers[0]!, id: 'x', validation: 'certified' as const };
+    const state = reducer(initialState, { type: 'skill/add', list: 'offers', skill });
+    expect(state.offers.at(-1)!.validation).toBe('declared');
+  });
+});

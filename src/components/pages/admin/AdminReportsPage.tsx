@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import { CheckCircle2, Flag, ShieldCheck } from 'lucide-react';
 import type { ReportItem } from '@/types/skillswap';
-import { adminReports } from '@/data/mockData';
+import { useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useToast } from '@/components/ui/Toast';
@@ -15,9 +14,9 @@ const SEVERITY_TONE: Record<ReportItem['severity'], string> = {
 
 export const AdminReportsPage = () => {
   const { notify } = useToast();
-  const [reports, setReports] = useState<ReportItem[]>(adminReports);
+  const { reports, dispatch } = useAppData();
   const resolve = (id: string, action: string) => {
-    setReports((l) => l.filter((r) => r.id !== id));
+    dispatch({ type: 'report/resolve', id });
     notify(action);
   };
   return (

@@ -6,7 +6,9 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Tabs } from '@/components/ui/Tabs';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { CardSkeleton } from '@/components/ui/Skeleton';
-import { ExchangeRequestModal } from '@/components/modals/ExchangeRequestModal';
+import { BookingModal } from '@/components/modals/BookingModal';
+import { useAppData } from '@/context/AppData';
+import { ME } from '@/data/mockData';
 import { useSimulatedLoading } from '@/hooks/useSimulatedLoading';
 import { cx } from '@/lib/format';
 import { ProfileCard } from './matching/ProfileCard';
@@ -38,14 +40,15 @@ export const MatchingPage = () => {
   const [requested, setRequested] = useState<TutoringOffer | null>(null);
   const loading = useSimulatedLoading(`matching-${tab}`, 400);
   const { matchOf, cycles, weights } = useMatching();
+  const { listings } = useAppData();
   const scoreOf = (o: TutoringOffer) => matchOf(o.student.id)?.score ?? 0;
-  const inTab = (o: TutoringOffer, t: MatchTab) => (t === 'offers' ? o.kind === 'offer' : t === 'requests' ? o.kind === 'request' : o.kind === 'offer' && scoreOf(o) >= RECOMMENDED_MIN);
+  const inTab = (o: TutoringOffer, t: MatchTab) => (t === 'offers' ? o.kind === 'offer' : t === 'requests' ? o.kind === 'request' : o.kind === 'offer' && o.student.id !== ME && scoreOf(o) >= RECOMMENDED_MIN);
 
   const setFilter = (key: keyof Filters, value: string) => setFilters((f) => ({ ...f, [key]: value }));
   const activeCount = Object.values(filters).filter(Boolean).length;
 
   const q = query.trim().toLowerCase();
-  const results = tutoringOffers
+  const results = listings
       .filter((o) => inTab(o, tab))
       .filter((o) => !q || [o.subject, o.student.fullName, o.student.field, ...o.student.offers.map((s) => s.name)].some((v) => v.toLowerCase().includes(q)))
       .filter((o) => !filters.subject || o.subject === filters.subject)
@@ -56,9 +59,9 @@ export const MatchingPage = () => {
     .sort((a, b) => scoreOf(b) - scoreOf(a));
 
   const counts = {
-    recommendations: tutoringOffers.filter((o) => inTab(o, 'recommendations')).length,
-    offers: tutoringOffers.filter((o) => inTab(o, 'offers')).length,
-    requests: tutoringOffers.filter((o) => inTab(o, 'requests')).length,
+    recommendations: listings.filter((o) => inTab(o, 'recommendations')).length,
+    offers: listings.filter((o) => inTab(o, 'offers')).length,
+    requests: listings.filter((o) => inTab(o, 'requests')).length,
   };
 
   const selectClass = (active: boolean) => cx('select select-sm w-full', active && 'border-brand-600 bg-brand-50 font-semibold text-brand-700');
@@ -126,14 +129,14 @@ export const MatchingPage = () => {
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {results.map((o) => {
-              const m = matchOf(o.student.id)!;
-              return <ProfileCard key={o.id} offer={o} score={m.score} details={m.details} weights={weights} onRequest={setRequested} />;
+              const m = matchOf(o.student.id);
+              return <ProfileCard key={o.id} offer={o} score={m?.score} details={m?.details} weights={weights} onRequest={setRequested} />;
             })}
           </div>
         )}
       </div>
 
-      <ExchangeRequestModal offer={requested} onClose={() => setRequested(null)} />
+      {requested && <BookingModal offer={requested} onClose={() => setRequested(null)} />}
     </>
   );
 };

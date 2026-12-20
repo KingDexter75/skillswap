@@ -11,6 +11,8 @@ import { ProfilePage } from '@/components/pages/ProfilePage';
 import { SessionsPage } from '@/components/pages/SessionsPage';
 import { ResourcesPage } from '@/components/pages/ResourcesPage';
 import { WalletPage } from '@/components/pages/WalletPage';
+import { LeaderboardPage } from '@/components/pages/LeaderboardPage';
+import { AdminSkillsPage } from '@/components/pages/admin/AdminSkillsPage';
 import { MessagesPage } from '@/components/pages/MessagesPage';
 import { AdminDashboardPage } from '@/components/pages/admin/AdminDashboardPage';
 import { AdminUsersPage } from '@/components/pages/admin/AdminUsersPage';
@@ -20,6 +22,7 @@ import { AdminReportsPage } from '@/components/pages/admin/AdminReportsPage';
 import { AdminStatsPage } from '@/components/pages/admin/AdminStatsPage';
 import { AdminSettingsPage } from '@/components/pages/admin/AdminSettingsPage';
 import { DemoSwitcher } from '@/components/layout/DemoSwitcher';
+import { initialState, useAppData } from '@/context/AppData';
 
 const PAGE_TITLES: Record<AppRoute, string> = {
   landing: 'Accueil',
@@ -28,8 +31,10 @@ const PAGE_TITLES: Record<AppRoute, string> = {
   dashboard: 'Tableau de bord',
   matching: 'Matchings',
   profile: 'Mon profil',
-  sessions: 'Mes sessions',
+  sessions: 'Réservations',
   wallet: 'Portefeuille SkillCoins',
+  leaderboard: 'Classements et défis',
+  'admin-skills': 'Compétences et badges',
   resources: 'Ressources',
   messages: 'Messages',
   admin: 'Tableau de bord administrateur',
@@ -43,6 +48,7 @@ const PAGE_TITLES: Record<AppRoute, string> = {
 
 export const App = () => {
   const [route, navigate] = useHashRoute();
+  const { dispatch } = useAppData();
   const [role, setRole] = useState<UserRole>(isAdminRoute(route) ? 'admin' : 'student');
 
   useEffect(() => {
@@ -62,6 +68,8 @@ export const App = () => {
       case 'profile': return <ProfilePage />;
       case 'sessions': return <SessionsPage />;
       case 'wallet': return <WalletPage />;
+      case 'leaderboard': return <LeaderboardPage />;
+      case 'admin-skills': return <AdminSkillsPage />;
       case 'resources': return <ResourcesPage />;
       case 'messages': return <MessagesPage />;
       case 'admin': return <AdminDashboardPage navigate={navigate} />;
@@ -77,8 +85,14 @@ export const App = () => {
 
   let content;
   if (route === 'landing') content = <LandingPage navigate={navigate} />;
-  else if (route === 'login') content = <LoginView navigate={navigate} onLogin={(r) => navigate(r === 'admin' ? 'admin' : 'dashboard')} />;
-  else if (route === 'register') content = <RegisterView navigate={navigate} onRegister={() => navigate('dashboard')} />;
+  else if (route === 'login') content = <LoginView navigate={navigate} onLogin={(r) => {
+    dispatch({ type: 'account/demo', state: initialState });
+    navigate(r === 'admin' ? 'admin' : 'dashboard');
+  }} />;
+  else if (route === 'register') content = <RegisterView navigate={navigate} onRegister={(profile) => {
+    dispatch({ type: 'account/register', profile });
+    navigate('profile');
+  }} />;
   else
     content = (
       <AppShell route={route} role={role} navigate={navigate} onRoleChange={changeRole} onLogout={() => navigate('login')}>

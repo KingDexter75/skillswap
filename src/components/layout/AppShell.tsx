@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { ChevronDown, Coins, LayoutDashboard, LogOut, Menu, Search, ShieldCheck, User } from 'lucide-react';
 import type { AppRoute, UserRole } from '@/types/skillswap';
-import { currentStudent } from '@/data/mockData';
 import { useWallet } from '@/hooks/useWallet';
+import { useAppData } from '@/context/AppData';
 import { Avatar } from '@/components/ui/Avatar';
 import { coins, cx } from '@/lib/format';
 import { Sidebar } from './Sidebar';
@@ -28,6 +28,7 @@ export const AppShell = ({ route, role, navigate, onRoleChange, onLogout, childr
   const [helpOpen, setHelpOpen] = useState(false);
   const admin = role === 'admin';
   const wallet = useWallet();
+  const { profile } = useAppData();
 
   const go = (next: AppRoute) => {
     navigate(next);
@@ -73,10 +74,10 @@ export const AppShell = ({ route, role, navigate, onRoleChange, onLogout, childr
 
             <div className="dropdown dropdown-end">
               <button type="button" tabIndex={0} className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition hover:bg-base-200" aria-label="Menu du compte">
-                <Avatar initials={admin ? 'AS' : currentStudent.initials} size="sm" online />
+                <Avatar initials={admin ? 'AS' : profile.initials} src={admin ? undefined : profile.photoUrl} size="sm" online />
                 <span className="hidden whitespace-nowrap text-left leading-tight md:block">
-                  <span className="block text-sm font-semibold text-ink-900">{admin ? 'Admin SkillSwap' : currentStudent.fullName}</span>
-                  <span className="block text-xs text-slate-500">{admin ? 'Administrateur' : currentStudent.university}</span>
+                  <span className="block text-sm font-semibold text-ink-900">{admin ? 'Admin SkillSwap' : profile.fullName}</span>
+                  <span className="block text-xs text-slate-500">{admin ? 'Administrateur' : profile.university}</span>
                 </span>
                 <ChevronDown className="hidden size-4 text-slate-400 md:block" aria-hidden="true" />
               </button>

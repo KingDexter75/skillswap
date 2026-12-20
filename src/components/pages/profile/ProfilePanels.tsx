@@ -1,25 +1,26 @@
 import { Award, BookOpen, Building2, CalendarDays, Flame, GraduationCap, Lock, Mail, Shield, Star, Users, type LucideIcon } from 'lucide-react';
 import type { Badge } from '@/types/skillswap';
+import { useGamification } from '@/hooks/useGamification';
 import { currentStudent as student } from '@/data/mockData';
 import { useWallet } from '@/hooks/useWallet';
-import { Avatar } from '@/components/ui/Avatar';
-import { StarRating } from '@/components/ui/StarRating';
+import { useAppData } from '@/context/AppData';
 import { cx, integerFr, shortDate } from '@/lib/format';
 
 const BADGE_ICON: Record<Badge['icon'], LucideIcon> = { award: Award, flame: Flame, star: Star, shield: Shield, book: BookOpen, users: Users };
 
-export const AboutPanel = ({ field, bio }: { field: string; bio: string }) => {
+export const AboutPanel = () => {
   const wallet = useWallet();
+  const { profile } = useAppData();
   return (
   <div className="grid gap-6 lg:grid-cols-3">
     <section className="card-surface p-6 lg:col-span-2">
       <h3 className="font-bold text-ink-900">Biographie</h3>
-      <p className="mt-2 text-sm leading-relaxed text-slate-600">{bio}</p>
+      <p className="mt-2 text-sm leading-relaxed text-slate-600">{profile.bio || 'Aucune présentation pour le moment.'}</p>
       <dl className="mt-6 grid gap-4 sm:grid-cols-2">
         {[
-          { icon: Mail, label: 'Email universitaire', value: student.email },
-          { icon: Building2, label: 'Établissement', value: student.university },
-          { icon: GraduationCap, label: 'Filière', value: `${field} — ${student.level}` },
+          { icon: Mail, label: 'Email universitaire', value: profile.email },
+          { icon: Building2, label: 'Établissement', value: `${profile.university} · ${profile.faculty}` },
+          { icon: GraduationCap, label: 'Filière', value: `${profile.field} — ${profile.level}` },
           { icon: CalendarDays, label: 'Membre depuis', value: shortDate(student.joinedAt) },
         ].map(({ icon: Icon, label, value }) => (
           <div key={label} className="flex gap-3">
@@ -66,40 +67,26 @@ export const AvailabilityPanel = () => (
   </section>
 );
 
-export const ReviewsPanel = () => (
-  <div className="space-y-3">
-    {student.reviews.map((r) => (
-      <article key={r.id} className="card-surface p-5">
-        <div className="flex items-center gap-3">
-          <Avatar initials={r.authorInitials} size="sm" />
-          <div className="flex-1">
-            <p className="text-sm font-semibold text-ink-900">{r.author}</p>
-            <p className="text-xs text-slate-500">Session {r.subject} · {shortDate(r.date)}</p>
-          </div>
-          <StarRating value={r.rating} showValue={false} />
-        </div>
-        <p className="mt-3 text-sm leading-relaxed text-slate-600">{r.comment}</p>
-      </article>
-    ))}
-  </div>
-);
-
-export const BadgesPanel = () => (
-  <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    {student.badges.map((b) => {
-      const Icon = BADGE_ICON[b.icon];
-      return (
-        <li key={b.id} className={cx('card-surface flex items-center gap-4 p-5', !b.earned && 'opacity-60')}>
-          <span className={cx('grid size-14 shrink-0 place-items-center rounded-2xl', b.earned ? 'bg-gradient-to-br from-brand-500 to-brand-800 text-white' : 'bg-base-200 text-slate-400')}>
-            {b.earned ? <Icon className="size-7" aria-hidden="true" /> : <Lock className="size-6" aria-hidden="true" />}
-          </span>
-          <div>
-            <p className="font-bold text-ink-900">{b.label}</p>
-            <p className="text-xs text-slate-500">{b.description}</p>
-            <p className={cx('mt-1 text-xs font-semibold', b.earned ? 'text-success' : 'text-slate-400')}>{b.earned ? 'Obtenu' : 'À débloquer'}</p>
-          </div>
-        </li>
-      );
-    })}
-  </ul>
-);
+export const BadgesPanel = () => {
+  const { badges } = useGamification();
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {badges.map((b) => {
+        const Icon = BADGE_ICON[b.icon];
+        return (
+          <li key={b.id} className={cx('card-surface flex items-center gap-4 p-5', !b.earned && 'opacity-70')}>
+            <span className={cx('grid size-14 shrink-0 place-items-center rounded-2xl', b.earned ? 'bg-gradient-to-br from-brand-500 to-brand-800 text-white' : 'bg-base-200 text-slate-400')}>
+              {b.earned ? <Icon className="size-7" aria-hidden="true" /> : <Lock className="size-6" aria-hidden="true" />}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-bold text-ink-900">{b.label}</p>
+              <p className="text-xs text-slate-500">{b.description}</p>
+              <progress className="progress progress-primary mt-2 h-1.5 w-full" value={b.current} max={b.target} aria-label={`Progression ${b.label}`} />
+              <p className={cx('text-xs font-semibold', b.earned ? 'text-success' : 'text-slate-400')}>{b.earned ? 'Obtenu' : `${b.current} / ${b.target}`}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+};

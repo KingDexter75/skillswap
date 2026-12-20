@@ -1,48 +1,72 @@
-import { useState, type FormEvent } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
-import type { Skill, SkillLevel } from '@/types/skillswap';
-import { TOPICS } from '@/data/mockData';
-import { uid, useAppData } from '@/context/AppData';
+import { useState } from 'react';
+import { ClipboardCheck, Pencil, Plus, Send, Trash2 } from 'lucide-react';
+import type { Skill } from '@/types/skillswap';
+import { useAppData } from '@/context/AppData';
+import type { SkillList } from '@/context/reducer';
 import { LevelBadge } from '@/components/ui/LevelBadge';
 import { SubjectIcon } from '@/components/ui/SubjectIcon';
-import { Modal } from '@/components/ui/Modal';
+import { ValidationBadge } from '@/components/ui/ValidationBadge';
 import { useToast } from '@/components/ui/Toast';
-
-type SkillList = 'offers' | 'wants';
+import { SkillModal } from '@/components/modals/SkillModal';
+import { SkillTestModal } from '@/components/modals/SkillTestModal';
 
 const COLUMNS: { list: SkillList; title: string; subtitle: string }[] = [
-  { list: 'offers', title: 'Compétences que je propose', subtitle: 'Ce que vous pouvez enseigner' },
-  { list: 'wants', title: 'Compétences que je recherche', subtitle: 'Ce que vous souhaitez apprendre' },
+  { list: 'offers', title: 'Compétences que je peux enseigner', subtitle: 'Ce que vous proposez aux autres étudiants' },
+  { list: 'wants', title: 'Compétences que je souhaite apprendre', subtitle: 'Vos objectifs d’apprentissage' },
 ];
 
-const SkillRow = ({ skill, onRemove }: { skill: Skill; onRemove: () => void }) => (
-  <li className="flex items-center gap-3 rounded-xl border border-base-300 p-3 transition hover:border-brand-200">
-    <SubjectIcon icon={skill.icon} size="sm" />
-    <span className="min-w-0 flex-1 text-sm font-semibold text-ink-900">{skill.name}</span>
-    <LevelBadge level={skill.level} />
-    <button type="button" className="btn btn-ghost btn-xs btn-square text-slate-400 hover:text-error" onClick={onRemove} aria-label={`Retirer ${skill.name}`}>
-      <Trash2 className="size-3.5" />
-    </button>
-  </li>
-);
+interface RowProps {
+  skill: Skill;
+  list: SkillList;
+  onEdit: () => void;
+  onTest: () => void;
+}
+
+const SkillRow = ({ skill, list, onEdit, onTest }: RowProps) => {
+  const { dispatch } = useAppData();
+  const { notify } = useToast();
+  const teach = list === 'offers';
+  return (
+    <li className="rounded-xl border border-base-300 p-3 transition hover:border-brand-200">
+      <div className="flex items-center gap-3">
+        <SubjectIcon icon={skill.icon} size="sm" />
+        <span className="min-w-0 flex-1 text-sm font-semibold text-ink-900">{skill.name}</span>
+        <LevelBadge level={skill.level} />
+        {teach && <ValidationBadge validation={skill.validation} />}
+      </div>
+      <p className="mt-2 text-xs text-slate-500">
+        {skill.experience} d'expérience · {skill.availability} · {skill.mode} · {skill.rate} SkillCoins / h
+      </p>
+      <div className="mt-2 flex flex-wrap gap-1">
+        <button type="button" className="btn btn-ghost btn-xs" onClick={onEdit} aria-label={`Modifier ${skill.name}`}><Pencil className="size-3.5" aria-hidden="true" /> Modifier</button>
+        <button type="button" className="btn btn-ghost btn-xs text-error" onClick={() => dispatch({ type: 'skill/remove', list, id: skill.id })} aria-label={`Supprimer ${skill.name}`}>
+          <Trash2 className="size-3.5" aria-hidden="true" /> Supprimer
+        </button>
+        {teach && skill.validation === 'declared' && (
+          <button type="button" className="btn btn-ghost btn-xs text-brand-700" onClick={onTest}><ClipboardCheck className="size-3.5" aria-hidden="true" /> Passer le test</button>
+        )}
+        {teach && skill.validation === 'evaluated' && (
+          <button
+            type="button"
+            className="btn btn-ghost btn-xs text-brand-700"
+            disabled={skill.certificationRequested}
+            onClick={() => {
+              dispatch({ type: 'skill/request-certification', id: skill.id });
+              notify('Demande de certification envoyée à un évaluateur.');
+            }}
+          >
+            <Send className="size-3.5" aria-hidden="true" /> {skill.certificationRequested ? 'Certification demandée' : 'Demander la certification'}
+          </button>
+        )}
+      </div>
+    </li>
+  );
+};
 
 export const SkillsPanel = () => {
   const data = useAppData();
-  const { notify } = useToast();
-  const [target, setTarget] = useState<SkillList | null>(null);
-  const [name, setName] = useState('');
-  const [level, setLevel] = useState<SkillLevel>('Intermédiaire');
-  const [topic, setTopic] = useState(TOPICS[0]!.id);
-
-  const save = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!target || !name.trim()) return;
-    const icon = TOPICS.find((t) => t.id === topic)?.icon ?? 'code';
-    data.dispatch({ type: 'skill/add', list: target, skill: { id: uid('sk'), name: name.trim(), topic, level, icon } });
-    notify(`Compétence « ${name.trim()} » ajoutée.`);
-    setName('');
-    setTarget(null);
-  };
+  const [editing, setEditing] = useState<{ list: SkillList; skill?: Skill } | null>(null);
+  const [testing, setTesting] = useState<Skill | null>(null);
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -53,7 +77,7 @@ export const SkillsPanel = () => {
               <h3 className="font-bold text-ink-900">{title}</h3>
               <p className="text-xs text-slate-500">{subtitle}</p>
             </div>
-            <button type="button" className="btn btn-primary btn-sm btn-square" onClick={() => setTarget(list)} aria-label={`Ajouter une compétence : ${title}`}>
+            <button type="button" className="btn btn-primary btn-sm btn-square" onClick={() => setEditing({ list })} aria-label={`Ajouter : ${title}`}>
               <Plus className="size-4" />
             </button>
           </div>
@@ -61,46 +85,13 @@ export const SkillsPanel = () => {
             <p className="mt-6 rounded-xl border border-dashed border-base-300 p-6 text-center text-sm text-slate-500">Aucune compétence pour le moment. Cliquez sur + pour en ajouter.</p>
           ) : (
             <ul className="mt-4 space-y-2">
-              {data[list].map((s) => <SkillRow key={s.id} skill={s} onRemove={() => data.dispatch({ type: 'skill/remove', list, id: s.id })} />)}
+              {data[list].map((s) => <SkillRow key={s.id} skill={s} list={list} onEdit={() => setEditing({ list, skill: s })} onTest={() => setTesting(s)} />)}
             </ul>
           )}
         </section>
       ))}
-
-      <Modal
-        open={target !== null}
-        onClose={() => setTarget(null)}
-        title={target === 'offers' ? 'Ajouter une compétence proposée' : 'Ajouter une compétence recherchée'}
-        footer={
-          <>
-            <button type="button" className="btn btn-ghost" onClick={() => setTarget(null)}>Annuler</button>
-            <button type="submit" form="add-skill-form" className="btn btn-primary">Ajouter</button>
-          </>
-        }
-      >
-        <form id="add-skill-form" className="space-y-4" onSubmit={save}>
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold">Compétence</span>
-            <input className="input w-full" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex. Python pour la data science" />
-          </label>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold">Domaine</span>
-              <select className="select w-full" value={topic} onChange={(e) => setTopic(e.target.value)}>
-                {TOPICS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-              </select>
-            </label>
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold">Niveau</span>
-              <select className="select w-full" value={level} onChange={(e) => setLevel(e.target.value as SkillLevel)}>
-                <option>Débutant</option>
-                <option>Intermédiaire</option>
-                <option>Avancé</option>
-              </select>
-            </label>
-          </div>
-        </form>
-      </Modal>
+      {editing && <SkillModal list={editing.list} skill={editing.skill} onClose={() => setEditing(null)} />}
+      {testing && <SkillTestModal skill={testing} onClose={() => setTesting(null)} />}
     </div>
   );
 };

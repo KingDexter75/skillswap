@@ -10,9 +10,12 @@ const SCREENS: { route: AppRoute; label: string }[] = [
   { route: 'dashboard', label: '4. Tableau de bord' },
   { route: 'matching', label: '5. Matchings' },
   { route: 'profile', label: '6. Mon profil' },
-  { route: 'sessions', label: '7. Mes sessions' },
+  { route: 'sessions', label: '7. Réservations' },
   { route: 'resources', label: '8. Ressources' },
   { route: 'admin', label: '9. Administration' },
+  { route: 'wallet', label: '10. Portefeuille' },
+  { route: 'messages', label: '11. Messagerie' },
+  { route: 'leaderboard', label: '12. Classements' },
 ];
 
 export const DemoSwitcher = ({ route, navigate }: { route: AppRoute; navigate: (r: AppRoute) => void }) => {

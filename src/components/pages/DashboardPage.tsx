@@ -14,10 +14,10 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { AppRoute } from '@/types/skillswap';
-import { currentStudent } from '@/data/mockData';
 import { inGroup } from '@/domain/sessionFlow';
 import { useMatching } from '@/hooks/useMatching';
 import { useWallet } from '@/hooks/useWallet';
+import { useProfileStats } from '@/hooks/useProfileStats';
 import { useAppData } from '@/context/AppData';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { SessionCard } from '@/components/ui/SessionCard';
@@ -25,7 +25,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ListSkeleton } from '@/components/ui/Skeleton';
 import { Avatar } from '@/components/ui/Avatar';
 import { SessionDetailsModal } from '@/components/modals/SessionDetailsModal';
-import { QuickActionModal } from '@/components/modals/QuickActionModal';
+import { OfferModal } from '@/components/modals/OfferModal';
 import { AddResourceModal } from '@/components/modals/AddResourceModal';
 import { useSimulatedLoading } from '@/hooks/useSimulatedLoading';
 import { decimalFr, integerFr, shortDate } from '@/lib/format';
@@ -39,7 +39,8 @@ interface QuickAction {
 }
 
 export const DashboardPage = ({ navigate }: { navigate: (route: AppRoute) => void }) => {
-  const { sessions, offers, wants } = useAppData();
+  const { sessions, offers, wants, profile, notifications } = useAppData();
+  const stats = useProfileStats();
   const wallet = useWallet();
   const { matches } = useMatching();
   const loading = useSimulatedLoading('dashboard');
@@ -65,7 +66,7 @@ export const DashboardPage = ({ navigate }: { navigate: (route: AppRoute) => voi
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-ink-900 sm:text-[28px]">
-            Bonjour, {currentStudent.shortName} !
+            Bonjour, {profile.fullName.split(' ')[0]} !
             <Hand className="size-7 -rotate-12 text-amber-500" aria-hidden="true" />
           </h1>
           <p className="mt-1 text-sm text-slate-500">Voici un aperçu de votre activité sur SkillSwap.</p>
@@ -79,7 +80,7 @@ export const DashboardPage = ({ navigate }: { navigate: (route: AppRoute) => voi
         <KpiCard icon={Coins} value={integerFr(wallet.balance)} label="SkillCoins" tone="violet" hint={`+${integerFr(wallet.earned)} gagnés · -${integerFr(wallet.spent)} dépensés`} />
         <KpiCard icon={CalendarDays} value={String(upcoming.length)} label="Séances à venir" tone="sky" hint={upcoming[0] ? `Prochaine : ${shortDate(upcoming[0].date)}` : 'Aucune prévue'} />
         <KpiCard icon={BookOpen} value={String(offers.length + wants.length)} label="Compétences" tone="emerald" hint={`${offers.length} proposées · ${wants.length} recherchées`} />
-        <KpiCard icon={Star} value={`${decimalFr(currentStudent.rating)}`} label="Note moyenne" tone="amber" hint={`${currentStudent.reviewsCount} avis`} />
+        <KpiCard icon={Star} value={stats.reviewsCount ? decimalFr(stats.rating) : '—'} label="Note moyenne" tone="amber" hint={`${stats.reviewsCount} avis`} />
       </section>
 
       <section aria-labelledby="quick-actions-title" className="mt-8">
@@ -140,11 +141,21 @@ export const DashboardPage = ({ navigate }: { navigate: (route: AppRoute) => voi
               </button>
             </div>
           </div>
+          <h2 className="mb-4 mt-6 text-lg font-bold text-ink-900">Notifications</h2>
+          <ul className="card-surface divide-y divide-base-300">
+            {notifications.slice(0, 3).map((n) => (
+              <li key={n.id} className="p-4">
+                <p className="flex items-center gap-2 text-sm font-semibold text-ink-900">{n.title}{!n.read && <span className="size-2 rounded-full bg-brand-600" aria-label="non lue" />}</p>
+                <p className="text-xs text-slate-500">{n.body}</p>
+              </li>
+            ))}
+            {notifications.length === 0 && <li className="p-4 text-sm text-slate-500">Aucune notification.</li>}
+          </ul>
         </section>
       </div>
 
       <SessionDetailsModal sessionId={selected} onClose={() => setSelected(null)} />
-      <QuickActionModal kind={quickKind} onClose={() => setQuickKind(null)} />
+      {quickKind && <OfferModal kind={quickKind} onClose={() => setQuickKind(null)} />}
       <AddResourceModal open={resourceOpen} onClose={() => setResourceOpen(false)} />
     </>
   );

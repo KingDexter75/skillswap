@@ -9,8 +9,8 @@ import { ScoreDetails } from './ScoreDetails';
 
 interface ProfileCardProps {
   offer: TutoringOffer;
-  score: number;
-  details: Record<Criterion, number>;
+  score?: number;
+  details?: Record<Criterion, number>;
   weights: Weights;
   onRequest: (o: TutoringOffer) => void;
 }
@@ -36,11 +36,13 @@ export const ProfileCard = ({ offer, score, details, weights, onRequest }: Profi
           <p className="truncate text-xs text-slate-500">{student.field} · {student.level}</p>
           <StarRating value={student.rating} reviews={student.reviewsCount} className="mt-1" />
         </div>
+        {score !== undefined && (
         <div className="text-right">
           <span className="radial-progress bg-brand-50 text-xs font-bold text-brand-700" style={{ '--value': score, '--size': '2.75rem', '--thickness': '4px' } as CSSProperties} role="img" aria-label={`Compatibilité ${score} %`}>
             {score}%
           </span>
         </div>
+        )}
       </div>
 
       <span className={cx('mt-3 inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold', AVAILABILITY_TONE[student.availability])}>
@@ -71,11 +73,15 @@ export const ProfileCard = ({ offer, score, details, weights, onRequest }: Profi
         <span className="inline-flex items-center gap-1"><Building2 className="size-3.5" aria-hidden="true" />{offer.institution.replace('Université de ', 'U. ')}</span>
       </div>
 
-      <ScoreDetails details={details} weights={weights} />
+      {details && <ScoreDetails details={details} weights={weights} />}
 
-      <button type="button" className="btn btn-primary mt-4 w-full" onClick={() => onRequest(offer)}>
-        {offer.kind === 'offer' ? 'Demander un échange' : 'Proposer mon aide'}
-      </button>
+      {score === undefined ? (
+        <p className="mt-4 rounded-lg bg-brand-50 py-2 text-center text-sm font-semibold text-brand-700">Votre publication</p>
+      ) : (
+        <button type="button" className="btn btn-primary mt-4 w-full" onClick={() => onRequest(offer)}>
+          {offer.kind === 'offer' ? 'Demander un échange' : 'Proposer mon aide'}
+        </button>
+      )}
     </article>
   );
 };

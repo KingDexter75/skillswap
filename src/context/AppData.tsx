@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, useReducer, type Dispatch, type ReactNode } from 'react';
-import { currentStudent, initialLedger, resources, sessions } from '@/data/mockData';
+import { adminReports, institutions, peerValidations, TOPICS, conversations, currentStudent, demoProfile, initialLedger, notifications, resources, sessions, tutoringOffers } from '@/data/mockData';
 import { DEFAULT_WEIGHTS } from '@/domain/matching';
 import { reducer, type Action, type AppState } from './reducer';
 
@@ -8,12 +8,24 @@ const AppDataContext = createContext<(AppState & { dispatch: Dispatch<Action> })
 export const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 export const initialState: AppState = {
+  profile: demoProfile,
+  reviews: currentStudent.reviews,
   sessions,
   ledger: initialLedger,
   resources,
   offers: currentStudent.offers,
   wants: currentStudent.wants,
   weights: DEFAULT_WEIGHTS,
+  listings: tutoringOffers,
+  conversations,
+  notifications,
+  reports: adminReports,
+  topics: TOPICS,
+  institutions,
+  peerValidations,
+  disabledBadges: [],
+  goals: { teachHours: 6, learnHours: 3 },
+  engagement: { referrals: 3, streakDays: 7 },
 };
 
 export const AppDataProvider = ({ children }: { children: ReactNode }) => {
