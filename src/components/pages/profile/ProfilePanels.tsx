@@ -1,5 +1,6 @@
 import { Award, BookOpen, Building2, CalendarDays, Flame, GraduationCap, Lock, Mail, Shield, Star, Users, type LucideIcon } from 'lucide-react';
 import type { Badge } from '@/types/skillswap';
+import { useGamification } from '@/hooks/useGamification';
 import { currentStudent as student } from '@/data/mockData';
 import { useWallet } from '@/hooks/useWallet';
 import { useAppData } from '@/context/AppData';
@@ -66,22 +67,26 @@ export const AvailabilityPanel = () => (
   </section>
 );
 
-export const BadgesPanel = () => (
-  <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    {student.badges.map((b) => {
-      const Icon = BADGE_ICON[b.icon];
-      return (
-        <li key={b.id} className={cx('card-surface flex items-center gap-4 p-5', !b.earned && 'opacity-60')}>
-          <span className={cx('grid size-14 shrink-0 place-items-center rounded-2xl', b.earned ? 'bg-gradient-to-br from-brand-500 to-brand-800 text-white' : 'bg-base-200 text-slate-400')}>
-            {b.earned ? <Icon className="size-7" aria-hidden="true" /> : <Lock className="size-6" aria-hidden="true" />}
-          </span>
-          <div>
-            <p className="font-bold text-ink-900">{b.label}</p>
-            <p className="text-xs text-slate-500">{b.description}</p>
-            <p className={cx('mt-1 text-xs font-semibold', b.earned ? 'text-success' : 'text-slate-400')}>{b.earned ? 'Obtenu' : 'À débloquer'}</p>
-          </div>
-        </li>
-      );
-    })}
-  </ul>
-);
+export const BadgesPanel = () => {
+  const { badges } = useGamification();
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {badges.map((b) => {
+        const Icon = BADGE_ICON[b.icon];
+        return (
+          <li key={b.id} className={cx('card-surface flex items-center gap-4 p-5', !b.earned && 'opacity-70')}>
+            <span className={cx('grid size-14 shrink-0 place-items-center rounded-2xl', b.earned ? 'bg-gradient-to-br from-brand-500 to-brand-800 text-white' : 'bg-base-200 text-slate-400')}>
+              {b.earned ? <Icon className="size-7" aria-hidden="true" /> : <Lock className="size-6" aria-hidden="true" />}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-bold text-ink-900">{b.label}</p>
+              <p className="text-xs text-slate-500">{b.description}</p>
+              <progress className="progress progress-primary mt-2 h-1.5 w-full" value={b.current} max={b.target} aria-label={`Progression ${b.label}`} />
+              <p className={cx('text-xs font-semibold', b.earned ? 'text-success' : 'text-slate-400')}>{b.earned ? 'Obtenu' : `${b.current} / ${b.target}`}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+};

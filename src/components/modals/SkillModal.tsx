@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import type { LearningMode, Skill, SkillLevel } from '@/types/skillswap';
-import { skill as makeSkill, SLOTS, TOPICS } from '@/data/mockData';
+import { skill as makeSkill, SLOTS } from '@/data/mockData';
 import { uid, useAppData } from '@/context/AppData';
 import type { SkillList } from '@/context/reducer';
 import { Modal } from '@/components/ui/Modal';
@@ -15,9 +15,9 @@ interface SkillModalProps {
 const field = 'mb-1.5 block text-sm font-semibold';
 
 export const SkillModal = ({ list, skill, onClose }: SkillModalProps) => {
-  const { dispatch } = useAppData();
+  const { dispatch, topics } = useAppData();
   const { notify } = useToast();
-  const [draft, setDraft] = useState<Skill>(skill ?? makeSkill(uid('sk'), '', TOPICS[0]!.id, 'Intermédiaire'));
+  const [draft, setDraft] = useState<Skill>(skill ?? makeSkill(uid('sk'), '', topics[0]!.id, 'Intermédiaire'));
   const [error, setError] = useState('');
   const set = <K extends keyof Skill>(key: K, value: Skill[K]) => setDraft((d) => ({ ...d, [key]: value }));
 
@@ -25,7 +25,7 @@ export const SkillModal = ({ list, skill, onClose }: SkillModalProps) => {
     e.preventDefault();
     if (!draft.name.trim()) return setError('Indiquez le nom de la compétence.');
     if (!Number.isInteger(draft.rate) || draft.rate < 1 || draft.rate > 600) return setError('Le tarif doit être compris entre 1 et 600 SkillCoins par heure.');
-    const icon = TOPICS.find((t) => t.id === draft.topic)?.icon ?? 'code';
+    const icon = topics.find((t) => t.id === draft.topic)?.icon ?? 'code';
     const next = { ...draft, name: draft.name.trim(), icon };
     dispatch(skill ? { type: 'skill/update', list, skill: next } : { type: 'skill/add', list, skill: next });
     notify(skill ? 'Compétence modifiée.' : `Compétence « ${next.name} » ajoutée.`);
@@ -52,7 +52,7 @@ export const SkillModal = ({ list, skill, onClose }: SkillModalProps) => {
         <label>
           <span className={field}>Domaine</span>
           <select className="select w-full" value={draft.topic} onChange={(e) => set('topic', e.target.value)}>
-            {TOPICS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+            {topics.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
           </select>
         </label>
         <label>

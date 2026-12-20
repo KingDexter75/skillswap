@@ -39,7 +39,7 @@ interface QuickAction {
 }
 
 export const DashboardPage = ({ navigate }: { navigate: (route: AppRoute) => void }) => {
-  const { sessions, offers, wants, profile } = useAppData();
+  const { sessions, offers, wants, profile, notifications } = useAppData();
   const stats = useProfileStats();
   const wallet = useWallet();
   const { matches } = useMatching();
@@ -141,6 +141,16 @@ export const DashboardPage = ({ navigate }: { navigate: (route: AppRoute) => voi
               </button>
             </div>
           </div>
+          <h2 className="mb-4 mt-6 text-lg font-bold text-ink-900">Notifications</h2>
+          <ul className="card-surface divide-y divide-base-300">
+            {notifications.slice(0, 3).map((n) => (
+              <li key={n.id} className="p-4">
+                <p className="flex items-center gap-2 text-sm font-semibold text-ink-900">{n.title}{!n.read && <span className="size-2 rounded-full bg-brand-600" aria-label="non lue" />}</p>
+                <p className="text-xs text-slate-500">{n.body}</p>
+              </li>
+            ))}
+            {notifications.length === 0 && <li className="p-4 text-sm text-slate-500">Aucune notification.</li>}
+          </ul>
         </section>
       </div>
 

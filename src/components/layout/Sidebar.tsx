@@ -1,4 +1,4 @@
-import { Wallet, BookOpen, CalendarDays, CircleHelp, FileStack, Flag, LayoutDashboard, LineChart, MessageSquare, Settings, ShieldCheck, User, Users, UsersRound, type LucideIcon } from 'lucide-react';
+import { Trophy, BadgeCheck, Wallet, BookOpen, CalendarDays, CircleHelp, FileStack, Flag, LayoutDashboard, LineChart, MessageSquare, Settings, ShieldCheck, User, Users, UsersRound, type LucideIcon } from 'lucide-react';
 import type { AppRoute, UserRole } from '@/types/skillswap';
 import { useAppData } from '@/context/AppData';
 import { useWallet } from '@/hooks/useWallet';
@@ -17,6 +17,7 @@ const STUDENT_NAV: NavItem[] = [
   { route: 'matching', label: 'Matchings', icon: UsersRound },
   { route: 'sessions', label: 'Réservations', icon: CalendarDays },
   { route: 'wallet', label: 'Portefeuille', icon: Wallet },
+  { route: 'leaderboard', label: 'Classements', icon: Trophy },
   { route: 'resources', label: 'Ressources', icon: BookOpen },
   { route: 'messages', label: 'Messages', icon: MessageSquare },
   { route: 'profile', label: 'Mon profil', icon: User },
@@ -25,6 +26,7 @@ const STUDENT_NAV: NavItem[] = [
 const ADMIN_NAV: NavItem[] = [
   { route: 'admin', label: 'Tableau de bord', icon: LayoutDashboard },
   { route: 'admin-users', label: 'Utilisateurs', icon: Users },
+  { route: 'admin-skills', label: 'Compétences & badges', icon: BadgeCheck },
   { route: 'admin-content', label: 'Contenus & Ressources', icon: FileStack },
   { route: 'admin-sessions', label: 'Sessions', icon: CalendarDays },
   { route: 'admin-reports', label: 'Signalements', icon: Flag },

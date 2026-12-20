@@ -11,6 +11,8 @@ import { ProfilePage } from '@/components/pages/ProfilePage';
 import { SessionsPage } from '@/components/pages/SessionsPage';
 import { ResourcesPage } from '@/components/pages/ResourcesPage';
 import { WalletPage } from '@/components/pages/WalletPage';
+import { LeaderboardPage } from '@/components/pages/LeaderboardPage';
+import { AdminSkillsPage } from '@/components/pages/admin/AdminSkillsPage';
 import { MessagesPage } from '@/components/pages/MessagesPage';
 import { AdminDashboardPage } from '@/components/pages/admin/AdminDashboardPage';
 import { AdminUsersPage } from '@/components/pages/admin/AdminUsersPage';
@@ -31,6 +33,8 @@ const PAGE_TITLES: Record<AppRoute, string> = {
   profile: 'Mon profil',
   sessions: 'Réservations',
   wallet: 'Portefeuille SkillCoins',
+  leaderboard: 'Classements et défis',
+  'admin-skills': 'Compétences et badges',
   resources: 'Ressources',
   messages: 'Messages',
   admin: 'Tableau de bord administrateur',
@@ -64,6 +68,8 @@ export const App = () => {
       case 'profile': return <ProfilePage />;
       case 'sessions': return <SessionsPage />;
       case 'wallet': return <WalletPage />;
+      case 'leaderboard': return <LeaderboardPage />;
+      case 'admin-skills': return <AdminSkillsPage />;
       case 'resources': return <ResourcesPage />;
       case 'messages': return <MessagesPage />;
       case 'admin': return <AdminDashboardPage navigate={navigate} />;

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import type { Profile } from '@/types/skillswap';
-import { currentStudent } from '@/data/mockData';
+import { useGamification } from '@/hooks/useGamification';
 import { useAppData } from '@/context/AppData';
 import { Tabs } from '@/components/ui/Tabs';
 import { Modal } from '@/components/ui/Modal';
@@ -24,6 +24,7 @@ const EDITABLE: { key: EditableField; label: string }[] = [
 export const ProfilePage = () => {
   const { offers, wants, reviews, sessions, profile, dispatch } = useAppData();
   const { notify } = useToast();
+  const { badges } = useGamification();
   const [tab, setTab] = useState<ProfileTab>('skills');
   const [draft, setDraft] = useState<Pick<Profile, EditableField> | null>(null);
 
@@ -50,7 +51,7 @@ export const ProfilePage = () => {
             { id: 'skills', label: 'Compétences', count: offers.length + wants.length },
             { id: 'availability', label: 'Disponibilités' },
             { id: 'reviews', label: 'Réputation', count: reviews.length },
-            { id: 'badges', label: 'Badges', count: currentStudent.badges.filter((b) => b.earned).length },
+            { id: 'badges', label: 'Badges', count: badges.filter((b) => b.earned).length },
             { id: 'history', label: 'Historique', count: sessions.filter((s) => s.status === 'completed').length },
           ]}
         />

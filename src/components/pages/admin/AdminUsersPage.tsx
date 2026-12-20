@@ -7,6 +7,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useToast } from '@/components/ui/Toast';
 import { cx, integerFr, shortDate } from '@/lib/format';
+import { InstitutionsPanel } from './InstitutionsPanel';
 
 const USER_STATUS_TONE: Record<AdminUserRow['status'], string> = {
   Actif: 'bg-emerald-50 text-emerald-700',
@@ -32,7 +33,7 @@ export const AdminUsersPage = () => {
 
   return (
     <>
-      <PageHeader title="Utilisateurs" subtitle={`${integerFr(adminStats.studentsCount)} étudiants inscrits sur la plateforme.`} />
+      <PageHeader title="Utilisateurs et établissements" subtitle={`${integerFr(adminStats.studentsCount)} étudiants inscrits sur la plateforme.`} />
       <div className="card-surface overflow-hidden">
         <div className="flex flex-col gap-3 border-b border-base-300 p-4 sm:flex-row">
           <label className="input input-sm w-full sm:max-w-xs">
@@ -95,6 +96,7 @@ export const AdminUsersPage = () => {
           </div>
         )}
       </div>
+      <InstitutionsPanel />
     </>
   );
 };

@@ -1,6 +1,6 @@
 import { ImagePlus } from 'lucide-react';
 import { LEVELS, type Errors, type ProfileForm } from '@/domain/registration';
-import { institutionsList } from '@/data/mockData';
+import { useAppData } from '@/context/AppData';
 import { Avatar } from '@/components/ui/Avatar';
 import { cx } from '@/lib/format';
 import { TextField } from './TextField';
@@ -16,7 +16,9 @@ interface Props {
 
 const FieldError = ({ text }: { text?: string }) => (text ? <p className="mt-1 text-xs font-medium text-error">{text}</p> : null);
 
-export const RegisterProfileStep = ({ form, errors, update, photoUrl, initials, onPhoto }: Props) => (
+export const RegisterProfileStep = ({ form, errors, update, photoUrl, initials, onPhoto }: Props) => {
+  const { institutions } = useAppData();
+  return (
   <>
     <div className="flex items-center gap-4">
       <Avatar initials={initials || '?'} src={photoUrl} size="lg" label="Aperçu de la photo de profil" />
@@ -32,7 +34,7 @@ export const RegisterProfileStep = ({ form, errors, update, photoUrl, initials, 
       <span className="mb-1.5 block text-sm font-semibold text-ink-900">Établissement universitaire</span>
       <select className={cx('select w-full', errors.university && 'select-error')} value={form.university} onChange={(e) => update('university', e.target.value)} aria-label="Établissement universitaire">
         <option value="">Choisir…</option>
-        {institutionsList.map((i) => <option key={i}>{i}</option>)}
+        {institutions.filter((i) => i.status === 'Vérifié').map((i) => <option key={i.id}>{i.name}</option>)}
       </select>
       <FieldError text={errors.university} />
     </label>
@@ -62,4 +64,5 @@ export const RegisterProfileStep = ({ form, errors, update, photoUrl, initials, 
       <FieldError text={errors.terms} />
     </div>
   </>
-);
+  );
+};

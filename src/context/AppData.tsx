@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, useReducer, type Dispatch, type ReactNode } from 'react';
-import { adminReports, conversations, currentStudent, demoProfile, initialLedger, notifications, resources, sessions, tutoringOffers } from '@/data/mockData';
+import { adminReports, institutions, peerValidations, TOPICS, conversations, currentStudent, demoProfile, initialLedger, notifications, resources, sessions, tutoringOffers } from '@/data/mockData';
 import { DEFAULT_WEIGHTS } from '@/domain/matching';
 import { reducer, type Action, type AppState } from './reducer';
 
@@ -20,6 +20,12 @@ export const initialState: AppState = {
   conversations,
   notifications,
   reports: adminReports,
+  topics: TOPICS,
+  institutions,
+  peerValidations,
+  disabledBadges: [],
+  goals: { teachHours: 6, learnHours: 3 },
+  engagement: { referrals: 3, streakDays: 7 },
 };
 
 export const AppDataProvider = ({ children }: { children: ReactNode }) => {

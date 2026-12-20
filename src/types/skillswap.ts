@@ -69,7 +69,6 @@ export interface Student {
   wants: Skill[];
   schedule: WeeklySlot[];
   reviews: Review[];
-  badges: Badge[];
   joinedAt: string;
 }
 
@@ -179,8 +178,8 @@ export interface ReportItem {
 
 export type AppRoute =
   | 'landing' | 'login' | 'register'
-  | 'dashboard' | 'matching' | 'profile' | 'sessions' | 'wallet' | 'resources' | 'messages'
-  | 'admin' | 'admin-users' | 'admin-content' | 'admin-sessions' | 'admin-reports' | 'admin-stats' | 'admin-settings';
+  | 'dashboard' | 'matching' | 'profile' | 'sessions' | 'wallet' | 'leaderboard' | 'resources' | 'messages'
+  | 'admin' | 'admin-users' | 'admin-skills' | 'admin-content' | 'admin-sessions' | 'admin-reports' | 'admin-stats' | 'admin-settings';
 
 export interface Attachment { name: string; kind: 'pdf' | 'image' | 'document'; size: number; url?: string }
 

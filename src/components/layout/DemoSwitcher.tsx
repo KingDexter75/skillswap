@@ -15,6 +15,7 @@ const SCREENS: { route: AppRoute; label: string }[] = [
   { route: 'admin', label: '9. Administration' },
   { route: 'wallet', label: '10. Portefeuille' },
   { route: 'messages', label: '11. Messagerie' },
+  { route: 'leaderboard', label: '12. Classements' },
 ];
 
 export const DemoSwitcher = ({ route, navigate }: { route: AppRoute; navigate: (r: AppRoute) => void }) => {

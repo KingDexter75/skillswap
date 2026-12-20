@@ -51,14 +51,6 @@ export const currentStudent: Student = {
     review('rv-2', 'Yann Kamga', 'YK', [5, 5, 4, 5, 5], 'Super session sur les arbres binaires, avec des exercices concrets. Je recommande.', '2026-12-03', 'Algorithmique'),
     review('rv-3', 'Aïcha Bello', 'AB', [4, 4, 5, 4, 5], 'Bonne pédagogie, la session aurait pu être un peu plus longue pour les jointures SQL.', '2026-11-21', 'SQL'),
   ],
-  badges: [
-    { id: 'b-1', label: 'Tuteur confirmé', description: '20 sessions données', icon: 'award', earned: true },
-    { id: 'b-2', label: 'Série de 7 jours', description: 'Actif 7 jours consécutifs', icon: 'flame', earned: true },
-    { id: 'b-3', label: 'Note d’excellence', description: 'Note moyenne ≥ 4,5', icon: 'star', earned: true },
-    { id: 'b-4', label: 'Profil vérifié', description: 'Email universitaire validé', icon: 'shield', earned: true },
-    { id: 'b-5', label: 'Contributeur', description: '10 ressources déposées', icon: 'book', earned: false },
-    { id: 'b-6', label: 'Mentor communautaire', description: '50 étudiants aidés', icon: 'users', earned: false },
-  ],
 };
 
 export const ME = currentStudent.id;

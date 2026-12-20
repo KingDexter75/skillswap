@@ -2,11 +2,12 @@ import type { Profile, RatingCriterion, ResourceItem, Review, SessionItem, Sessi
 import { gradeTest } from '@/domain/skillTest';
 import { isCompleteRating } from '@/domain/rating';
 import { socialReducer, type SocialAction, type SocialState } from './socialReducer';
+import { adminReducer, type AdminAction, type AdminState } from './adminReducer';
 import { canTransition } from '@/domain/sessionFlow';
 import { settleSession, type Ledger } from '@/domain/wallet';
 import { validateWeights, type Weights } from '@/domain/matching';
 
-export interface AppState extends SocialState {
+export interface AppState extends SocialState, AdminState {
   profile: Profile;
   reviews: Review[];
   sessions: SessionItem[];
@@ -21,6 +22,7 @@ export type SkillList = 'offers' | 'wants';
 
 export type Action =
   | SocialAction
+  | AdminAction
   | { type: 'session/rate'; id: string; criteria: Record<RatingCriterion, number> }
   | { type: 'review/receive'; review: Review; sessionId: string }
   | { type: 'session/add'; session: SessionItem }
@@ -43,13 +45,17 @@ const mapSkill = (state: AppState, id: string, change: (s: Skill) => Skill): App
   offers: state.offers.map((s) => (s.id === id ? change(s) : s)),
 });
 
+const settleOne = (state: AppState, id: string): AppState => {
+  const session = state.sessions.find((s) => s.id === id);
+  const settled = session && settleSession(state.ledger, session);
+  return settled?.ok ? { ...state, ledger: settled.ledger } : state;
+};
+
 const updateSession = (state: AppState, id: string, change: (s: SessionItem) => SessionItem | null): AppState => {
   const current = state.sessions.find((s) => s.id === id);
   const next = current && change(current);
   if (!next) return state;
-  const sessions = state.sessions.map((s) => (s.id === id ? next : s));
-  const settled = settleSession(state.ledger, next);
-  return { ...state, sessions, ledger: settled.ok ? settled.ledger : state.ledger };
+  return settleOne({ ...state, sessions: state.sessions.map((s) => (s.id === id ? next : s)) }, id);
 };
 
 // Toute modification de l'état passe ici : les règles métier ne peuvent pas être contournées par l'interface.
@@ -74,7 +80,7 @@ export const reducer = (state: AppState, action: Action): AppState => {
     case 'profile/update':
       return { ...state, profile: { ...state.profile, ...action.profile } };
     case 'account/register':
-      return { ...state, profile: action.profile, reviews: [], sessions: [], ledger: Object.freeze([]), offers: [], wants: [], conversations: [], notifications: [] };
+      return { ...state, profile: action.profile, reviews: [], sessions: [], ledger: Object.freeze([]), offers: [], wants: [], conversations: [], notifications: [], engagement: { referrals: 0, streakDays: 1 }, goals: { teachHours: 2, learnHours: 2 } };
     case 'account/demo':
       return action.state;
     case 'skill/update':
@@ -89,6 +95,14 @@ export const reducer = (state: AppState, action: Action): AppState => {
     }
     case 'skill/request-certification':
       return mapSkill(state, action.id, (s) => (s.validation === 'evaluated' ? { ...s, certificationRequested: true } : s));
+    case 'session/resolve':
+    case 'topic/add':
+    case 'institution/set':
+    case 'skill/certify':
+    case 'validation/resolve':
+    case 'badge/toggle':
+    case 'goals/set':
+      return adminReducer(state, action, settleOne);
     default:
       return socialReducer(state, action);
   }
