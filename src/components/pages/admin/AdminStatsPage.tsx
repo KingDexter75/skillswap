@@ -30,7 +30,7 @@ export const AdminStatsPage = () => {
   return (
     <>
       <PageHeader title="Statistiques" subtitle="Indicateurs d'activité et de qualité de la plateforme." />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
         <KpiCard icon={Users} value={integerFr(adminStats.studentsCount)} label="Étudiants inscrits" tone="violet" />
         <KpiCard icon={CalendarCheck} value={integerFr(adminStats.sessionsDone)} label="Séances réalisées" tone="sky" />
         <KpiCard icon={Clock3} value={`${integerFr(hours)} h`} label="Heures de tutorat" tone="emerald" />

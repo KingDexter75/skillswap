@@ -25,7 +25,7 @@ export const WalletPage = () => {
       <section aria-label="Solde" className="grid gap-4 sm:grid-cols-3">
         <KpiCard icon={Wallet} value={integerFr(balance)} label="SkillCoins disponibles" tone="violet" />
         <KpiCard icon={ArrowDownLeft} value={`+${integerFr(earned)}`} label="SkillCoins gagnés" tone="emerald" />
-        <KpiCard icon={ArrowUpRight} value={`-${integerFr(spent)}`} label="SkillCoins dépensés" tone="amber" />
+        <KpiCard icon={ArrowUpRight} value={integerFr(spent)} label="SkillCoins dépensés" tone="amber" />
       </section>
 
       <p className="mt-4 flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50 p-3 text-sm text-brand-800">

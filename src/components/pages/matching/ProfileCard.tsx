@@ -54,13 +54,13 @@ export const ProfileCard = ({ offer, score, details, weights, onRequest }: Profi
 
       <div className="mt-4 space-y-2 text-sm">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="w-20 shrink-0 text-xs font-semibold uppercase tracking-wide text-slate-500">Propose</span>
+          <span className="w-20 shrink-0 text-xs font-semibold text-slate-500">Propose</span>
           {student.offers.map((s) => (
             <span key={s.id} className="badge badge-sm border-0 bg-brand-100 font-medium text-brand-700">{s.name}</span>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="w-20 shrink-0 text-xs font-semibold uppercase tracking-wide text-slate-500">Recherche</span>
+          <span className="w-20 shrink-0 text-xs font-semibold text-slate-500">Recherche</span>
           {student.wants.map((s) => (
             <span key={s.id} className="badge badge-sm border border-base-300 bg-base-100 font-medium text-slate-600">{s.name}</span>
           ))}

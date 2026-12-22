@@ -35,7 +35,7 @@ export const MessagesPage = () => {
   return (
     <>
       <PageHeader title="Messages" subtitle="Discutez avec vos partenaires avant et après vos séances." />
-      <div className="card-surface grid h-[calc(100vh-13rem)] min-h-[28rem] overflow-hidden md:grid-cols-[18rem_1fr]">
+      <div className="card-surface grid h-[calc(100dvh-16rem)] lg:h-[calc(100dvh-13rem)] min-h-[28rem] overflow-hidden md:grid-cols-[18rem_1fr]">
         <aside className={cx('overflow-y-auto border-r border-base-300', mobileThread && 'hidden md:block')} aria-label="Conversations">
           {conversations.length === 0 && <p className="p-4 text-sm text-slate-500">Aucune conversation. Réservez une séance pour contacter un partenaire.</p>}
           <ul className="divide-y divide-base-300">

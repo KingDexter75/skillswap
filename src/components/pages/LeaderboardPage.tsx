@@ -14,7 +14,7 @@ const Ranking = ({ title, rows, metric }: { title: string; rows: LeaderRow[]; me
     <ol className="mt-4 space-y-2">
       {rows.map((r, i) => (
         <li key={r.id} className={cx('flex items-center gap-3 rounded-xl p-2', r.id === ME ? 'bg-brand-50' : i < 3 && 'bg-amber-50/50')}>
-          <span className={cx('grid size-7 place-items-center rounded-full text-xs font-bold', i < 3 ? 'bg-amber-400 text-white' : 'bg-base-200 text-slate-600')}>{i + 1}</span>
+          <span className={cx('grid size-7 place-items-center rounded-full text-xs font-bold', i < 3 ? 'bg-amber-400 text-ink-900' : 'bg-base-200 text-slate-600')}>{i + 1}</span>
           <Avatar initials={r.initials} size="sm" />
           <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink-900">{r.name}</span>
           <span className="text-sm font-bold text-ink-900">{metric(r)}</span>

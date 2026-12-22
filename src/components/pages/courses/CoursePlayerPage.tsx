@@ -88,7 +88,7 @@ export const CoursePlayerPage = ({ courseId, navigate }: { courseId: string; nav
           </div>
           <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">Leçon {index + 1} sur {all.length} · {durationLabel(lesson.seconds)}</p>
+              <p className="text-xs font-semibold text-brand-700">Leçon {index + 1} sur {all.length} · {durationLabel(lesson.seconds)}</p>
               <h1 className="text-xl font-extrabold text-ink-900">{lesson.title}</h1>
             </div>
             <div className="flex gap-2">

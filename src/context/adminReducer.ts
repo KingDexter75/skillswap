@@ -27,6 +27,9 @@ export const withInstitution = (list: Institution[], p: { university: string; em
     ? list
     : [...list, { id: `in-${key(p.university).replace(/ /g, '-')}`, name: p.university, domain: p.email.split('@')[1] ?? '', city: p.city, status: 'En attente' }];
 
+export const isInstitutionVerified = (list: Institution[], university: string): boolean =>
+  list.some((i) => key(i.name) === key(university) && i.status === 'Vérifié');
+
 const validGoal = (n: number) => Number.isInteger(n) && n >= 0 && n <= 200;
 
 export const adminReducer = (state: AppState, action: AdminAction, settle: (s: AppState, id: string) => AppState): AppState => {

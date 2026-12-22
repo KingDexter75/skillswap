@@ -1,12 +1,13 @@
 import { BadgeCheck, Building2, GraduationCap, MapPin, Pencil, Star } from 'lucide-react';
-import { currentStudent, ME } from '@/data/mockData';
+import { ME } from '@/data/mockData';
 import { useAppData } from '@/context/AppData';
+import { isInstitutionVerified } from '@/context/adminReducer';
 import { useProfileStats } from '@/hooks/useProfileStats';
 import { Avatar } from '@/components/ui/Avatar';
 import { decimalFr, integerFr } from '@/lib/format';
 
 export const ProfileHeader = ({ onEdit }: { onEdit: () => void }) => {
-  const { profile, courses } = useAppData();
+  const { profile, courses, institutions } = useAppData();
   const stats = useProfileStats();
   const counters = [
     { value: String(stats.exchanges), label: 'Échanges' },
@@ -16,13 +17,13 @@ export const ProfileHeader = ({ onEdit }: { onEdit: () => void }) => {
   ];
   return (
     <section className="card-surface overflow-hidden">
-      <div className="bg-ink-950 h-28 sm:h-32" aria-hidden="true" />
+      <div className="bg-ink-950 h-20 sm:h-24" aria-hidden="true" />
       <div className="flex flex-col gap-5 px-5 pb-6 sm:flex-row sm:items-end sm:px-8">
         <Avatar initials={profile.initials} src={profile.photoUrl} size="xl" className="-mt-12 ring-4 ring-white" label={`Photo de ${profile.fullName}`} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-2xl font-extrabold text-ink-900">{profile.fullName}</h2>
-            {currentStudent.verified && (
+            {isInstitutionVerified(institutions, profile.university) && (
               <span className="badge gap-1 border-0 bg-brand-100 font-semibold text-brand-700">
                 <BadgeCheck className="size-3.5" aria-hidden="true" /> Étudiant vérifié
               </span>

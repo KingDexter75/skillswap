@@ -10,7 +10,7 @@ interface EmptyStateProps {
 
 export const EmptyState = ({ icon: Icon, title, description, action }: EmptyStateProps) => (
   <div className="card-surface flex flex-col items-center px-6 py-12 text-center">
-    <span className="grid size-14 place-items-center rounded-2xl bg-brand-50 text-brand-700">
+    <span className="grid size-14 place-items-center rounded-xl bg-brand-50 text-brand-700">
       <Icon className="size-6" aria-hidden="true" />
     </span>
     <h3 className="mt-4 text-base font-bold text-ink-900">{title}</h3>

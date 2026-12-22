@@ -36,7 +36,7 @@ export const LandingSections = ({ navigate }: Props) => (
     <section id="fonctionnement" className="scroll-mt-16 py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-bold uppercase tracking-wider text-brand-700">Fonctionnement</p>
+          <p className="text-sm font-bold text-brand-700">Fonctionnement</p>
           <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-ink-900 sm:text-4xl">Quatre étapes pour apprendre autrement</h2>
           <p className="mt-3 text-slate-600">Aucun argent n'est échangé : seulement du temps, des connaissances et de la bienveillance.</p>
         </div>
@@ -59,7 +59,7 @@ export const LandingSections = ({ navigate }: Props) => (
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-sm font-bold uppercase tracking-wider text-brand-700">Ressources</p>
+            <p className="text-sm font-bold text-brand-700">Ressources</p>
             <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-ink-900">Les supports les mieux notés</h2>
           </div>
           <button type="button" className="btn btn-outline border-base-300 bg-base-100" onClick={() => navigate('register')}>
@@ -86,7 +86,7 @@ export const LandingSections = ({ navigate }: Props) => (
     <section id="a-propos" className="scroll-mt-16 py-20">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
         <div>
-          <p className="text-sm font-bold uppercase tracking-wider text-brand-700">À propos</p>
+          <p className="text-sm font-bold text-brand-700">À propos</p>
           <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-ink-900">Né sur les bancs de l'Université de Douala</h2>
           <p className="mt-4 leading-relaxed text-slate-600">
             SkillSwap est né d'un constat simple : chaque étudiant possède une compétence qui peut aider un autre.
@@ -100,7 +100,7 @@ export const LandingSections = ({ navigate }: Props) => (
             ))}
           </ul>
         </div>
-        <div className="bg-ink-950 rounded-3xl p-8 text-white sm:p-10">
+        <div className="bg-ink-950 rounded-xl p-8 text-white sm:p-10">
           <h3 className="text-2xl font-extrabold">Prêt à rejoindre la communauté ?</h3>
           <p className="mt-2 text-slate-300">60 SkillCoins offerts à l’inscription : enseignez, partagez vos ressources et vos formations, et apprenez ce qui vous manque.</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">

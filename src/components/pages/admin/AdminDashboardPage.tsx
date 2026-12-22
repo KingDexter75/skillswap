@@ -44,7 +44,7 @@ export const AdminDashboardPage = ({ navigate }: { navigate: (route: AppRoute) =
     <>
       <PageHeader title="Tableau de bord administrateur" subtitle="Vue d'ensemble de l'activité de la plateforme SkillSwap." />
 
-      <section aria-label="Indicateurs clés" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Indicateurs clés" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <KpiCard icon={Users} value={integerFr(adminStats.studentsCount)} label="Étudiants inscrits" trend={`+${decimalFr(adminStats.studentsTrend)} %`} hint=" vs mois dernier" />
         <KpiCard icon={CalendarCheck} value={integerFr(adminStats.sessionsDone)} label="Sessions réalisées" tone="sky" trend={`+${decimalFr(adminStats.sessionsTrend)} %`} hint=" vs mois dernier" />
         <KpiCard icon={Coins} value={integerFr(adminStats.coinsExchanged)} label="SkillCoins échangés" tone="emerald" trend={`+${decimalFr(adminStats.coinsTrend)} %`} hint=" vs mois dernier" />

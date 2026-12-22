@@ -29,7 +29,7 @@ export const totals = (ledger: Ledger, account: string) => {
   const own = ledger.filter((t) => t.account === account);
   return {
     earned: own.filter((t) => t.amount > 0).reduce((s, t) => s + t.amount, 0),
-    spent: -own.filter((t) => t.amount < 0).reduce((s, t) => s + t.amount, 0),
+    spent: own.filter((t) => t.amount < 0).reduce((s, t) => s - t.amount, 0),
   };
 };
 

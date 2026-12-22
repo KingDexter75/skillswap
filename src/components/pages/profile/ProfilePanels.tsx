@@ -38,8 +38,8 @@ export const AboutPanel = () => {
       <p className="mt-3 text-4xl font-extrabold text-brand-700">{integerFr(wallet.balance)}</p>
       <p className="text-sm text-slate-500">SkillCoins disponibles</p>
       <div className="mt-5 grid grid-cols-2 gap-3 text-center">
-        <div className="rounded-xl bg-emerald-50 p-3"><p className="text-lg font-bold text-emerald-700">+{integerFr(wallet.earned)}</p><p className="text-xs text-slate-500">gagnés</p></div>
-        <div className="rounded-xl bg-red-50 p-3"><p className="text-lg font-bold text-red-700">−{integerFr(wallet.spent)}</p><p className="text-xs text-slate-500">dépensés</p></div>
+        <div className="rounded-xl bg-emerald-50 p-3"><p className="text-lg font-bold text-emerald-700">{integerFr(wallet.earned)}</p><p className="text-xs text-slate-500">gagnés</p></div>
+        <div className="rounded-xl bg-red-50 p-3"><p className="text-lg font-bold text-red-700">{integerFr(wallet.spent)}</p><p className="text-xs text-slate-500">dépensés</p></div>
       </div>
     </section>
   </div>
@@ -74,8 +74,8 @@ export const BadgesPanel = () => {
       {badges.map((b) => {
         const Icon = BADGE_ICON[b.icon];
         return (
-          <li key={b.id} className={cx('card-surface flex items-center gap-4 p-5', !b.earned && 'opacity-70')}>
-            <span className={cx('grid size-14 shrink-0 place-items-center rounded-2xl', b.earned ? 'bg-gradient-to-br from-brand-500 to-brand-800 text-white' : 'bg-base-200 text-slate-500')}>
+          <li key={b.id} className="card-surface flex items-center gap-4 p-5">
+            <span className={cx('grid size-14 shrink-0 place-items-center rounded-xl', b.earned ? 'bg-brand-700 text-white' : 'bg-base-200 text-slate-500')}>
               {b.earned ? <Icon className="size-7" aria-hidden="true" /> : <Lock className="size-6" aria-hidden="true" />}
             </span>
             <div className="min-w-0 flex-1">

@@ -56,7 +56,7 @@ export const RegisterView = ({ navigate, onRegister }: RegisterViewProps) => {
       text="Construisez votre identité académique : ce que vous savez enseigner, ce que vous voulez apprendre."
       bullets={['60 SkillCoins offerts à l’inscription', '1 heure enseignée = 60 SkillCoins', 'Profil vérifié par votre université', 'Gratuit, sans publicité']}
     >
-      <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">Étape {step} sur 2 · {step === 1 ? 'Compte' : 'Profil étudiant'}</p>
+      <p className="text-xs font-semibold text-brand-700">Étape {step} sur 2 · {step === 1 ? 'Compte' : 'Profil étudiant'}</p>
       <h1 className="mt-1 text-2xl font-extrabold text-ink-900">Créer un compte étudiant</h1>
       <progress className="progress progress-primary mt-3 h-1.5 w-full" value={step} max={2} aria-label={`Étape ${step} sur 2`} />
 

@@ -23,7 +23,7 @@ export const TrainerCard = ({ student, onReport }: { student: Student; onReport:
     </div>
     <p className="text-sm text-slate-600">{student.bio}</p>
     <div>
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Compétences enseignées</p>
+      <p className="mb-2 text-xs font-semibold text-slate-500">Compétences enseignées</p>
       <ul className="space-y-1.5">
         {student.offers.map((s) => (
           <li key={s.id} className="flex flex-wrap items-center gap-2 text-sm">

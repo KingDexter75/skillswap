@@ -19,7 +19,7 @@ export const CourseDetailPage = ({ courseId, navigate }: { courseId: string; nav
   return (
     <>
       <button type="button" className="btn btn-ghost btn-sm mb-4" onClick={() => navigate('courses')}><ArrowLeft className="size-4" aria-hidden="true" /> Toutes les formations</button>
-      <section className="bg-ink-950 overflow-hidden rounded-2xl text-white">
+      <section className="bg-ink-950 overflow-hidden rounded-xl text-white">
         <div className="grid gap-6 p-6 sm:p-8 xl:grid-cols-[1fr_20rem] xl:items-center">
           <div>
             <LevelBadge level={course.level} />
@@ -62,7 +62,7 @@ export const CourseDetailPage = ({ courseId, navigate }: { courseId: string; nav
           </section>
         </div>
         <aside className="card-surface h-fit p-5" aria-label="Formateur">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Formateur</p>
+          <p className="text-xs font-semibold text-slate-500">Formateur</p>
           <div className="mt-3 flex items-center gap-3">
             <Avatar initials={course.authorInitials} />
             <div>

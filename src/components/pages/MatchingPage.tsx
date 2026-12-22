@@ -40,7 +40,8 @@ export const MatchingPage = () => {
   const [requested, setRequested] = useState<TutoringOffer | null>(null);
   const loading = useSimulatedLoading(`matching-${tab}`, 400);
   const { matchOf, cycles, weights } = useMatching();
-  const { listings } = useAppData();
+  const { listings, offers, wants } = useAppData();
+  const noSkills = tab === 'recommendations' && offers.length + wants.length === 0;
   const scoreOf = (o: TutoringOffer) => matchOf(o.student.id)?.score ?? 0;
   const inTab = (o: TutoringOffer, t: MatchTab) => (t === 'offers' ? o.kind === 'offer' : t === 'requests' ? o.kind === 'request' : o.kind === 'offer' && o.student.id !== ME && scoreOf(o) >= RECOMMENDED_MIN);
 
@@ -119,6 +120,13 @@ export const MatchingPage = () => {
             <span className="sr-only">Chargement des profils…</span>
             {[1, 2, 3].map((i) => <CardSkeleton key={i} lines={4} />)}
           </div>
+        ) : noSkills ? (
+          <EmptyState
+            icon={Sparkles}
+            title="Indiquez vos compétences"
+            description="Nous vous proposerons des partenaires dès que vous aurez ajouté ce que vous savez enseigner et ce que vous voulez apprendre."
+            action={<a href="#/profile" className="btn btn-primary">Ajouter mes compétences</a>}
+          />
         ) : results.length === 0 ? (
           <EmptyState
             icon={SearchX}

@@ -26,7 +26,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="toast toast-end toast-bottom z-[1000]" role="status" aria-live="polite">
+      <div className="toast toast-end toast-bottom z-[1000] max-lg:bottom-16" role="status" aria-live="polite">
         {toasts.map((toast) => (
           <div key={toast.id} className="alert border border-base-300 bg-base-100 text-sm shadow-lift">
             {toast.kind === 'success' ? (

@@ -16,7 +16,7 @@ export const SessionCard = ({ session, onDetails, compact = false }: SessionCard
   const remote = session.mode === 'Distanciel';
   const muted = session.status === 'cancelled';
   return (
-    <article className={cx('card-surface flex flex-col gap-4 p-4 transition hover:border-brand-200 sm:flex-row sm:items-center', muted && 'opacity-75')}>
+    <article className="card-surface flex flex-col gap-4 p-4 transition hover:border-brand-200 sm:flex-row sm:items-center">
       <div className="flex items-center gap-4">
         <div className={cx('flex w-14 shrink-0 flex-col items-center rounded-xl py-1.5', muted ? 'bg-base-200 text-slate-500' : 'bg-brand-700 text-white')}>
           <span className="text-lg font-extrabold leading-tight">{badge.day}</span>

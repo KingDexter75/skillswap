@@ -25,7 +25,7 @@ export const DemoSwitcher = ({ route, navigate }: { route: AppRoute; navigate: (
     <div className="fixed bottom-4 right-4 z-50 hidden lg:block">
       {open && (
         <nav id="demo-switcher" aria-label="Écrans de démonstration" className="mb-2 w-56 rounded-xl border border-base-300 bg-base-100 p-2 shadow-lift">
-          <p className="px-2 pb-1 pt-1 text-xs font-semibold uppercase tracking-wider text-slate-500">Aller à l'écran</p>
+          <p className="px-2 pb-1 pt-1 text-xs font-semibold text-slate-500">Aller à l'écran</p>
           <ul>
             {SCREENS.map((s) => (
               <li key={s.route}>

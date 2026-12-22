@@ -83,6 +83,10 @@
   }
 }
 
+.btn-xs {
+  font-size: 0.75rem;
+}
+
 /* Sous 640 px ou au doigt : cibles de 44 px, et champs à 16 px pour éviter le zoom automatique d'iOS. */
 @media (max-width: 639px), (pointer: coarse) {
   .btn, .input, .select, [role="tab"] {
