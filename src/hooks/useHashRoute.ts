@@ -3,35 +3,37 @@ import type { AppRoute } from '@/types/skillswap';
 
 const ROUTES: readonly AppRoute[] = [
   'landing', 'login', 'register',
-  'dashboard', 'matching', 'profile', 'sessions', 'wallet', 'leaderboard', 'resources', 'messages',
+  'dashboard', 'matching', 'profile', 'sessions', 'wallet', 'leaderboard', 'resources', 'messages', 'courses', 'course-new', 'my-courses',
   'admin', 'admin-users', 'admin-skills', 'admin-content', 'admin-sessions', 'admin-reports', 'admin-stats', 'admin-settings',
 ];
 
 const isRoute = (value: string): value is AppRoute => (ROUTES as readonly string[]).includes(value);
 
-const readHash = (): AppRoute => {
-  const raw = window.location.hash.replace(/^#\/?/, '');
-  return isRoute(raw) ? raw : 'landing';
+export const readHash = (): { route: AppRoute; param: string } => {
+  const [head = '', ...rest] = window.location.hash.replace(/^#\/?/, '').split('/');
+  return isRoute(head) ? { route: head, param: rest.join('/') } : { route: 'landing', param: '' };
 };
 
 // Routage par hash : le site reste servable en statique, sans réécriture côté serveur.
-export const useHashRoute = (): [AppRoute, (route: AppRoute) => void] => {
-  const [route, setRoute] = useState<AppRoute>(readHash);
+export type Navigate = (route: AppRoute, param?: string) => void;
+
+export const useHashRoute = (): [AppRoute, Navigate, string] => {
+  const [location, setLocation] = useState(readHash);
 
   useEffect(() => {
     const onChange = () => {
-      setRoute(readHash());
+      setLocation(readHash());
       window.scrollTo({ top: 0 });
     };
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
 
-  const navigate = useCallback((next: AppRoute) => {
-    window.location.hash = `/${next}`;
+  const navigate = useCallback<Navigate>((next, param) => {
+    window.location.hash = param ? `/${next}/${param}` : `/${next}`;
   }, []);
 
-  return [route, navigate];
+  return [location.route, navigate, location.param];
 };
 
 export const isAdminRoute = (route: AppRoute): boolean => route.startsWith('admin');

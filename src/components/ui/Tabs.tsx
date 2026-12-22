@@ -14,7 +14,7 @@ interface TabsProps<T extends string> {
 }
 
 export const Tabs = <T extends string>({ items, active, onChange, ariaLabel }: TabsProps<T>) => (
-  <div role="tablist" aria-label={ariaLabel} className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-base-300">
+  <div role="tablist" aria-label={ariaLabel} className="flex flex-wrap border-b border-base-300">
     {items.map((tab) => {
       const selected = tab.id === active;
       return (
@@ -25,7 +25,7 @@ export const Tabs = <T extends string>({ items, active, onChange, ariaLabel }: T
           aria-selected={selected}
           onClick={() => onChange(tab.id)}
           className={cx(
-            '-mb-px flex shrink-0 items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition',
+            '-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 sm:px-4 py-2.5 text-sm font-semibold transition',
             selected ? 'border-brand-700 text-brand-700' : 'border-transparent text-slate-500 hover:text-ink-900',
           )}
         >

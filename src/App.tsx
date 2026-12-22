@@ -1,28 +1,14 @@
-import { useEffect, useState } from 'react';
-import type { AppRoute, UserRole } from '@/types/skillswap';
+import { Suspense, useEffect } from 'react';
+import type { AppRoute } from '@/types/skillswap';
 import { isAdminRoute, isPublicRoute, useHashRoute } from '@/hooks/useHashRoute';
 import { AppShell } from '@/components/layout/AppShell';
 import { LandingPage } from '@/components/landing/LandingPage';
-import { LoginView } from '@/components/auth/LoginView';
-import { RegisterView } from '@/components/auth/RegisterView';
-import { DashboardPage } from '@/components/pages/DashboardPage';
-import { MatchingPage } from '@/components/pages/MatchingPage';
-import { ProfilePage } from '@/components/pages/ProfilePage';
-import { SessionsPage } from '@/components/pages/SessionsPage';
-import { ResourcesPage } from '@/components/pages/ResourcesPage';
-import { WalletPage } from '@/components/pages/WalletPage';
-import { LeaderboardPage } from '@/components/pages/LeaderboardPage';
-import { AdminSkillsPage } from '@/components/pages/admin/AdminSkillsPage';
-import { MessagesPage } from '@/components/pages/MessagesPage';
-import { AdminDashboardPage } from '@/components/pages/admin/AdminDashboardPage';
-import { AdminUsersPage } from '@/components/pages/admin/AdminUsersPage';
-import { AdminContentPage } from '@/components/pages/admin/AdminContentPage';
-import { AdminSessionsPage } from '@/components/pages/admin/AdminSessionsPage';
-import { AdminReportsPage } from '@/components/pages/admin/AdminReportsPage';
-import { AdminStatsPage } from '@/components/pages/admin/AdminStatsPage';
-import { AdminSettingsPage } from '@/components/pages/admin/AdminSettingsPage';
-import { DemoSwitcher } from '@/components/layout/DemoSwitcher';
-import { initialState, useAppData } from '@/context/AppData';
+import { ConnectionBanner } from '@/components/ui/ConnectionBanner';
+import { ListSkeleton } from '@/components/ui/Skeleton';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
+import * as Pages from '@/components/pages/lazyPages';
+import { useAppData } from '@/context/AppData';
+import { login, logout, register } from '@/lib/api';
 
 const PAGE_TITLES: Record<AppRoute, string> = {
   landing: 'Accueil',
@@ -34,6 +20,9 @@ const PAGE_TITLES: Record<AppRoute, string> = {
   sessions: 'Réservations',
   wallet: 'Portefeuille SkillCoins',
   leaderboard: 'Classements et défis',
+  courses: 'Formations vidéo',
+  'course-new': 'Publier une formation',
+  'my-courses': 'Mes formations',
   'admin-skills': 'Compétences et badges',
   resources: 'Ressources',
   messages: 'Messages',
@@ -47,63 +36,63 @@ const PAGE_TITLES: Record<AppRoute, string> = {
 };
 
 export const App = () => {
-  const [route, navigate] = useHashRoute();
-  const { dispatch } = useAppData();
-  const [role, setRole] = useState<UserRole>(isAdminRoute(route) ? 'admin' : 'student');
+  const [route, navigate, param] = useHashRoute();
+  const { status, online, role, refresh } = useAppData();
+  const home = role === 'admin' ? 'admin' : 'dashboard';
+  // Chaque écran n'est ouvert qu'à son public ; le serveur contrôle de toute façon chaque demande.
+  const redirect: AppRoute | null =
+    status === 'guest' && !isPublicRoute(route) ? 'login'
+    : status !== 'ready' || route === 'landing' ? null
+    : route === 'register' && role === 'student' ? 'profile'
+    : isPublicRoute(route) || isAdminRoute(route) !== (role === 'admin') ? home
+    : null;
 
   useEffect(() => {
-    document.title = `${PAGE_TITLES[route]} — SkillSwap`;
-    if (!isPublicRoute(route)) setRole(isAdminRoute(route) ? 'admin' : 'student');
-  }, [route]);
-
-  const changeRole = (next: UserRole) => {
-    setRole(next);
-    navigate(next === 'admin' ? 'admin' : 'dashboard');
-  };
+    if (redirect) navigate(redirect);
+    else document.title = `${PAGE_TITLES[route]} — SkillSwap`;
+  }, [route, redirect, navigate]);
 
   const renderPage = () => {
     switch (route) {
-      case 'dashboard': return <DashboardPage navigate={navigate} />;
-      case 'matching': return <MatchingPage />;
-      case 'profile': return <ProfilePage />;
-      case 'sessions': return <SessionsPage />;
-      case 'wallet': return <WalletPage />;
-      case 'leaderboard': return <LeaderboardPage />;
-      case 'admin-skills': return <AdminSkillsPage />;
-      case 'resources': return <ResourcesPage />;
-      case 'messages': return <MessagesPage />;
-      case 'admin': return <AdminDashboardPage navigate={navigate} />;
-      case 'admin-users': return <AdminUsersPage />;
-      case 'admin-content': return <AdminContentPage />;
-      case 'admin-sessions': return <AdminSessionsPage />;
-      case 'admin-reports': return <AdminReportsPage />;
-      case 'admin-stats': return <AdminStatsPage />;
-      case 'admin-settings': return <AdminSettingsPage />;
+      case 'dashboard': return <Pages.DashboardPage navigate={navigate} />;
+      case 'matching': return <Pages.MatchingPage />;
+      case 'profile': return <Pages.ProfilePage />;
+      case 'sessions': return <Pages.SessionsPage />;
+      case 'wallet': return <Pages.WalletPage />;
+      case 'leaderboard': return <Pages.LeaderboardPage />;
+      case 'courses': {
+        const [courseId, view] = param.split('/');
+        if (!courseId) return <Pages.CoursesPage navigate={navigate} />;
+        return view === 'learn' ? <Pages.CoursePlayerPage key={courseId} courseId={courseId} navigate={navigate} /> : <Pages.CourseDetailPage courseId={courseId} navigate={navigate} />;
+      }
+      case 'course-new': return <Pages.CourseNewPage navigate={navigate} />;
+      case 'my-courses': return <Pages.MyCoursesPage navigate={navigate} />;
+      case 'admin-skills': return <Pages.AdminSkillsPage />;
+      case 'resources': return <Pages.ResourcesPage />;
+      case 'messages': return <Pages.MessagesPage />;
+      case 'admin': return <Pages.AdminDashboardPage navigate={navigate} />;
+      case 'admin-users': return <Pages.AdminUsersPage />;
+      case 'admin-content': return <Pages.AdminContentPage />;
+      case 'admin-sessions': return <Pages.AdminSessionsPage />;
+      case 'admin-reports': return <Pages.AdminReportsPage />;
+      case 'admin-stats': return <Pages.AdminStatsPage />;
+      case 'admin-settings': return <Pages.AdminSettingsPage />;
       default: return null;
     }
   };
 
-  let content;
-  if (route === 'landing') content = <LandingPage navigate={navigate} />;
-  else if (route === 'login') content = <LoginView navigate={navigate} onLogin={(r) => {
-    dispatch({ type: 'account/demo', state: initialState });
-    navigate(r === 'admin' ? 'admin' : 'dashboard');
-  }} />;
-  else if (route === 'register') content = <RegisterView navigate={navigate} onRegister={(profile) => {
-    dispatch({ type: 'account/register', profile });
-    navigate('profile');
-  }} />;
-  else
-    content = (
-      <AppShell route={route} role={role} navigate={navigate} onRoleChange={changeRole} onLogout={() => navigate('login')}>
-        {renderPage()}
-      </AppShell>
-    );
-
+  if (route === 'landing') return <LandingPage />;
+  const banner = online ? null : <ConnectionBanner />;
+  const waiting = <main className="mx-auto max-w-3xl p-6">{banner}<ListSkeleton /></main>;
+  if (redirect || status === 'loading') return waiting;
+  if (route === 'login') return <ErrorBoundary><Suspense fallback={waiting}><Pages.LoginView navigate={navigate} onLogin={(email, password) => login(email, password).then(refresh)} /></Suspense></ErrorBoundary>;
+  if (route === 'register') return <ErrorBoundary><Suspense fallback={waiting}><Pages.RegisterView navigate={navigate} onRegister={(...form) => register(...form).then(refresh)} /></Suspense></ErrorBoundary>;
   return (
-    <>
-      {content}
-      <DemoSwitcher route={route} navigate={navigate} />
-    </>
+    <AppShell route={route} role={role} navigate={navigate} onLogout={() => void logout().then(refresh)}>
+      {banner}
+      <ErrorBoundary key={route}>
+        <Suspense fallback={<ListSkeleton />}>{renderPage()}</Suspense>
+      </ErrorBoundary>
+    </AppShell>
   );
 };

@@ -1,5 +1,5 @@
 import { CalendarDays, Clock3, Coins, GraduationCap, MapPin, StickyNote, Video } from 'lucide-react';
-import { ME } from '@/data/mockData';
+import { ME } from '@/lib/me';
 import { isPaid, sessionCost } from '@/domain/wallet';
 import { Modal } from '@/components/ui/Modal';
 import { Avatar } from '@/components/ui/Avatar';

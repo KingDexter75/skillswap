@@ -1,5 +1,4 @@
 import { ArrowRight, Award, BookOpen, Clock3, Coins, GraduationCap, PlayCircle, ShieldCheck, Star, Users, type LucideIcon } from 'lucide-react';
-import type { AppRoute } from '@/types/skillswap';
 import { Avatar } from '@/components/ui/Avatar';
 import { StudentIllustration } from '@/components/ui/StudentIllustration';
 
@@ -10,12 +9,8 @@ const PILLARS: { icon: LucideIcon; title: string }[] = [
   { icon: Award, title: 'Notation & badges' },
 ];
 
-interface Props {
-  navigate: (route: AppRoute) => void;
-}
-
-export const Hero = ({ navigate }: Props) => (
-    <section id="accueil" className="hero-gradient scroll-mt-16">
+export const Hero = () => (
+    <section id="accueil" className="bg-brand-50 scroll-mt-16">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
@@ -32,7 +27,7 @@ export const Hero = ({ navigate }: Props) => (
 
           <ul className="mt-8 grid gap-3 sm:grid-cols-2">
             {PILLARS.map(({ icon: Icon, title }) => (
-              <li key={title} className="flex items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3 shadow-card">
+              <li key={title} className="flex items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3">
                 <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-100 text-brand-700">
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
@@ -42,10 +37,10 @@ export const Hero = ({ navigate }: Props) => (
           </ul>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <button type="button" className="btn btn-primary btn-lg shadow-lift" onClick={() => navigate('register')}>
+            <a href="#/register" className="btn btn-primary btn-lg">
               Commencer maintenant
               <ArrowRight className="size-5" aria-hidden="true" />
-            </button>
+            </a>
             <a href="#fonctionnement" className="btn btn-outline btn-lg border-base-300 bg-base-100 hover:border-brand-700 hover:bg-brand-50 hover:text-brand-700">
               <PlayCircle className="size-5" aria-hidden="true" />
               Découvrir le fonctionnement

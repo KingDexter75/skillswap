@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import { CheckCircle2, Info, X } from 'lucide-react';
+import { CheckCircle2, CircleAlert, Info, X } from 'lucide-react';
 
-type ToastKind = 'success' | 'info';
+type ToastKind = 'success' | 'info' | 'error';
 interface ToastEntry { id: number; message: string; kind: ToastKind }
 interface ToastContextValue { notify: (message: string, kind?: ToastKind) => void }
 
@@ -26,11 +26,13 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="toast toast-end toast-bottom z-[1000]" role="status" aria-live="polite">
+      <div className="toast toast-end toast-bottom z-[1000] max-lg:bottom-16" role="status" aria-live="polite">
         {toasts.map((toast) => (
           <div key={toast.id} className="alert border border-base-300 bg-base-100 text-sm shadow-lift">
             {toast.kind === 'success' ? (
               <CheckCircle2 className="size-5 text-success" aria-hidden="true" />
+            ) : toast.kind === 'error' ? (
+              <CircleAlert className="size-5 text-error" aria-hidden="true" />
             ) : (
               <Info className="size-5 text-info" aria-hidden="true" />
             )}

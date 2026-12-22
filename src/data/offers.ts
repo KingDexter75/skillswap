@@ -94,11 +94,3 @@ export const tutoringOffers: TutoringOffer[] = [
     rate: 60,
   },
 ];
-
-export const institutionsList = [
-  'Université de Douala',
-  'Université de Yaoundé I',
-  'Université de Ngaoundéré',
-  'Université de Dschang',
-  'Université de Buea',
-] as const;

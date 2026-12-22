@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
 
 @plugin "daisyui" {
   themes: skillswap --default;
@@ -28,9 +29,9 @@
 
   --color-info: #2563eb;
   --color-info-content: #ffffff;
-  --color-success: #059669;
+  --color-success: #047857;
   --color-success-content: #ffffff;
-  --color-warning: #d97706;
+  --color-warning: #b45309;
   --color-warning-content: #ffffff;
   --color-error: #dc2626;
   --color-error-content: #ffffff;
@@ -46,7 +47,7 @@
 }
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --color-brand-50: #f5f3ff;
   --color-brand-100: #ede9fe;
   --color-brand-200: #ddd6fe;
@@ -56,8 +57,7 @@
   --color-brand-800: #4c1d95;
   --color-ink-900: #0f172a;
   --color-ink-950: #1e1b4b;
-  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.04);
-  --shadow-lift: 0 10px 30px -12px rgb(91 33 182 / 0.25);
+  --shadow-lift: 0 8px 24px -8px rgb(15 23 42 / 0.2);
 }
 
 @layer base {
@@ -66,6 +66,17 @@
   }
   body {
     @apply bg-base-200 text-base-content;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Sans colonne déclarée, une grille s'élargit avec son contenu et déborde sur mobile. */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  svg {
+    flex-shrink: 0;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
   }
   :focus-visible {
     outline: 2px solid var(--color-brand-500);
@@ -73,18 +84,76 @@
   }
 }
 
+/* Un élément atteint au clavier n'est jamais caché sous les barres fixes du haut et du bas. */
+html {
+  scroll-padding: 5rem 0 6rem;
+}
+
+/* L'animation de daisyUI redessine un dégradé à chaque image, ce qui retarde l'écran attendu ; l'opacité est gérée par la carte graphique. */
+.skeleton {
+  background-image: none;
+  animation: skeleton-pulse 1.6s ease-in-out infinite alternate;
+}
+@keyframes skeleton-pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+/* Premier affichage, avant React : voir src/prerender.tsx. */
+.static-app, .app .static-landing {
+  display: none;
+}
+.app .static-app {
+  display: block;
+}
+
 @layer components {
   .card-surface {
-    @apply rounded-xl border border-base-300 bg-base-100 shadow-card;
+    @apply rounded-xl border border-base-300 bg-base-100;
   }
-  .sidebar-gradient {
-    background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
+}
+
+.btn-xs {
+  font-size: 0.75rem;
+}
+
+/* Sous 640 px ou au doigt : cibles de 44 px, et champs à 16 px pour éviter le zoom automatique d'iOS. */
+@media (max-width: 639px), (pointer: coarse) {
+  .btn, .input, .select, [role="tab"] {
+    min-height: 2.75rem;
   }
-  .hero-gradient {
-    background:
-      radial-gradient(60% 60% at 85% 20%, rgb(124 58 237 / 0.12) 0%, transparent 70%),
-      radial-gradient(40% 40% at 10% 90%, rgb(91 33 182 / 0.08) 0%, transparent 70%),
-      #ffffff;
+  .btn-square, .btn-circle {
+    min-width: 2.75rem;
+  }
+  .input, .input input, .select, .textarea {
+    font-size: 1rem;
+  }
+}
+
+/* Sous 640 px, chaque ligne de tableau devient une carte : aucune colonne n'est coupée ni masquée. */
+@media (max-width: 639px) {
+  .table-cards thead {
+    display: none;
+  }
+  .table-cards tr {
+    display: block;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-base-300);
+  }
+  .table-cards td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding-block: 0.25rem;
+    border: 0;
+  }
+  .table-cards td[data-label]::before {
+    content: attr(data-label);
+    color: var(--color-slate-500);
+    font-size: 0.75rem;
   }
 }
 

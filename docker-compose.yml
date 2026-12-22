@@ -1,0 +1,88 @@
+name: skillswap
+
+services:
+  nginx:
+    build: { context: ., target: web }
+    ports: ["${HTTP_PORT:-8080}:80"]
+    volumes: ["files:/data/files:ro"]
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+  api:
+    build: { context: ., target: api }
+    init: true
+    environment:
+      DATABASE_URL: postgres://skillswap:${POSTGRES_PASSWORD:?à définir dans .env}@db:5432/skillswap
+      FILES_DIR: /data/files
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?à définir dans .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?à définir dans .env}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      TZ: Africa/Douala
+    volumes: ["files:/data/files"]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: skillswap
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans .env}
+      TZ: Africa/Douala
+      PGTZ: Africa/Douala
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "skillswap"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4:8.14
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${ADMIN_EMAIL:?à définir dans .env}
+      PGADMIN_DEFAULT_PASSWORD: ${ADMIN_PASSWORD:?à définir dans .env}
+      PGADMIN_DISABLE_POSTFIX: "1"
+      PGPASS_FILE: /run/pgpass
+    configs:
+      - { source: pgadmin_servers, target: /pgadmin4/servers.json }
+      - { source: pgpass, target: /run/pgpass }
+    ports: ["127.0.0.1:${PGADMIN_PORT:-5050}:80"]
+    volumes: ["pgadmin:/var/lib/pgadmin"]
+    depends_on:
+      db: { condition: service_healthy }
+    restart: unless-stopped
+
+  # Base jetable des tests du serveur : npm run test:server
+  db-test:
+    image: postgres:16-alpine
+    profiles: [test]
+    environment: { POSTGRES_HOST_AUTH_METHOD: trust, TZ: Africa/Douala, PGTZ: Africa/Douala }
+    ports: ["127.0.0.1:5433:5432"]
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 1s
+      retries: 30
+
+configs:
+  pgadmin_servers:
+    content: |
+      {"Servers": {"1": {"Name": "SkillSwap", "Group": "Servers", "Host": "db", "Port": 5432, "MaintenanceDB": "skillswap", "Username": "skillswap",
+        "ConnectionParameters": {"sslmode": "prefer", "passfile": "/.pgpass"}}}}
+  pgpass:
+    content: |
+      db:5432:*:skillswap:${POSTGRES_PASSWORD}
+
+volumes:
+  db:
+  files:
+  pgadmin:

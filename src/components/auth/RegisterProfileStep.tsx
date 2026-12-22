@@ -1,6 +1,5 @@
 import { ImagePlus } from 'lucide-react';
 import { LEVELS, type Errors, type ProfileForm } from '@/domain/registration';
-import { useAppData } from '@/context/AppData';
 import { Avatar } from '@/components/ui/Avatar';
 import { cx } from '@/lib/format';
 import { TextField } from './TextField';
@@ -16,9 +15,7 @@ interface Props {
 
 const FieldError = ({ text }: { text?: string }) => (text ? <p className="mt-1 text-xs font-medium text-error">{text}</p> : null);
 
-export const RegisterProfileStep = ({ form, errors, update, photoUrl, initials, onPhoto }: Props) => {
-  const { institutions } = useAppData();
-  return (
+export const RegisterProfileStep = ({ form, errors, update, photoUrl, initials, onPhoto }: Props) => (
   <>
     <div className="flex items-center gap-4">
       <Avatar initials={initials || '?'} src={photoUrl} size="lg" label="Aperçu de la photo de profil" />
@@ -30,14 +27,7 @@ export const RegisterProfileStep = ({ form, errors, update, photoUrl, initials, 
         <FieldError text={errors.photo} />
       </div>
     </div>
-    <label className="block">
-      <span className="mb-1.5 block text-sm font-semibold text-ink-900">Établissement universitaire</span>
-      <select className={cx('select w-full', errors.university && 'select-error')} value={form.university} onChange={(e) => update('university', e.target.value)} aria-label="Établissement universitaire">
-        <option value="">Choisir…</option>
-        {institutions.filter((i) => i.status === 'Vérifié').map((i) => <option key={i.id}>{i.name}</option>)}
-      </select>
-      <FieldError text={errors.university} />
-    </label>
+    <TextField label="Établissement universitaire" value={form.university} onChange={(v) => update('university', v)} error={errors.university} placeholder="Ex. Université de Douala" autoComplete="organization" />
     <TextField label="Faculté ou école" value={form.faculty} onChange={(v) => update('faculty', v)} error={errors.faculty} placeholder="Ex. Faculté des Sciences" />
     <div className="grid gap-4 sm:grid-cols-2">
       <TextField label="Filière" value={form.field} onChange={(v) => update('field', v)} error={errors.field} placeholder="Ex. Informatique" />
@@ -54,7 +44,7 @@ export const RegisterProfileStep = ({ form, errors, update, photoUrl, initials, 
     <label className="block">
       <span className="mb-1.5 block text-sm font-semibold text-ink-900">Présentation</span>
       <textarea className="textarea h-20 w-full" maxLength={300} value={form.bio} onChange={(e) => update('bio', e.target.value)} placeholder="Ce que vous aimez enseigner, ce que vous voulez apprendre…" aria-label="Présentation" />
-      <span className="block text-right text-xs text-slate-400">{form.bio.length}/300</span>
+      <span className="block text-right text-xs text-slate-500">{form.bio.length}/300</span>
     </label>
     <div>
       <label className="flex cursor-pointer items-start gap-2.5 text-sm text-slate-600">
@@ -64,5 +54,4 @@ export const RegisterProfileStep = ({ form, errors, update, photoUrl, initials, 
       <FieldError text={errors.terms} />
     </div>
   </>
-  );
-};
+);

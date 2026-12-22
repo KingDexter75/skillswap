@@ -9,6 +9,15 @@ export const parseIsoDate = (iso: string): Date => {
   return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1);
 };
 
+// Le format suédois est celui d'une date ISO, dans le fuseau de l'utilisateur.
+export const todayIso = (): string => new Date().toLocaleDateString('sv-SE');
+
+export const addDays = (iso: string, days: number): string => {
+  const date = parseIsoDate(iso);
+  date.setDate(date.getDate() + days);
+  return date.toLocaleDateString('sv-SE');
+};
+
 export const dateBadge = (iso: string): { day: string; month: string } => {
   const date = parseIsoDate(iso);
   return { day: String(date.getDate()).padStart(2, '0'), month: MONTHS_SHORT[date.getMonth()] ?? '' };
@@ -48,3 +57,11 @@ const STATUS_TONE: Record<SessionStatus, string> = {
 export const statusBadge = (status: SessionStatus) => ({ label: STATUS_LABEL[status], tone: STATUS_TONE[status] });
 
 export const coins = (amount: number): string => `${integerFr(amount)} SkillCoins`;
+
+export const durationLabel = (seconds: number): string => {
+  const s = Math.round(seconds);
+  if (s < 60) return `${s} s`;
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return h ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min${s % 60 ? ` ${String(s % 60).padStart(2, '0')} s` : ''}`;
+};

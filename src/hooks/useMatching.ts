@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
-import type { SessionItem, Student } from '@/types/skillswap';
-import { reviewScore } from '@/domain/rating';
-import { currentStudent, peers } from '@/data/mockData';
+import type { Student } from '@/types/skillswap';
+import { ME } from '@/lib/me';
 import { criterionScores, findCycles, matchScore, toMatchProfile, type MatchProfile } from '@/domain/matching';
 import { useAppData } from '@/context/AppData';
 
@@ -11,19 +10,14 @@ export interface CycleStep {
   topic: string;
 }
 
-// Les évaluations données après une séance s'ajoutent à la note historique du partenaire.
-const reputation = (p: Student, sessions: SessionItem[]): number => {
-  const given = sessions.filter((s) => s.partnerId === p.id && s.myRating).map((s) => reviewScore({ criteria: s.myRating! }));
-  return (p.rating * p.reviewsCount + given.reduce((a, b) => a + b, 0)) / (p.reviewsCount + given.length);
-};
-
 export const useMatching = () => {
-  const { offers, wants, weights, profile, sessions, topics } = useAppData();
+  const { offers, wants, weights, profile, topics, peers } = useAppData();
   return useMemo(() => {
     const topicLabel = (id: string) => topics.find((t) => t.id === id)?.label ?? id;
-    const me = toMatchProfile({ ...currentStudent, ...profile }, offers, wants);
-    const profiles = new Map<string, MatchProfile>([[me.id, me], ...peers.map((p) => [p.id, toMatchProfile({ ...p, rating: reputation(p, sessions) })] as const)]);
-    const students = new Map<string, Student>([[me.id, currentStudent], ...peers.map((p) => [p.id, p] as const)]);
+    const self: Student = { ...profile, id: ME, verified: true, rating: 0, reviewsCount: 0, availability: 'Disponible', learningMode: 'Les deux', offers, wants, reviews: [] };
+    const me = toMatchProfile(self);
+    const profiles = new Map<string, MatchProfile>([[me.id, me], ...peers.map((p) => [p.id, toMatchProfile(p)] as const)]);
+    const students = new Map<string, Student>([[me.id, self], ...peers.map((p) => [p.id, p] as const)]);
     const matches = peers
       .map((student) => {
         const other = profiles.get(student.id)!;
@@ -39,5 +33,5 @@ export const useMatching = () => {
     );
     const byId = new Map(matches.map((m) => [m.student.id, m]));
     return { matches, cycles, matchOf: (id: string) => byId.get(id), weights };
-  }, [offers, wants, weights, profile, sessions, topics]);
+  }, [offers, wants, weights, profile, topics, peers]);
 };

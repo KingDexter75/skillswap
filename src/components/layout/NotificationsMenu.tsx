@@ -21,7 +21,7 @@ export const NotificationsMenu = () => {
       <button type="button" tabIndex={0} className="btn btn-ghost btn-circle btn-sm relative" aria-label={`Notifications, ${unread} non lues`}>
         <Bell className="size-5" />
         {unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 grid size-4 place-items-center rounded-full bg-error text-[10px] font-bold text-white">{unread}</span>
+          <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-error text-xs font-bold text-white">{unread}</span>
         )}
       </button>
       <div tabIndex={0} className="dropdown-content z-40 mt-3 w-[22rem] max-w-[calc(100vw-2rem)] rounded-xl border border-base-300 bg-base-100 shadow-lift">
@@ -47,7 +47,7 @@ export const NotificationsMenu = () => {
                       {!n.read && <span className="size-2 rounded-full bg-brand-600" aria-label="non lue" />}
                     </span>
                     <span className="block text-xs text-slate-500">{n.body}</span>
-                    <span className="mt-0.5 block text-[11px] text-slate-400">{relativeTime(n.minutesAgo)}</span>
+                    <span className="mt-0.5 block text-xs text-slate-500">{relativeTime(n.minutesAgo)}</span>
                   </span>
                 </button>
               </li>

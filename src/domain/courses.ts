@@ -1,0 +1,60 @@
+import type { Course, CourseProgress, Lesson } from '@/types/courses';
+
+export const MAX_LESSON_SECONDS = 600;
+export const MAX_VIDEO_BYTES = 500 * 1024 * 1024;
+export const VIDEO_EXTENSIONS = ['mp4', 'webm'] as const;
+
+export const checkVideoFile = (name: string, size: number): string | null => {
+  const ext = name.split('.').pop()?.toLowerCase() ?? '';
+  if (!(VIDEO_EXTENSIONS as readonly string[]).includes(ext)) return 'Format non pris en charge : utilisez une vidéo MP4 ou WebM.';
+  if (size > MAX_VIDEO_BYTES) return 'La vidéo dépasse 500 Mo.';
+  return null;
+};
+
+// duration vaut NaN sans métadonnées et Infinity pour une durée inconnue (MDN, HTMLMediaElement.duration).
+export const checkDuration = (seconds: number): string | null => {
+  if (!Number.isFinite(seconds) || seconds <= 0) return 'Durée de la vidéo illisible.';
+  if (seconds > MAX_LESSON_SECONDS) return 'Chaque vidéo doit durer 10 minutes au maximum : découpez-la en plusieurs leçons.';
+  return null;
+};
+
+export const lessonsOf = (course: Course): Lesson[] => course.sections.flatMap((s) => s.lessons);
+
+export const courseSeconds = (course: Course): number => lessonsOf(course).reduce((sum, l) => sum + l.seconds, 0);
+
+export const nextLesson = (course: Course, lessonId: string): Lesson | undefined => {
+  const all = lessonsOf(course);
+  return all[all.findIndex((l) => l.id === lessonId) + 1];
+};
+
+export const progressPercent = (course: Course, progress?: CourseProgress): number => {
+  const total = lessonsOf(course).length;
+  return total && progress ? Math.round((100 * progress.completed.length) / total) : 0;
+};
+
+export const resumeLesson = (course: Course, progress?: CourseProgress): Lesson | undefined => {
+  const all = lessonsOf(course);
+  return all.find((l) => l.id === progress?.lastLessonId) ?? all.find((l) => !progress?.completed.includes(l.id)) ?? all[0];
+};
+
+export const validateCourseInfo = (c: Pick<Course, 'title' | 'description'>): string | null => {
+  if (c.title.trim().length < 5) return 'Le titre doit contenir au moins 5 caractères.';
+  if (c.description.trim().length < 20) return 'La description doit contenir au moins 20 caractères.';
+  return null;
+};
+
+export const validateCourse = (c: Pick<Course, 'title' | 'description' | 'sections'>): string | null => {
+  const info = validateCourseInfo(c);
+  if (info) return info;
+  if (c.sections.length === 0) return 'Ajoutez au moins une section.';
+  for (const s of c.sections) {
+    if (!s.title.trim()) return 'Chaque section doit avoir un titre.';
+    if (s.lessons.length === 0) return `La section « ${s.title} » ne contient aucune vidéo.`;
+    for (const l of s.lessons) {
+      if (!l.title.trim()) return 'Chaque vidéo doit avoir un titre.';
+      const problem = checkDuration(l.seconds);
+      if (problem) return `« ${l.title} » : ${problem}`;
+    }
+  }
+  return null;
+};

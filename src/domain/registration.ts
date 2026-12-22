@@ -1,4 +1,5 @@
 import type { Profile } from '@/types/skillswap';
+import { todayIso } from '@/lib/format';
 
 export interface AccountForm { fullName: string; email: string; password: string; confirm: string }
 export interface ProfileForm { university: string; faculty: string; field: string; level: string; city: string; bio: string; terms: boolean }
@@ -19,7 +20,8 @@ export const validateAccount = (f: AccountForm): Errors<AccountForm> => {
 
 export const validateProfile = (f: ProfileForm, photo?: { type: string; size: number }): Errors<ProfileForm> => {
   const e: Errors<ProfileForm> = {};
-  if (!f.university.trim()) e.university = 'Choisissez votre établissement.';
+  if (f.university.trim().length < 3) e.university = 'Indiquez votre établissement (3 caractères au minimum).';
+  else if (f.university.trim().length > 100) e.university = '100 caractères au maximum.';
   if (!f.faculty.trim()) e.faculty = 'Indiquez votre faculté ou école.';
   if (!f.field.trim()) e.field = 'Indiquez votre filière.';
   if (!(LEVELS as readonly string[]).includes(f.level)) e.level = "Choisissez votre niveau d'étude.";
@@ -31,7 +33,7 @@ export const validateProfile = (f: ProfileForm, photo?: { type: string; size: nu
   return e;
 };
 
-export const toProfile = (a: AccountForm, p: ProfileForm, photoUrl?: string): Profile => {
+export const toProfile = (a: AccountForm, p: ProfileForm): Profile => {
   const parts = a.fullName.trim().split(/\s+/);
   const first = parts[0] ?? '';
   const last = parts[parts.length - 1] ?? '';
@@ -46,6 +48,7 @@ export const toProfile = (a: AccountForm, p: ProfileForm, photoUrl?: string): Pr
     level: p.level,
     city: p.city.trim(),
     bio: p.bio.trim(),
-    photoUrl,
+    slots: [],
+    joinedAt: todayIso(),
   };
 };

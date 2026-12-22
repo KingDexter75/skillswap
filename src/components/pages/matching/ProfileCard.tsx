@@ -25,7 +25,7 @@ export const ProfileCard = ({ offer, score, details, weights, onRequest }: Profi
   const { student } = offer;
   const remote = offer.mode === 'Distanciel';
   return (
-    <article className="card-surface flex flex-col p-5 transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lift">
+    <article className="card-surface flex flex-col p-5 transition hover:border-brand-200">
       <div className="flex items-start gap-3">
         <Avatar initials={student.initials} size="lg" online={student.availability === 'Disponible'} />
         <div className="min-w-0 flex-1">
@@ -54,13 +54,13 @@ export const ProfileCard = ({ offer, score, details, weights, onRequest }: Profi
 
       <div className="mt-4 space-y-2 text-sm">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="w-20 shrink-0 text-xs font-semibold uppercase tracking-wide text-slate-400">Propose</span>
+          <span className="w-20 shrink-0 text-xs font-semibold text-slate-500">Propose</span>
           {student.offers.map((s) => (
             <span key={s.id} className="badge badge-sm border-0 bg-brand-100 font-medium text-brand-700">{s.name}</span>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="w-20 shrink-0 text-xs font-semibold uppercase tracking-wide text-slate-400">Recherche</span>
+          <span className="w-20 shrink-0 text-xs font-semibold text-slate-500">Recherche</span>
           {student.wants.map((s) => (
             <span key={s.id} className="badge badge-sm border border-base-300 bg-base-100 font-medium text-slate-600">{s.name}</span>
           ))}

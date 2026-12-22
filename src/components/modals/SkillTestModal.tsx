@@ -16,8 +16,9 @@ export const SkillTestModal = ({ skill, onClose }: { skill: Skill; onClose: () =
     e.preventDefault();
     const graded = gradeTest(skill.topic, answers);
     setResult(graded);
-    dispatch({ type: 'skill/evaluate', id: skill.id, answers });
-    notify(graded.passed ? `Compétence « ${skill.name} » évaluée.` : 'Test non réussi : vous pourrez le repasser.', graded.passed ? 'success' : 'info');
+    void dispatch({ type: 'skill/evaluate', id: skill.id, answers }).then((ok) => {
+      if (ok) notify(graded.passed ? `Compétence « ${skill.name} » évaluée.` : 'Test non réussi : vous pourrez le repasser.', graded.passed ? 'success' : 'info');
+    });
   };
 
   return (
@@ -49,7 +50,7 @@ export const SkillTestModal = ({ skill, onClose }: { skill: Skill; onClose: () =
               {q.choices ? (
                 <div className="flex flex-wrap gap-4">
                   {q.choices.map((c) => (
-                    <label key={c} className="flex cursor-pointer items-center gap-2 text-sm">
+                    <label key={c} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
                       <input type="radio" name={q.id} className="radio radio-primary radio-sm" checked={answers[q.id] === c} onChange={() => setAnswers({ ...answers, [q.id]: c })} />
                       <code>{c}</code>
                     </label>

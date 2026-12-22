@@ -31,9 +31,10 @@ export const ProfilePage = () => {
   const save = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!draft) return;
-    dispatch({ type: 'profile/update', profile: Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, v.trim()]).filter(([k, v]) => v || k === 'bio')) });
     setDraft(null);
-    notify('Profil mis à jour.');
+    void dispatch({ type: 'profile/update', profile: Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, v.trim()]).filter(([k, v]) => v || k === 'bio')) })
+      // Après un échec, le formulaire se rouvre avec ce qui avait été saisi.
+      .then((ok) => { if (ok) notify('Profil mis à jour.'); else setDraft(draft); });
   };
 
   return (
@@ -88,7 +89,7 @@ export const ProfilePage = () => {
             <label className="sm:col-span-2">
               <span className="mb-1.5 block text-sm font-semibold">Présentation</span>
               <textarea className="textarea h-32 w-full" value={draft.bio} maxLength={400} onChange={(e) => setDraft({ ...draft, bio: e.target.value })} />
-              <span className="mt-1 block text-right text-xs text-slate-400">{draft.bio.length}/400</span>
+              <span className="mt-1 block text-right text-xs text-slate-500">{draft.bio.length}/400</span>
             </label>
           </form>
         )}

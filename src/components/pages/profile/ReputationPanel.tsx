@@ -16,7 +16,7 @@ export const ReputationPanel = () => {
     <div className="grid gap-6 lg:grid-cols-3">
       <section className="card-surface p-6" aria-labelledby="reputation-title">
         <h3 id="reputation-title" className="font-bold text-ink-900">Réputation</h3>
-        <p className="mt-2 text-4xl font-extrabold text-ink-900">{decimalFr(overallRating(reviews))}<span className="text-lg text-slate-400">/5</span></p>
+        <p className="mt-2 text-4xl font-extrabold text-ink-900">{decimalFr(overallRating(reviews))}<span className="text-lg text-slate-500">/5</span></p>
         <p className="text-sm text-slate-500">Sur la base de {reviews.length} évaluation{reviews.length > 1 ? 's' : ''}</p>
         <ul className="mt-5 space-y-3">
           {RATING_CRITERIA.map(({ id, label }) => (

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { RegisterView } from '@/components/auth/RegisterView';
+import { toProfile, type AccountForm, type ProfileForm } from '@/domain/registration';
 import { renderWithProviders } from './render';
 
 const fill = (values: Record<string, string>) =>
@@ -29,7 +30,7 @@ describe('RegisterView', () => {
     const onRegister = goToStep2();
     fireEvent.change(screen.getByLabelText('Photo de profil'), { target: { files: [new File(['x'], 'cv.pdf', { type: 'application/pdf' })] } });
     fireEvent.click(screen.getByRole('button', { name: "S'inscrire" }));
-    for (const msg of ['Choisissez votre établissement.', 'Indiquez votre faculté ou école.', 'Indiquez votre filière.', "Choisissez votre niveau d'étude.", 'Indiquez votre ville.', 'La photo doit être une image (JPG, PNG, WebP).']) {
+    for (const msg of ['Indiquez votre établissement (3 caractères au minimum).', 'Indiquez votre faculté ou école.', 'Indiquez votre filière.', "Choisissez votre niveau d'étude.", 'Indiquez votre ville.', 'La photo doit être une image (JPG, PNG, WebP).']) {
       expect(screen.getByText(msg)).toBeInTheDocument();
     }
     expect(onRegister).not.toHaveBeenCalled();
@@ -40,7 +41,8 @@ describe('RegisterView', () => {
     fill({ 'Établissement universitaire': 'Université de Douala', 'Faculté ou école': 'Faculté des Sciences', 'Filière': 'Informatique', "Niveau d'étude": 'Licence 3', Ville: 'Douala', Présentation: 'J’aime les maths.' });
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: "S'inscrire" }));
-    await waitFor(() => expect(onRegister).toHaveBeenCalledOnce(), { timeout: 2000 });
-    expect(onRegister.mock.calls[0]![0]).toMatchObject({ fullName: 'Sarah Nkoa', shortName: 'Sarah N.', initials: 'SN', university: 'Université de Douala', level: 'Licence 3', city: 'Douala' });
+    await waitFor(() => expect(onRegister).toHaveBeenCalledOnce());
+    const [account, details] = onRegister.mock.calls[0] as [AccountForm, ProfileForm];
+    expect(toProfile(account, details)).toMatchObject({ fullName: 'Sarah Nkoa', shortName: 'Sarah N.', initials: 'SN', university: 'Université de Douala', level: 'Licence 3', city: 'Douala' });
   });
 });

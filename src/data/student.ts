@@ -37,15 +37,6 @@ export const currentStudent: Student = {
     skill('sk-7', 'Design UI / UX', 'design', 'Débutant'),
     skill('sk-8', 'Comptabilité de base', 'compta', 'Débutant'),
   ],
-  schedule: [
-    { day: 'Lundi', slots: ['18:00 – 20:00'] },
-    { day: 'Mardi', slots: [] },
-    { day: 'Mercredi', slots: ['14:00 – 16:00', '18:00 – 19:00'] },
-    { day: 'Jeudi', slots: ['17:00 – 19:00'] },
-    { day: 'Vendredi', slots: [] },
-    { day: 'Samedi', slots: ['09:00 – 12:00', '15:00 – 17:00'] },
-    { day: 'Dimanche', slots: [] },
-  ],
   reviews: [
     review('rv-1', 'Marie Tchamba', 'MT', [5, 5, 5, 5, 5], 'Explications très claires sur les hooks React. Dexter prend le temps de vérifier que tout est compris.', '2026-12-12', 'React'),
     review('rv-2', 'Yann Kamga', 'YK', [5, 5, 4, 5, 5], 'Super session sur les arbres binaires, avec des exercices concrets. Je recommande.', '2026-12-03', 'Algorithmique'),
@@ -66,4 +57,6 @@ export const demoProfile: Profile = {
   level: currentStudent.level,
   city: currentStudent.city,
   bio: currentStudent.bio,
+  slots: currentStudent.slots,
+  joinedAt: currentStudent.joinedAt,
 };

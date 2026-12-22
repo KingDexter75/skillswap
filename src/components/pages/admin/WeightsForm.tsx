@@ -16,8 +16,7 @@ export const WeightsForm = () => {
     const problem = validateWeights(draft);
     setError(problem ?? '');
     if (problem) return;
-    dispatch({ type: 'weights/set', weights: draft });
-    notify('Pondérations du matching enregistrées.');
+    void dispatch({ type: 'weights/set', weights: draft }).then((ok) => { if (ok) notify('Pondérations du matching enregistrées.'); });
   };
 
   return (

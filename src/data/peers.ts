@@ -1,9 +1,9 @@
 import type { Student } from '@/types/skillswap';
 import { skill } from './catalog';
 
-type PeerBase = Omit<Student, 'schedule' | 'reviews' | 'verified' | 'availability'> & Partial<Pick<Student, 'verified' | 'availability'>>;
+type PeerBase = Omit<Student, 'reviews' | 'verified' | 'availability'> & Partial<Pick<Student, 'verified' | 'availability'>>;
 
-const peer = (p: PeerBase): Student => ({ verified: true, availability: 'Disponible', schedule: [], reviews: [], ...p });
+const peer = (p: PeerBase): Student => ({ verified: true, availability: 'Disponible', reviews: [], ...p });
 
 export const marie = peer({
   id: 'stu-002', fullName: 'Marie Tchamba', shortName: 'Marie T.', initials: 'MT', email: 'marie.tchamba@univ-yaounde1.cm',

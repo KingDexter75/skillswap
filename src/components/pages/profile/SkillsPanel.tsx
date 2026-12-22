@@ -28,9 +28,9 @@ const SkillRow = ({ skill, list, onEdit, onTest }: RowProps) => {
   const teach = list === 'offers';
   return (
     <li className="rounded-xl border border-base-300 p-3 transition hover:border-brand-200">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <SubjectIcon icon={skill.icon} size="sm" />
-        <span className="min-w-0 flex-1 text-sm font-semibold text-ink-900">{skill.name}</span>
+        <span className="min-w-32 flex-1 text-sm font-semibold text-ink-900">{skill.name}</span>
         <LevelBadge level={skill.level} />
         {teach && <ValidationBadge validation={skill.validation} />}
       </div>
@@ -51,8 +51,7 @@ const SkillRow = ({ skill, list, onEdit, onTest }: RowProps) => {
             className="btn btn-ghost btn-xs text-brand-700"
             disabled={skill.certificationRequested}
             onClick={() => {
-              dispatch({ type: 'skill/request-certification', id: skill.id });
-              notify('Demande de certification envoyée à un évaluateur.');
+              void dispatch({ type: 'skill/request-certification', id: skill.id }).then((ok) => { if (ok) notify('Demande de certification envoyée à un évaluateur.'); });
             }}
           >
             <Send className="size-3.5" aria-hidden="true" /> {skill.certificationRequested ? 'Certification demandée' : 'Demander la certification'}

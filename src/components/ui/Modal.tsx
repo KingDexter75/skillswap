@@ -36,7 +36,7 @@ export const Modal = ({ open, onClose, title, description, children, footer, siz
         onClose();
       }}
     >
-      <div className={cx('modal-box rounded-2xl border border-base-300 p-0', size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-lg')}>
+      <div className={cx('modal-box rounded-xl border border-base-300 p-0', size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-lg')}>
         <div className="flex items-start justify-between gap-4 border-b border-base-300 px-6 py-4">
           <div>
             <h2 id={titleId} className="text-lg font-bold text-ink-900">{title}</h2>

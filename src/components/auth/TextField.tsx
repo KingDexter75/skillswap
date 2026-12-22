@@ -23,7 +23,7 @@ export const TextField = ({ label, value, onChange, error, hint, icon, type = 't
         {icon}
         <input id={id} type={type} value={value} placeholder={placeholder} autoComplete={autoComplete} onChange={(e) => onChange(e.target.value)} aria-invalid={Boolean(error)} aria-describedby={note ? `${id}-note` : undefined} />
       </label>
-      {note && <p id={`${id}-note`} className={cx('mt-1 text-xs', error ? 'font-medium text-error' : 'text-slate-400')}>{note}</p>}
+      {note && <p id={`${id}-note`} className={cx('mt-1 text-xs', error ? 'font-medium text-error' : 'text-slate-500')}>{note}</p>}
     </div>
   );
 };

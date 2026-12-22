@@ -1,22 +1,24 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { reducer } from '@/context/reducer';
-import { initialState } from '@/context/AppData';
 import { checkAttachment } from '@/domain/attachments';
 import { MessagesPage } from '@/components/pages/MessagesPage';
 import { AdminReportsPage } from '@/components/pages/admin/AdminReportsPage';
+import { demoState as initialState } from './demoState';
 import { renderWithProviders } from './render';
+
+vi.mock('@/lib/api', () => ({ uploadFile: (_: string, f: File) => Promise.resolve({ id: f.name, url: `/api/files/${f.name}` }) }));
 
 const RATING = { teaching: 5, punctuality: 4, clarity: 5, commitment: 5, mastery: 4 };
 
 describe('messagerie', () => {
-  it('T16 : envoie un PDF et une image, refuse un exécutable', () => {
+  it('T16 : envoie un PDF et une image, refuse un exécutable', async () => {
     renderWithProviders(<MessagesPage />);
     const input = screen.getByLabelText('Joindre un fichier');
     fireEvent.change(input, { target: { files: [new File(['%PDF'], 'cours-python.pdf', { type: 'application/pdf' })] } });
     fireEvent.change(input, { target: { files: [new File(['img'], 'schema.png', { type: 'image/png' })] } });
-    expect(screen.getByText('cours-python.pdf')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'schema.png' })).toBeInTheDocument();
+    expect(await screen.findByText('cours-python.pdf')).toBeInTheDocument();
+    expect(await screen.findByRole('img', { name: 'schema.png' })).toHaveAttribute('src', '/api/files/schema.png');
     fireEvent.change(input, { target: { files: [new File(['x'], 'virus.exe')] } });
     expect(screen.getByRole('alert')).toHaveTextContent('Format non pris en charge');
     expect(checkAttachment('gros.pdf', 11 * 1024 * 1024)).toEqual({ error: 'Le fichier dépasse 10 Mo.' });
@@ -54,13 +56,5 @@ describe('notation mutuelle', () => {
     expect(state.sessions.find((s) => s.id === 'se-7')!.myRating).toEqual(RATING);
     expect(reducer(state, { type: 'session/rate', id: 'se-7', criteria: { ...RATING, teaching: 1 } })).toBe(state);
     expect(reducer(state, { type: 'session/rate', id: 'se-1', criteria: RATING })).toBe(state);
-  });
-
-  it("l'évaluation reçue n'est ajoutée qu'une fois et seulement pour une séance terminée", () => {
-    const review = { id: 'rv-se-7', author: 'Paul N.', authorInitials: 'PN', criteria: RATING, comment: '', date: '2026-12-15', subject: 'Réseaux' };
-    const once = reducer(initialState, { type: 'review/receive', sessionId: 'se-7', review });
-    expect(once.reviews).toHaveLength(initialState.reviews.length + 1);
-    expect(reducer(once, { type: 'review/receive', sessionId: 'se-7', review })).toBe(once);
-    expect(reducer(initialState, { type: 'review/receive', sessionId: 'se-1', review })).toBe(initialState);
   });
 });

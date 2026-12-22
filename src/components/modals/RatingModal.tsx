@@ -3,21 +3,18 @@ import { Star } from 'lucide-react';
 import type { RatingCriterion, SessionItem } from '@/types/skillswap';
 import { isCompleteRating, RATING_CRITERIA } from '@/domain/rating';
 import { useAppData } from '@/context/AppData';
-import { usePartner } from '@/hooks/usePartner';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
 import { cx } from '@/lib/format';
 
 export const RatingModal = ({ session, onClose }: { session: SessionItem; onClose: () => void }) => {
   const { dispatch } = useAppData();
-  const partner = usePartner();
   const { notify } = useToast();
   const [criteria, setCriteria] = useState<Partial<Record<RatingCriterion, number>>>({});
 
-  const submit = () => {
+  const submit = async () => {
     if (!isCompleteRating(criteria)) return;
-    dispatch({ type: 'session/rate', id: session.id, criteria });
-    partner.rateMe(session);
+    if (!(await dispatch({ type: 'session/rate', id: session.id, criteria }))) return;
     notify(`Merci ! Votre évaluation de ${session.partnerName} est enregistrée.`);
     onClose();
   };
@@ -31,7 +28,7 @@ export const RatingModal = ({ session, onClose }: { session: SessionItem; onClos
       footer={
         <>
           <button type="button" className="btn btn-ghost" onClick={onClose}>Annuler</button>
-          <button type="button" className="btn btn-primary" onClick={submit} disabled={!isCompleteRating(criteria)}>Envoyer l'évaluation</button>
+          <button type="button" className="btn btn-primary" onClick={() => void submit()} disabled={!isCompleteRating(criteria)}>Envoyer l'évaluation</button>
         </>
       }
     >

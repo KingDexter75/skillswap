@@ -1,9 +1,11 @@
+import type { WebVital } from './admin';
+
 export type SkillLevel = 'Débutant' | 'Intermédiaire' | 'Avancé';
 export type SessionMode = 'Distanciel' | 'Présentiel';
 export type SessionStatus = 'pending' | 'accepted' | 'declined' | 'confirmed' | 'ongoing' | 'completed' | 'cancelled' | 'disputed';
 export type LearningMode = 'En ligne' | 'Présentiel' | 'Les deux';
 export type UserRole = 'student' | 'admin';
-export type ResourceFileType = 'PDF' | 'DOCX' | 'PPTX';
+export type ResourceFileType = 'PDF' | 'DOC' | 'DOCX' | 'TXT' | 'PPTX' | 'XLSX';
 export type SubjectIcon = 'code' | 'math' | 'database' | 'language' | 'physics' | 'design' | 'network' | 'finance';
 
 export type SkillValidation = 'declared' | 'evaluated' | 'certified';
@@ -21,11 +23,6 @@ export interface Skill {
   rate: number;
   validation: SkillValidation;
   certificationRequested?: boolean;
-}
-
-interface WeeklySlot {
-  day: 'Lundi' | 'Mardi' | 'Mercredi' | 'Jeudi' | 'Vendredi' | 'Samedi' | 'Dimanche';
-  slots: string[];
 }
 
 export interface Review {
@@ -67,12 +64,11 @@ export interface Student {
   learningMode: LearningMode;
   offers: Skill[];
   wants: Skill[];
-  schedule: WeeklySlot[];
   reviews: Review[];
   joinedAt: string;
 }
 
-export type Profile = Pick<Student, 'fullName' | 'shortName' | 'initials' | 'email' | 'university' | 'faculty' | 'field' | 'level' | 'city' | 'bio' | 'photoUrl'>;
+export type Profile = Pick<Student, 'fullName' | 'shortName' | 'initials' | 'email' | 'university' | 'faculty' | 'field' | 'level' | 'city' | 'bio' | 'photoUrl' | 'slots' | 'joinedAt'>;
 
 export interface TutoringOffer {
   id: string;
@@ -117,6 +113,8 @@ export interface ResourceItem {
   title: string;
   subject: string;
   author: string;
+  authorId: string;
+  status: 'pending' | 'approved' | 'rejected';
   fileType: ResourceFileType;
   pages: number;
   sizeMb: number;
@@ -124,6 +122,7 @@ export interface ResourceItem {
   downloads: number;
   uploadedAt: string;
   description: string;
+  fileId?: string;
 }
 
 export interface AdminActivity {
@@ -145,6 +144,10 @@ export interface AdminStats {
   ratingTrend: number;
   monthly: { month: string; sessions: number; hours: number }[];
   activities: AdminActivity[];
+  /** Pourcentage de séances terminées parmi celles arrivées à leur terme. */
+  successRate: number;
+  disputes: number;
+  vitals: WebVital[];
 }
 
 export interface NotificationItem {
@@ -162,7 +165,7 @@ export interface AdminUserRow {
   initials: string;
   email: string;
   university: string;
-  status: 'Actif' | 'Suspendu' | 'En attente';
+  status: 'Actif' | 'Suspendu';
   sessions: number;
   joinedAt: string;
 }
@@ -178,7 +181,7 @@ export interface ReportItem {
 
 export type AppRoute =
   | 'landing' | 'login' | 'register'
-  | 'dashboard' | 'matching' | 'profile' | 'sessions' | 'wallet' | 'leaderboard' | 'resources' | 'messages'
+  | 'dashboard' | 'matching' | 'profile' | 'sessions' | 'wallet' | 'leaderboard' | 'resources' | 'messages' | 'courses' | 'course-new' | 'my-courses'
   | 'admin' | 'admin-users' | 'admin-skills' | 'admin-content' | 'admin-sessions' | 'admin-reports' | 'admin-stats' | 'admin-settings';
 
 export interface Attachment { name: string; kind: 'pdf' | 'image' | 'document'; size: number; url?: string }
@@ -195,3 +198,7 @@ export interface ConversationItem {
   unread: number;
   messages: ChatMessage[];
 }
+
+export type AdminSessionRow = Pick<SessionItem, 'id' | 'subject' | 'topic' | 'date' | 'startTime' | 'endTime' | 'hours' | 'status'> & { participants: string; paid: boolean };
+
+export interface Page<T> { items: T[]; total: number; pages: number }

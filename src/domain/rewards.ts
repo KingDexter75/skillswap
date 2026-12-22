@@ -1,0 +1,43 @@
+import { balance, post, type Ledger, type SettleResult } from './wallet';
+
+export const WELCOME_BONUS = 60;
+export const POINTS_PER_PAGE = 2;
+export const MAX_PUBLISH_POINTS = 60;
+export const MAX_RESOURCE_PRICE = 30;
+// Sauter à la fin d'une vidéo ne doit pas compter comme une vue : au moins 90 % doivent avoir été lus.
+export const FULL_VIEW_RATIO = 0.9;
+
+export const publishReward = (pages: number): number => Math.min(POINTS_PER_PAGE * Math.max(0, Math.floor(pages)), MAX_PUBLISH_POINTS);
+export const resourcePrice = (pages: number): number => Math.min(Math.max(1, Math.floor(pages)), MAX_RESOURCE_PRICE);
+export const viewReward = (seconds: number): number => Math.max(1, Math.floor(seconds / 60));
+export const isFullView = (played: number, duration: number): boolean => duration > 0 && played >= FULL_VIEW_RATIO * duration;
+
+const fail = (error: string): SettleResult => ({ ok: false, error });
+
+export const grantWelcome = (ledger: Ledger, account: string, date: string): SettleResult =>
+  post(ledger, `welcome:${account}`, 'welcome', date, [{ account, amount: WELCOME_BONUS, label: 'Bonus de bienvenue' }]);
+
+export const grantPublish = (ledger: Ledger, r: { id: string; authorId: string; title: string; pages: number }, date: string): SettleResult => {
+  const amount = publishReward(r.pages);
+  return amount ? post(ledger, `publish:${r.id}`, 'publish', date, [{ account: r.authorId, amount, label: `Ressource publiée : ${r.title}` }]) : fail('Aucune page déclarée.');
+};
+
+export const buyResource = (ledger: Ledger, r: { id: string; authorId: string; title: string; pages: number }, buyer: string, date: string): SettleResult => {
+  if (buyer === r.authorId) return fail('Vous êtes l’auteur de cette ressource.');
+  const price = resourcePrice(r.pages);
+  if (balance(ledger, buyer) < price) return fail(`Solde insuffisant : ${price} SkillCoins nécessaires.`);
+  return post(ledger, `purchase:${r.id}:${buyer}`, 'purchase', date, [
+    { account: buyer, amount: -price, label: `Ressource obtenue : ${r.title}` },
+    { account: r.authorId, amount: price, label: `Ressource vendue : ${r.title}` },
+  ]);
+};
+
+export const rewardView = (
+  ledger: Ledger, lesson: { id: string; title: string; seconds: number }, authorId: string, viewer: string, played: number, date: string,
+): SettleResult => {
+  if (viewer === authorId) return fail('L’auteur ne gagne pas de points sur ses propres vues.');
+  if (!isFullView(played, lesson.seconds)) return fail('La vidéo n’a pas été regardée en entier.');
+  return post(ledger, `view:${lesson.id}:${viewer}`, 'view', date, [{ account: authorId, amount: viewReward(lesson.seconds), label: `Vidéo regardée : ${lesson.title}` }]);
+};
+
+export const hasBought = (ledger: Ledger, resourceId: string, buyer: string): boolean => ledger.some((t) => t.ref === `purchase:${resourceId}:${buyer}`);
