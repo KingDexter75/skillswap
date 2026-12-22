@@ -29,7 +29,7 @@ describe('RegisterView', () => {
     const onRegister = goToStep2();
     fireEvent.change(screen.getByLabelText('Photo de profil'), { target: { files: [new File(['x'], 'cv.pdf', { type: 'application/pdf' })] } });
     fireEvent.click(screen.getByRole('button', { name: "S'inscrire" }));
-    for (const msg of ['Choisissez votre établissement.', 'Indiquez votre faculté ou école.', 'Indiquez votre filière.', "Choisissez votre niveau d'étude.", 'Indiquez votre ville.', 'La photo doit être une image (JPG, PNG, WebP).']) {
+    for (const msg of ['Indiquez votre établissement (3 caractères au minimum).', 'Indiquez votre faculté ou école.', 'Indiquez votre filière.', "Choisissez votre niveau d'étude.", 'Indiquez votre ville.', 'La photo doit être une image (JPG, PNG, WebP).']) {
       expect(screen.getByText(msg)).toBeInTheDocument();
     }
     expect(onRegister).not.toHaveBeenCalled();

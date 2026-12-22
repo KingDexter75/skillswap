@@ -2,7 +2,7 @@ import type { Profile, RatingCriterion, ResourceItem, Review, SessionItem, Sessi
 import { gradeTest } from '@/domain/skillTest';
 import { isCompleteRating } from '@/domain/rating';
 import { socialReducer, type SocialAction, type SocialState } from './socialReducer';
-import { adminReducer, type AdminAction, type AdminState } from './adminReducer';
+import { adminReducer, withInstitution, type AdminAction, type AdminState } from './adminReducer';
 import { coursesReducer, type CoursesAction, type CoursesState } from './coursesReducer';
 import { rewardsReducer, TODAY, type RewardsAction } from './rewardsReducer';
 import { grantWelcome } from '@/domain/rewards';
@@ -93,7 +93,7 @@ export const reducer = (state: AppState, action: Action): AppState => {
     case 'profile/update':
       return { ...state, profile: { ...state.profile, ...action.profile } };
     case 'account/register':
-      return { ...state, profile: action.profile, reviews: [], sessions: [], ledger: welcomeLedger(), offers: [], wants: [], conversations: [], notifications: [], progress: {}, engagement: { referrals: 0, streakDays: 1 }, goals: { teachHours: 2, learnHours: 2 } };
+      return { ...state, profile: action.profile, institutions: withInstitution(state.institutions, action.profile), reviews: [], sessions: [], ledger: welcomeLedger(), offers: [], wants: [], conversations: [], notifications: [], progress: {}, engagement: { referrals: 0, streakDays: 1 }, goals: { teachHours: 2, learnHours: 2 } };
     case 'account/demo':
       return action.state;
     case 'skill/update':

@@ -21,7 +21,7 @@ export const InstitutionsPanel = () => {
     <section className="card-surface mt-6 overflow-hidden" aria-labelledby="institutions-title">
       <div className="border-b border-base-300 px-5 py-4">
         <h2 id="institutions-title" className="flex items-center gap-2 font-bold text-ink-900"><Building2 className="size-5 text-brand-700" aria-hidden="true" /> Établissements</h2>
-        <p className="text-sm text-slate-500">Seuls les établissements vérifiés sont proposés à l'inscription.</p>
+        <p className="text-sm text-slate-500">Un établissement inconnu saisi à l'inscription apparaît ici en attente de vérification.</p>
       </div>
       <div className="overflow-x-auto">
         <table className="table">

@@ -7,7 +7,6 @@ import { reducer } from '@/context/reducer';
 import { initialState } from '@/context/AppData';
 import { ME, skill } from '@/data/mockData';
 import { balance } from '@/domain/wallet';
-import { RegisterProfileStep } from '@/components/auth/RegisterProfileStep';
 import { InstitutionsPanel } from '@/components/pages/admin/InstitutionsPanel';
 import { renderWithProviders } from './render';
 
@@ -67,16 +66,17 @@ describe('administration', () => {
     expect(reducer(initialState, { type: 'goals/set', goals: { teachHours: -1, learnHours: 2 } })).toBe(initialState);
   });
 
-  it('un établissement vérifié par l’admin devient proposé à l’inscription', () => {
-    renderWithProviders(
-      <>
-        <InstitutionsPanel />
-        <RegisterProfileStep form={{ university: '', faculty: '', field: '', level: '', city: '', bio: '', terms: false }} errors={{}} update={() => {}} initials="SN" onPhoto={() => {}} />
-      </>,
-    );
-    expect(screen.queryByRole('option', { name: 'Université de Bamenda' })).not.toBeInTheDocument();
+  it('un établissement inconnu saisi à l’inscription attend la vérification de l’admin, un connu n’est pas dupliqué', () => {
+    const register = (university: string) => reducer(initialState, { type: 'account/register', profile: { ...initialState.profile, university, email: 'a@univ-bertoua.cm', city: 'Bertoua' } }).institutions;
+    expect(register('Université de Bertoua').at(-1)).toMatchObject({ name: 'Université de Bertoua', domain: 'univ-bertoua.cm', city: 'Bertoua', status: 'En attente' });
+    expect(register('  universite de  DOUALA ')).toBe(initialState.institutions);
+  });
+
+  it('l’admin vérifie un établissement en attente', () => {
+    renderWithProviders(<InstitutionsPanel />);
+    const before = screen.getAllByText('Vérifié').length;
     fireEvent.click(screen.getAllByRole('button', { name: 'Vérifier' })[0]!);
-    expect(screen.getByRole('option', { name: 'Université de Bamenda' })).toBeInTheDocument();
+    expect(screen.getAllByText('Vérifié')).toHaveLength(before + 1);
   });
 });
 

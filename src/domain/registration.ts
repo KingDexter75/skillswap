@@ -19,7 +19,8 @@ export const validateAccount = (f: AccountForm): Errors<AccountForm> => {
 
 export const validateProfile = (f: ProfileForm, photo?: { type: string; size: number }): Errors<ProfileForm> => {
   const e: Errors<ProfileForm> = {};
-  if (!f.university.trim()) e.university = 'Choisissez votre établissement.';
+  if (f.university.trim().length < 3) e.university = 'Indiquez votre établissement (3 caractères au minimum).';
+  else if (f.university.trim().length > 100) e.university = '100 caractères au maximum.';
   if (!f.faculty.trim()) e.faculty = 'Indiquez votre faculté ou école.';
   if (!f.field.trim()) e.field = 'Indiquez votre filière.';
   if (!(LEVELS as readonly string[]).includes(f.level)) e.level = "Choisissez votre niveau d'étude.";
