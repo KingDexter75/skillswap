@@ -1,0 +1,50 @@
+import { CheckCircle2, PlayCircle } from 'lucide-react';
+import type { Course } from '@/types/courses';
+import { durationLabel, cx } from '@/lib/format';
+
+interface CurriculumProps {
+  course: Course;
+  completed?: string[];
+  activeId?: string;
+  onSelect?: (lessonId: string) => void;
+}
+
+export const Curriculum = ({ course, completed = [], activeId, onSelect }: CurriculumProps) => (
+  <div className="divide-y divide-base-300 overflow-hidden rounded-xl border border-base-300 bg-base-100">
+    {course.sections.map((s, i) => (
+      <details key={s.id} open={!onSelect || s.lessons.some((l) => l.id === activeId) || i === 0} className="group">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-base-200/60 px-4 py-3">
+          <span className="font-semibold text-ink-900">Section {i + 1} : {s.title}</span>
+          <span className="shrink-0 text-xs text-slate-500">
+            {s.lessons.filter((l) => completed.includes(l.id)).length}/{s.lessons.length} · {durationLabel(s.lessons.reduce((t, l) => t + l.seconds, 0))}
+          </span>
+        </summary>
+        <ul>
+          {s.lessons.map((l) => {
+            const done = completed.includes(l.id);
+            const Icon = done ? CheckCircle2 : PlayCircle;
+            const row = (
+              <>
+                <Icon className={cx('size-4 shrink-0', done ? 'text-success' : 'text-slate-400')} aria-hidden="true" />
+                <span className="min-w-0 flex-1 text-sm">{l.title}</span>
+                {l.preview && !onSelect && <span className="badge badge-sm border-0 bg-brand-50 text-brand-700">Aperçu</span>}
+                <span className="shrink-0 text-xs text-slate-500">{durationLabel(l.seconds)}</span>
+              </>
+            );
+            return (
+              <li key={l.id}>
+                {onSelect ? (
+                  <button type="button" onClick={() => onSelect(l.id)} aria-current={l.id === activeId ? 'true' : undefined} className={cx('flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-base-200', l.id === activeId && 'bg-brand-50 font-semibold text-brand-800')}>
+                    {row}
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-3 px-4 py-3 text-slate-700">{row}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </details>
+    ))}
+  </div>
+);

@@ -3,11 +3,12 @@ import { gradeTest } from '@/domain/skillTest';
 import { isCompleteRating } from '@/domain/rating';
 import { socialReducer, type SocialAction, type SocialState } from './socialReducer';
 import { adminReducer, type AdminAction, type AdminState } from './adminReducer';
+import { coursesReducer, type CoursesAction, type CoursesState } from './coursesReducer';
 import { canTransition } from '@/domain/sessionFlow';
 import { settleSession, type Ledger } from '@/domain/wallet';
 import { validateWeights, type Weights } from '@/domain/matching';
 
-export interface AppState extends SocialState, AdminState {
+export interface AppState extends SocialState, AdminState, CoursesState {
   profile: Profile;
   reviews: Review[];
   sessions: SessionItem[];
@@ -23,6 +24,7 @@ export type SkillList = 'offers' | 'wants';
 export type Action =
   | SocialAction
   | AdminAction
+  | CoursesAction
   | { type: 'session/rate'; id: string; criteria: Record<RatingCriterion, number> }
   | { type: 'review/receive'; review: Review; sessionId: string }
   | { type: 'session/add'; session: SessionItem }
@@ -80,7 +82,7 @@ export const reducer = (state: AppState, action: Action): AppState => {
     case 'profile/update':
       return { ...state, profile: { ...state.profile, ...action.profile } };
     case 'account/register':
-      return { ...state, profile: action.profile, reviews: [], sessions: [], ledger: Object.freeze([]), offers: [], wants: [], conversations: [], notifications: [], engagement: { referrals: 0, streakDays: 1 }, goals: { teachHours: 2, learnHours: 2 } };
+      return { ...state, profile: action.profile, reviews: [], sessions: [], ledger: Object.freeze([]), offers: [], wants: [], conversations: [], notifications: [], progress: {}, engagement: { referrals: 0, streakDays: 1 }, goals: { teachHours: 2, learnHours: 2 } };
     case 'account/demo':
       return action.state;
     case 'skill/update':
@@ -103,6 +105,10 @@ export const reducer = (state: AppState, action: Action): AppState => {
     case 'badge/toggle':
     case 'goals/set':
       return adminReducer(state, action, settleOne);
+    case 'course/publish':
+    case 'lesson/complete':
+    case 'lesson/position':
+      return coursesReducer(state, action);
     default:
       return socialReducer(state, action);
   }

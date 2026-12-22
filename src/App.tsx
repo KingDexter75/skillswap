@@ -12,6 +12,11 @@ import { SessionsPage } from '@/components/pages/SessionsPage';
 import { ResourcesPage } from '@/components/pages/ResourcesPage';
 import { WalletPage } from '@/components/pages/WalletPage';
 import { LeaderboardPage } from '@/components/pages/LeaderboardPage';
+import { CoursesPage } from '@/components/pages/courses/CoursesPage';
+import { CourseDetailPage } from '@/components/pages/courses/CourseDetailPage';
+import { CoursePlayerPage } from '@/components/pages/courses/CoursePlayerPage';
+import { CourseNewPage } from '@/components/pages/courses/CourseNewPage';
+import { MyCoursesPage } from '@/components/pages/courses/MyCoursesPage';
 import { AdminSkillsPage } from '@/components/pages/admin/AdminSkillsPage';
 import { MessagesPage } from '@/components/pages/MessagesPage';
 import { AdminDashboardPage } from '@/components/pages/admin/AdminDashboardPage';
@@ -34,6 +39,9 @@ const PAGE_TITLES: Record<AppRoute, string> = {
   sessions: 'Réservations',
   wallet: 'Portefeuille SkillCoins',
   leaderboard: 'Classements et défis',
+  courses: 'Formations vidéo',
+  'course-new': 'Publier une formation',
+  'my-courses': 'Mes formations',
   'admin-skills': 'Compétences et badges',
   resources: 'Ressources',
   messages: 'Messages',
@@ -47,7 +55,7 @@ const PAGE_TITLES: Record<AppRoute, string> = {
 };
 
 export const App = () => {
-  const [route, navigate] = useHashRoute();
+  const [route, navigate, param] = useHashRoute();
   const { dispatch } = useAppData();
   const [role, setRole] = useState<UserRole>(isAdminRoute(route) ? 'admin' : 'student');
 
@@ -69,6 +77,13 @@ export const App = () => {
       case 'sessions': return <SessionsPage />;
       case 'wallet': return <WalletPage />;
       case 'leaderboard': return <LeaderboardPage />;
+      case 'courses': {
+        const [courseId, view] = param.split('/');
+        if (!courseId) return <CoursesPage navigate={navigate} />;
+        return view === 'learn' ? <CoursePlayerPage key={courseId} courseId={courseId} navigate={navigate} /> : <CourseDetailPage courseId={courseId} navigate={navigate} />;
+      }
+      case 'course-new': return <CourseNewPage navigate={navigate} />;
+      case 'my-courses': return <MyCoursesPage navigate={navigate} />;
       case 'admin-skills': return <AdminSkillsPage />;
       case 'resources': return <ResourcesPage />;
       case 'messages': return <MessagesPage />;

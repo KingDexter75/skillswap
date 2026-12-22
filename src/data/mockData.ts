@@ -7,3 +7,4 @@ export * from './peers';
 export * from './resources';
 export * from './inbox';
 export * from './admin';
+export * from './courses';

@@ -178,7 +178,7 @@ export interface ReportItem {
 
 export type AppRoute =
   | 'landing' | 'login' | 'register'
-  | 'dashboard' | 'matching' | 'profile' | 'sessions' | 'wallet' | 'leaderboard' | 'resources' | 'messages'
+  | 'dashboard' | 'matching' | 'profile' | 'sessions' | 'wallet' | 'leaderboard' | 'resources' | 'messages' | 'courses' | 'course-new' | 'my-courses'
   | 'admin' | 'admin-users' | 'admin-skills' | 'admin-content' | 'admin-sessions' | 'admin-reports' | 'admin-stats' | 'admin-settings';
 
 export interface Attachment { name: string; kind: 'pdf' | 'image' | 'document'; size: number; url?: string }

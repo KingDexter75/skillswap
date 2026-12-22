@@ -1,4 +1,4 @@
-import { X, Trophy, BadgeCheck, Wallet, BookOpen, CalendarDays, CircleHelp, FileStack, Flag, LayoutDashboard, LineChart, MessageSquare, Settings, ShieldCheck, User, Users, UsersRound, type LucideIcon } from 'lucide-react';
+import { MonitorPlay, X, Trophy, BadgeCheck, Wallet, BookOpen, CalendarDays, CircleHelp, FileStack, Flag, LayoutDashboard, LineChart, MessageSquare, Settings, ShieldCheck, User, Users, UsersRound, type LucideIcon } from 'lucide-react';
 import type { AppRoute, UserRole } from '@/types/skillswap';
 import { useAppData } from '@/context/AppData';
 import { useWallet } from '@/hooks/useWallet';
@@ -15,6 +15,7 @@ interface NavItem {
 const STUDENT_NAV: NavItem[] = [
   { route: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
   { route: 'matching', label: 'Matchings', icon: UsersRound },
+  { route: 'courses', label: 'Formations', icon: MonitorPlay },
   { route: 'sessions', label: 'Réservations', icon: CalendarDays },
   { route: 'wallet', label: 'Portefeuille', icon: Wallet },
   { route: 'leaderboard', label: 'Classements', icon: Trophy },

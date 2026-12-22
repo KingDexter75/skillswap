@@ -1,17 +1,18 @@
 import { BadgeCheck, Building2, GraduationCap, MapPin, Pencil, Star } from 'lucide-react';
-import { currentStudent } from '@/data/mockData';
+import { currentStudent, ME } from '@/data/mockData';
 import { useAppData } from '@/context/AppData';
 import { useProfileStats } from '@/hooks/useProfileStats';
 import { Avatar } from '@/components/ui/Avatar';
 import { decimalFr, integerFr } from '@/lib/format';
 
 export const ProfileHeader = ({ onEdit }: { onEdit: () => void }) => {
-  const { profile } = useAppData();
+  const { profile, courses } = useAppData();
   const stats = useProfileStats();
   const counters = [
     { value: String(stats.exchanges), label: 'Échanges' },
     { value: `${decimalFr(stats.hoursTaught, 0)} h`, label: 'Enseignées' },
     { value: integerFr(stats.balance), label: 'SkillCoins' },
+    { value: String(courses.filter((c) => c.authorId === ME).length), label: 'Formations' },
   ];
   return (
     <section className="card-surface overflow-hidden">

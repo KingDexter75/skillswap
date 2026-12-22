@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, useReducer, type Dispatch, type ReactNode } from 'react';
-import { adminReports, institutions, peerValidations, TOPICS, conversations, currentStudent, demoProfile, initialLedger, notifications, resources, sessions, tutoringOffers } from '@/data/mockData';
+import { courses, adminReports, institutions, peerValidations, TOPICS, conversations, currentStudent, demoProfile, initialLedger, notifications, resources, sessions, tutoringOffers } from '@/data/mockData';
 import { DEFAULT_WEIGHTS } from '@/domain/matching';
 import { reducer, type Action, type AppState } from './reducer';
 
@@ -26,6 +26,8 @@ export const initialState: AppState = {
   disabledBadges: [],
   goals: { teachHours: 6, learnHours: 3 },
   engagement: { referrals: 3, streakDays: 7 },
+  courses,
+  progress: { 'maths-edo': { completed: ['maths-edo-1', 'maths-edo-2'], positions: { 'maths-edo-3': 42 }, lastLessonId: 'maths-edo-3' } },
 };
 
 export const AppDataProvider = ({ children }: { children: ReactNode }) => {
