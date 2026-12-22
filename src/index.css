@@ -84,6 +84,19 @@
   }
 }
 
+/* Un élément atteint au clavier n'est jamais caché sous les barres fixes du haut et du bas. */
+html {
+  scroll-padding: 5rem 0 6rem;
+}
+
+/* Premier affichage, avant React : voir src/prerender.tsx. */
+.static-app, .app .static-landing {
+  display: none;
+}
+.app .static-app {
+  display: block;
+}
+
 @layer components {
   .card-surface {
     @apply rounded-xl border border-base-300 bg-base-100;

@@ -16,7 +16,7 @@ export const reviewScore = (r: Pick<Review, 'criteria'>): number => round1(mean(
 export const averageByCriterion = (reviews: Review[]): Record<RatingCriterion, number> =>
   Object.fromEntries(RATING_CRITERIA.map(({ id }) => [id, round1(mean(reviews.map((r) => r.criteria[id])))])) as Record<RatingCriterion, number>;
 
-export const overallRating = (reviews: Review[]): number => round1(mean(reviews.map((r) => mean(Object.values(r.criteria)))));
+export const overallRating = (reviews: Pick<Review, 'criteria'>[]): number => round1(mean(reviews.map((r) => mean(Object.values(r.criteria)))));
 
 export const isCompleteRating = (c: Partial<Record<RatingCriterion, number>>): c is Record<RatingCriterion, number> =>
   RATING_CRITERIA.every(({ id }) => Number.isInteger(c[id]) && c[id]! >= 1 && c[id]! <= 5);

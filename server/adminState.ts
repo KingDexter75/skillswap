@@ -1,10 +1,9 @@
-import type { AppState } from '@/context/reducer';
 import { overallRating } from '@/domain/rating';
 import type { ValidationRequest } from '@/types/admin';
-import type { AdminActivity, AdminStats, AdminUserRow, ReportItem, Review } from '@/types/skillswap';
+import type { AdminActivity, AdminStats, ReportItem, Review } from '@/types/skillswap';
 import { one, rows, type Db } from './db';
 import { today } from './ledger';
-import { allSessions } from './sessions';
+import { vitalsOf } from './routes/vitals';
 
 const MONTHS = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
 
@@ -20,11 +19,13 @@ const monthly = async (db: Db): Promise<AdminStats['monthly']> => {
 
 // Compare les 30 derniers jours aux 30 précédents, chaque valeur étant un total cumulé.
 const totals = async (db: Db) =>
-  (await one<Record<'students' | 'studentsBefore' | 'sessions' | 'sessionsBefore' | 'coins' | 'coinsBefore', number>>(db, `
+  (await one<Record<'students' | 'studentsBefore' | 'sessions' | 'sessionsBefore' | 'closed' | 'disputes' | 'coins' | 'coinsBefore', number>>(db, `
     SELECT (SELECT count(*)::int FROM users WHERE role = 'student') AS students,
       (SELECT count(*)::int FROM users WHERE role = 'student' AND joined_at < $1::date - 30) AS "studentsBefore",
       (SELECT count(*)::int FROM tutoring_sessions WHERE status = 'completed') AS sessions,
       (SELECT count(*)::int FROM tutoring_sessions WHERE status = 'completed' AND date < $1::date - 30) AS "sessionsBefore",
+      (SELECT count(*)::int FROM tutoring_sessions WHERE status IN ('completed', 'cancelled', 'declined', 'disputed')) AS closed,
+      (SELECT count(*)::int FROM tutoring_sessions WHERE status = 'disputed') AS disputes,
       (SELECT coalesce(sum(amount), 0)::int FROM transactions WHERE amount > 0) AS coins,
       (SELECT coalesce(sum(amount), 0)::int FROM transactions WHERE amount > 0 AND date < $1::date - 30) AS "coinsBefore"`, [today()]))!;
 
@@ -39,28 +40,26 @@ const activities = (db: Db): Promise<AdminActivity[]> =>
     ) x ORDER BY at DESC LIMIT 6`);
 
 const stats = async (db: Db): Promise<AdminStats> => {
-  const t = await totals(db);
-  const reviews = await rows<Review & { recent: boolean }>(db, 'SELECT criteria, created_at >= $1::date - 30 AS recent FROM reviews', [today()]);
+  const [t, reviews, months, latest, vitals] = await Promise.all([
+    totals(db), rows<Review & { recent: boolean }>(db, 'SELECT criteria, created_at >= $1::date - 30 AS recent FROM reviews', [today()]), monthly(db), activities(db), vitalsOf(db),
+  ]);
   const rating = overallRating(reviews);
   const before = reviews.filter((r) => !r.recent);
   return {
     studentsCount: t.students, studentsTrend: growth(t.students, t.studentsBefore), sessionsDone: t.sessions, sessionsTrend: growth(t.sessions, t.sessionsBefore),
     coinsExchanged: t.coins, coinsTrend: growth(t.coins, t.coinsBefore), globalRating: rating, ratingTrend: before.length ? Math.round((rating - overallRating(before)) * 10) / 10 : 0,
-    monthly: await monthly(db), activities: await activities(db),
+    successRate: t.closed ? Math.round((100 * t.sessions) / t.closed) : 0, disputes: t.disputes, monthly: months, activities: latest, vitals,
   };
 };
 
-export const adminView = async (db: Db): Promise<Partial<AppState>> => ({
-  sessions: await allSessions(db),
-  ledger: await rows(db, `SELECT ref || ':' || account AS id, account, ref, kind, date, label, amount FROM transactions WHERE kind = 'session'`),
-  users: await rows<AdminUserRow>(db, `
-    SELECT u.id, u.full_name AS name, u.initials, u.email, u.university, u.status, to_char(u.joined_at, 'YYYY-MM-DD') AS "joinedAt",
-      (SELECT count(*)::int FROM tutoring_sessions s WHERE s.status = 'completed' AND u.id IN (s.tutor_id, s.learner_id)) AS sessions
-    FROM users u WHERE u.role = 'student' ORDER BY u.joined_at DESC`),
-  reports: await rows<ReportItem>(db, `
-    SELECT r.id, r.reason, r.target, u.short_name AS reporter, r.severity, floor(extract(epoch FROM now() - r.created_at) / 60)::int AS "minutesAgo"
-    FROM reports r JOIN users u ON u.id = r.reporter_id WHERE NOT r.resolved ORDER BY r.created_at DESC`),
-  peerValidations: await rows<ValidationRequest>(db, `
-    SELECT s.id, u.short_name AS student, s.name AS skill, s.topic, 'Test de la plateforme réussi' AS proof FROM skills s JOIN users u ON u.id = s.user_id WHERE s.certification_requested`),
-  stats: await stats(db),
-});
+export const adminView = async (db: Db) => {
+  const [reports, peerValidations, figures] = await Promise.all([
+    rows<ReportItem>(db, `
+      SELECT r.id, r.reason, r.target, u.short_name AS reporter, r.severity, floor(extract(epoch FROM now() - r.created_at) / 60)::int AS "minutesAgo"
+      FROM reports r JOIN users u ON u.id = r.reporter_id WHERE NOT r.resolved ORDER BY r.created_at DESC`),
+    rows<ValidationRequest>(db, `
+      SELECT s.id, u.short_name AS student, s.name AS skill, s.topic, 'Test de la plateforme réussi' AS proof FROM skills s JOIN users u ON u.id = s.user_id WHERE s.certification_requested`),
+    stats(db),
+  ]);
+  return { reports, peerValidations, stats: figures };
+};

@@ -1,6 +1,7 @@
 import { BADGE_RULES } from '@/domain/badges';
 import { CRITERIA, validateWeights, type Weights } from '@/domain/matching';
 import { grantPublish, publishReward } from '@/domain/rewards';
+import { sessionsPage, usersPage } from '../adminLists';
 import { one, rows, transaction, type Db } from '../db';
 import { account, body, fail, oneOf, param, text, type Context } from '../http';
 import { notifyUser, paySession, record, today } from '../ledger';
@@ -30,6 +31,13 @@ const setUserStatus = async (db: Db, id: string, status: string) => {
 
 const saveSetting = (db: Db, key: string, value: unknown) =>
   db.query('INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = excluded.value', [key, JSON.stringify(value)]);
+
+const query = (properties: Record<string, object>) => ({ schema: { querystring: { type: 'object', required: ['page'], properties: { page: { type: 'integer', minimum: 1, maximum: 100_000 }, ...properties } } } });
+
+const listRoutes = ({ app, pool }: Context) => {
+  app.get<{ Querystring: { page: number; q: string; status: string } }>('/api/admin/users', query({ q: { ...text(100, 0), default: '' }, status: { ...oneOf('', 'Actif', 'Suspendu'), default: '' } }), async ({ query: { q, status, page } }) => usersPage(pool, q, status, page));
+  app.get<{ Querystring: { page: number; disputed: boolean } }>('/api/admin/sessions', query({ disputed: { type: 'boolean', default: false } }), async ({ query: { disputed, page } }) => sessionsPage(pool, disputed, page));
+};
 
 const peopleRoutes = ({ app, pool }: Context) => {
   app.patch<{ Body: { status: string } }>('/api/admin/users/:id', body({ status: oneOf('Actif', 'Suspendu') }), async (request) => {
@@ -77,6 +85,7 @@ export const adminRoutes = (context: Context) => {
   app.addHook('onRequest', async (request) => {
     if (request.routeOptions.url?.startsWith('/api/admin/') && account(request).role !== 'admin') throw fail(403, 'Réservé aux administrateurs.');
   });
+  listRoutes(context);
   peopleRoutes(context);
   settingRoutes(context);
 

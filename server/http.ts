@@ -1,4 +1,5 @@
-import type { FastifyInstance, FastifyRequest } from 'fastify';
+import { createHash } from 'node:crypto';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 
 export interface Account { id: string; role: 'student' | 'admin'; shortName: string }
@@ -24,6 +25,19 @@ export const account = (request: FastifyRequest): Account => {
 };
 
 export const param = (request: FastifyRequest): string => (request.params as { id: string }).id;
+
+export interface Tagged { body: string; etag: string }
+
+export const tag = (data: unknown): Tagged => {
+  const json = JSON.stringify(data);
+  return { body: json, etag: `W/"${createHash('sha1').update(json).digest('base64url')}"` };
+};
+
+/** Répond 304, sans contenu, si le navigateur a déjà cette version. */
+export const sendTagged = (request: FastifyRequest, reply: FastifyReply, { body: json, etag }: Tagged) => {
+  reply.header('ETag', etag);
+  return request.headers['if-none-match'] === etag ? reply.status(304).send() : reply.type('application/json; charset=utf-8').send(json);
+};
 
 declare module 'fastify' {
   interface FastifyRequest { account: Account | null }

@@ -1,5 +1,6 @@
 import { Menu } from 'lucide-react';
 import type { AppRoute, UserRole } from '@/types/skillswap';
+import { preload } from '@/components/pages/lazyPages';
 import { cx } from '@/lib/format';
 import { NAVIGATION, useNavBadges } from './navigation';
 
@@ -18,7 +19,7 @@ export const BottomNav = ({ route, role, go, onMenu }: BottomNavProps) => {
   return (
     <nav aria-label="Navigation rapide" className="sticky bottom-0 z-40 flex border-t border-base-300 bg-base-100 pb-[env(safe-area-inset-bottom)] lg:hidden">
       {items.map(({ route: r, short, icon: Icon }) => (
-        <button key={r} type="button" onClick={() => go(r)} aria-current={route === r ? 'page' : undefined} className={cx(ITEM, route === r ? 'text-brand-700' : 'text-slate-500')}>
+        <button key={r} type="button" onClick={() => go(r)} onPointerEnter={() => preload(r)} aria-current={route === r ? 'page' : undefined} className={cx(ITEM, route === r ? 'text-brand-700' : 'text-slate-500')}>
           <Icon className="size-5" aria-hidden="true" />
           {short}
           {Boolean(badges[r]) && (

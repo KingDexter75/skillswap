@@ -153,6 +153,7 @@ CREATE TABLE IF NOT EXISTS messages (
   read_at timestamptz
 );
 CREATE INDEX IF NOT EXISTS messages_conversation ON messages (conversation_id, created_at);
+CREATE INDEX IF NOT EXISTS messages_file ON messages (file_id);
 
 CREATE TABLE IF NOT EXISTS notifications (
   id text PRIMARY KEY,
@@ -226,3 +227,31 @@ CREATE TABLE IF NOT EXISTS reports (
   resolved boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Réponse déjà donnée à une demande : si le site la renvoie après une coupure, rien n'est exécuté deux fois.
+CREATE TABLE IF NOT EXISTS idempotency_keys (
+  user_id text NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  key text NOT NULL,
+  response text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, key)
+);
+
+CREATE TABLE IF NOT EXISTS web_vitals (
+  name text NOT NULL,
+  value real NOT NULL,
+  route text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS transactions_account ON transactions (account);
+CREATE INDEX IF NOT EXISTS sessions_tutor ON tutoring_sessions (tutor_id);
+CREATE INDEX IF NOT EXISTS sessions_learner ON tutoring_sessions (learner_id);
+CREATE INDEX IF NOT EXISTS skills_user ON skills (user_id);
+CREATE INDEX IF NOT EXISTS reviews_target ON reviews (target_id);
+CREATE INDEX IF NOT EXISTS resources_author ON resources (author_id);
+CREATE INDEX IF NOT EXISTS conversations_user_b ON conversations (user_b);
+CREATE INDEX IF NOT EXISTS lessons_course ON lessons (course_id);
+CREATE INDEX IF NOT EXISTS lessons_file ON lessons (file_id);
+CREATE INDEX IF NOT EXISTS lesson_progress_lesson ON lesson_progress (lesson_id);
+CREATE INDEX IF NOT EXISTS users_photo ON users (photo_id);

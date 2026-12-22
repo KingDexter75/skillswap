@@ -10,6 +10,8 @@ type Status = 'loading' | 'guest' | 'ready';
 
 interface AppData extends AppState {
   status: Status;
+  /** false après un échec de lecture : les données affichées sont les dernières reçues. */
+  online: boolean;
   /** Affiche l'effet immédiatement, puis l'envoie au serveur. Renvoie false s'il l'a refusé. */
   dispatch: Dispatch;
   refresh: () => Promise<void>;
@@ -26,24 +28,34 @@ export const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Ma
 export const AppDataProvider = ({ children, initial }: { children: ReactNode; initial?: AppState }) => {
   const [state, apply] = useReducer(reducer, initial ?? emptyState);
   const [status, setStatus] = useState<Status>(initial ? 'ready' : 'loading');
+  const [online, setOnline] = useState(true);
   const changes = useRef(0);
+  const loading = useRef(0);
+  const confirmed = useRef(initial ?? emptyState);
   const { notify } = useToast();
   const remote = !initial;
 
   const refresh = useCallback(async () => {
     const before = changes.current;
+    loading.current += 1;
     try {
       const next = await fetchState();
+      setOnline(true);
       // Une action lancée entre-temps rend cette réponse périmée : la sienne suivra.
       if (before !== changes.current) return;
       setMe(next.userId);
+      confirmed.current = next;
       apply({ type: 'state/replace', state: next });
       setStatus('ready');
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
+        confirmed.current = emptyState;
         apply({ type: 'state/replace', state: emptyState });
         setStatus('guest');
-      } else setStatus((s) => (s === 'loading' ? 'guest' : s));
+        setOnline(true);
+      } else setOnline(false);
+    } finally {
+      loading.current -= 1;
     }
   }, []);
 
@@ -57,6 +69,9 @@ export const AppDataProvider = ({ children, initial }: { children: ReactNode; in
       if (!silent) await refresh();
       return true;
     } catch (error) {
+      if (silent) return false;
+      // Sans réseau, le serveur ne peut pas corriger l'affichage : on revient à ce qu'il a confirmé en dernier.
+      apply({ type: 'state/replace', state: confirmed.current });
       notify(error instanceof Error ? error.message : 'Action refusée.', 'error');
       await refresh();
       return false;
@@ -68,12 +83,17 @@ export const AppDataProvider = ({ children, initial }: { children: ReactNode; in
   }, [refresh, remote]);
 
   useEffect(() => {
-    if (!remote || status !== 'ready') return;
-    const timer = window.setInterval(() => { if (!document.hidden) void refresh(); }, REFRESH_MS);
-    return () => window.clearInterval(timer);
+    if (!remote || status === 'guest') return;
+    const update = () => { if (!document.hidden && !loading.current) void refresh(); };
+    const timer = window.setInterval(update, REFRESH_MS);
+    window.addEventListener('online', update);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('online', update);
+    };
   }, [refresh, remote, status]);
 
-  const value = useMemo(() => ({ ...state, status, dispatch, refresh }), [state, status, dispatch, refresh]);
+  const value = useMemo(() => ({ ...state, status, online, dispatch, refresh }), [state, status, online, dispatch, refresh]);
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;
 };
 

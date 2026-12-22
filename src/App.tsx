@@ -3,8 +3,7 @@ import type { AppRoute } from '@/types/skillswap';
 import { isAdminRoute, isPublicRoute, useHashRoute } from '@/hooks/useHashRoute';
 import { AppShell } from '@/components/layout/AppShell';
 import { LandingPage } from '@/components/landing/LandingPage';
-import { LoginView } from '@/components/auth/LoginView';
-import { RegisterView } from '@/components/auth/RegisterView';
+import { ConnectionBanner } from '@/components/ui/ConnectionBanner';
 import { ListSkeleton } from '@/components/ui/Skeleton';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import * as Pages from '@/components/pages/lazyPages';
@@ -38,7 +37,7 @@ const PAGE_TITLES: Record<AppRoute, string> = {
 
 export const App = () => {
   const [route, navigate, param] = useHashRoute();
-  const { status, role, refresh } = useAppData();
+  const { status, online, role, refresh } = useAppData();
   const home = role === 'admin' ? 'admin' : 'dashboard';
   // Chaque écran n'est ouvert qu'à son public ; le serveur contrôle de toute façon chaque demande.
   const redirect: AppRoute | null =
@@ -82,12 +81,15 @@ export const App = () => {
     }
   };
 
-  if (route === 'landing') return <LandingPage navigate={navigate} />;
-  if (redirect || status === 'loading') return <main className="mx-auto max-w-3xl p-6"><ListSkeleton /></main>;
-  if (route === 'login') return <LoginView navigate={navigate} onLogin={(email, password) => login(email, password).then(refresh)} />;
-  if (route === 'register') return <RegisterView navigate={navigate} onRegister={(...form) => register(...form).then(refresh)} />;
+  if (route === 'landing') return <LandingPage />;
+  const banner = online ? null : <ConnectionBanner />;
+  const waiting = <main className="mx-auto max-w-3xl p-6">{banner}<ListSkeleton /></main>;
+  if (redirect || status === 'loading') return waiting;
+  if (route === 'login') return <ErrorBoundary><Suspense fallback={waiting}><Pages.LoginView navigate={navigate} onLogin={(email, password) => login(email, password).then(refresh)} /></Suspense></ErrorBoundary>;
+  if (route === 'register') return <ErrorBoundary><Suspense fallback={waiting}><Pages.RegisterView navigate={navigate} onRegister={(...form) => register(...form).then(refresh)} /></Suspense></ErrorBoundary>;
   return (
     <AppShell route={route} role={role} navigate={navigate} onLogout={() => void logout().then(refresh)}>
+      {banner}
       <ErrorBoundary key={route}>
         <Suspense fallback={<ListSkeleton />}>{renderPage()}</Suspense>
       </ErrorBoundary>

@@ -14,8 +14,8 @@ export const ReportModal = ({ target, onClose }: { target: string; onClose: () =
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const severity = reason.includes('fraude') || reason.includes('abusif') ? 'Élevée' : 'Moyenne';
-    dispatch({ type: 'report/add', report: { id: uid('rp'), reason: details.trim() ? `${reason} : ${details.trim()}` : reason, target, reporter: profile.shortName, minutesAgo: 0, severity } });
-    notify('Signalement envoyé : un administrateur va l’examiner.');
+    void dispatch({ type: 'report/add', report: { id: uid('rp'), reason: details.trim() ? `${reason} : ${details.trim()}` : reason, target, reporter: profile.shortName, minutesAgo: 0, severity } })
+      .then((ok) => { if (ok) notify('Signalement envoyé : un administrateur va l’examiner.'); });
     onClose();
   };
 

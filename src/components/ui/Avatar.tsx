@@ -31,7 +31,7 @@ export const Avatar = ({ initials, size = 'md', className, online, label, src }:
   return (
     <span className={cx('relative inline-flex shrink-0', className)} role="img" aria-label={label ?? `Avatar ${initials}`}>
       {src ? (
-        <img src={src} alt="" className={cx('rounded-full object-cover ring-2 ring-white', SIZES[size])} />
+        <img src={src} alt="" loading="lazy" decoding="async" className={cx('rounded-full object-cover ring-2 ring-white', SIZES[size])} />
       ) : (
         <span className={cx('grid place-items-center rounded-full font-bold text-white ring-2 ring-white', tone, SIZES[size])}>{initials}</span>
       )}

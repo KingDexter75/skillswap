@@ -84,7 +84,8 @@ export const AppShell = ({ route, role, navigate, onLogout, children }: AppShell
             <NotificationsMenu />
 
             <div className="dropdown dropdown-end">
-              <button type="button" tabIndex={0} className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition hover:bg-base-200" aria-label="Menu du compte">
+              <button type="button" tabIndex={0} className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition hover:bg-base-200">
+                <span className="sr-only">Menu du compte</span>
                 <Avatar initials={profile.initials} src={profile.photoUrl} size="sm" online />
                 <span className="hidden whitespace-nowrap text-left leading-tight md:block">
                   <span className="block text-sm font-semibold text-ink-900">{profile.fullName}</span>
@@ -108,7 +109,7 @@ export const AppShell = ({ route, role, navigate, onLogout, children }: AppShell
       </div>
 
       <div id="app-drawer-side" className="drawer-side !z-[110]">
-        <label htmlFor="app-drawer" className="drawer-overlay" aria-label="Fermer le menu" />
+        <label htmlFor="app-drawer" className="drawer-overlay"><span className="sr-only">Fermer le menu</span></label>
         <Sidebar route={route} role={role} go={go} onHelp={() => setHelpOpen(true)} onClose={() => setDrawerOpen(false)} />
       </div>
 

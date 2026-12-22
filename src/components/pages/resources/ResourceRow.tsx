@@ -38,8 +38,8 @@ const Action = ({ resource: r, downloading, downloaded, onDownload }: Props) => 
       <span className="flex flex-col items-stretch gap-1 sm:items-end">
         <button type="button" className="btn btn-primary btn-sm" disabled={short} onClick={async () => {
           if (await dispatch({ type: 'resource/buy', id: r.id })) notify(`« ${r.title} » obtenue : ${price} SkillCoins versés à ${r.author}.`);
-        }} aria-label={`Obtenir ${r.title} pour ${price} SkillCoins`}>
-          <Coins className="size-4" aria-hidden="true" /> Obtenir · {price} SkillCoins
+        }}>
+          <Coins className="size-4" aria-hidden="true" /> Obtenir <span className="sr-only">{r.title}</span> pour {price} SkillCoins
         </button>
         {short && <span className="text-xs text-error">Solde insuffisant ({available})</span>}
       </span>

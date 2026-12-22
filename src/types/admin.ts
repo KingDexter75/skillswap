@@ -26,3 +26,6 @@ export interface Goals {
   teachHours: number;
   learnHours: number;
 }
+
+/** Mesure relevée chez les visiteurs. LCP et INP sont en millisecondes. */
+export interface WebVital { name: 'LCP' | 'INP' | 'CLS'; p75: number; visits: number }

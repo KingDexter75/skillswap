@@ -18,3 +18,5 @@ CMD ["node", "build/index.js"]
 FROM nginx:1.27-alpine AS web
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
+# Compressés une fois pour toutes, au niveau maximal, au lieu de l'être à chaque visite.
+RUN find /usr/share/nginx/html -type f \( -name '*.js' -o -name '*.css' -o -name '*.html' -o -name '*.svg' \) -exec gzip -9 -k {} +

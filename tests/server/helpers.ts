@@ -2,6 +2,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AppState } from '@/context/reducer';
+import { mergeState, type Catalog, type Personal } from '@/lib/state';
 import { buildApp } from '../../server/app';
 import { connect } from '../../server/db';
 import schema from '../../server/schema.sql?raw';
@@ -9,6 +10,9 @@ import { seed } from '../../server/seed';
 
 export const ADMIN = { email: 'admin@univ-test.cm', password: 'admin-test-1' };
 export const PASSWORD = 'motdepasse-test';
+
+// Premiers octets attendus pour chaque format.
+const START: Record<string, string> = { pdf: '%PDF-1.7', mp4: '\0\0\0\x20ftypisom' };
 
 let count = 0;
 export const id = (prefix: string) => `${prefix}-test${String((count += 1)).padStart(6, '0')}`;
@@ -29,13 +33,13 @@ export const start = async (demoPassword?: string) => {
   const app = await buildApp({ pool, filesDir: mkdtempSync(join(tmpdir(), 'skillswap-')) });
 
   const client = (cookie = '') => {
-    const call = (method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', url: string, payload?: object) =>
-      app.inject({ method, url: `/api${url}`, headers: { cookie }, payload });
+    const call = (method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', url: string, payload?: object, headers = {}) =>
+      app.inject({ method, url: `/api${url}`, headers: { cookie, ...headers }, payload });
     return {
       call,
       status: async (...args: Parameters<typeof call>) => (await call(...args)).statusCode,
-      state: async () => (await call('GET', '/state')).json<AppState>(),
-      upload: async (purpose: string, name: string, content = 'contenu') => {
+      state: async (): Promise<AppState> => mergeState((await call('GET', '/state')).json<Personal>(), (await call('GET', '/catalog')).json<Catalog>()),
+      upload: async (purpose: string, name: string, content: BlobPart = START[name.split('.').pop()!] ?? 'contenu') => {
         const body = new FormData();
         body.append('file', new Blob([content]), name);
         const encoded = new Response(body);

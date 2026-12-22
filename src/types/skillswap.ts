@@ -1,3 +1,5 @@
+import type { WebVital } from './admin';
+
 export type SkillLevel = 'Débutant' | 'Intermédiaire' | 'Avancé';
 export type SessionMode = 'Distanciel' | 'Présentiel';
 export type SessionStatus = 'pending' | 'accepted' | 'declined' | 'confirmed' | 'ongoing' | 'completed' | 'cancelled' | 'disputed';
@@ -142,6 +144,10 @@ export interface AdminStats {
   ratingTrend: number;
   monthly: { month: string; sessions: number; hours: number }[];
   activities: AdminActivity[];
+  /** Pourcentage de séances terminées parmi celles arrivées à leur terme. */
+  successRate: number;
+  disputes: number;
+  vitals: WebVital[];
 }
 
 export interface NotificationItem {
@@ -192,3 +198,7 @@ export interface ConversationItem {
   unread: number;
   messages: ChatMessage[];
 }
+
+export type AdminSessionRow = Pick<SessionItem, 'id' | 'subject' | 'topic' | 'date' | 'startTime' | 'endTime' | 'hours' | 'status'> & { participants: string; paid: boolean };
+
+export interface Page<T> { items: T[]; total: number; pages: number }

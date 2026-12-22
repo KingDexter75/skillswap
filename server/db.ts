@@ -5,7 +5,13 @@ pg.types.setTypeParser(pg.types.builtins.DATE, (value) => value);
 
 export type Db = pg.Pool | pg.PoolClient;
 
-export const connect = (connectionString: string) => new pg.Pool({ connectionString });
+// Une base lente ou absente doit produire une erreur en quelques secondes, pas des demandes bloquées sans fin.
+export const connect = (connectionString: string) => {
+  const pool = new pg.Pool({ connectionString, max: 10, connectionTimeoutMillis: 5_000, statement_timeout: 10_000, idle_in_transaction_session_timeout: 10_000 });
+  // Sans écouteur, une connexion inactive coupée par la base arrêterait le serveur.
+  pool.on('error', (error) => console.error('Connexion à la base perdue :', error.message));
+  return pool;
+};
 
 export const rows = async <T>(db: Db, sql: string, params: unknown[] = []): Promise<T[]> => (await db.query(sql, params)).rows as T[];
 
@@ -19,7 +25,7 @@ export const transaction = async <T>(pool: pg.Pool, work: (db: pg.PoolClient) =>
     await client.query('COMMIT');
     return result;
   } catch (error) {
-    await client.query('ROLLBACK');
+    await client.query('ROLLBACK').catch(() => undefined);
     throw error;
   } finally {
     client.release();
