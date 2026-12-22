@@ -1,31 +1,13 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import type { AppRoute, UserRole } from '@/types/skillswap';
 import { isAdminRoute, isPublicRoute, useHashRoute } from '@/hooks/useHashRoute';
 import { AppShell } from '@/components/layout/AppShell';
 import { LandingPage } from '@/components/landing/LandingPage';
 import { LoginView } from '@/components/auth/LoginView';
 import { RegisterView } from '@/components/auth/RegisterView';
-import { DashboardPage } from '@/components/pages/DashboardPage';
-import { MatchingPage } from '@/components/pages/MatchingPage';
-import { ProfilePage } from '@/components/pages/ProfilePage';
-import { SessionsPage } from '@/components/pages/SessionsPage';
-import { ResourcesPage } from '@/components/pages/ResourcesPage';
-import { WalletPage } from '@/components/pages/WalletPage';
-import { LeaderboardPage } from '@/components/pages/LeaderboardPage';
-import { CoursesPage } from '@/components/pages/courses/CoursesPage';
-import { CourseDetailPage } from '@/components/pages/courses/CourseDetailPage';
-import { CoursePlayerPage } from '@/components/pages/courses/CoursePlayerPage';
-import { CourseNewPage } from '@/components/pages/courses/CourseNewPage';
-import { MyCoursesPage } from '@/components/pages/courses/MyCoursesPage';
-import { AdminSkillsPage } from '@/components/pages/admin/AdminSkillsPage';
-import { MessagesPage } from '@/components/pages/MessagesPage';
-import { AdminDashboardPage } from '@/components/pages/admin/AdminDashboardPage';
-import { AdminUsersPage } from '@/components/pages/admin/AdminUsersPage';
-import { AdminContentPage } from '@/components/pages/admin/AdminContentPage';
-import { AdminSessionsPage } from '@/components/pages/admin/AdminSessionsPage';
-import { AdminReportsPage } from '@/components/pages/admin/AdminReportsPage';
-import { AdminStatsPage } from '@/components/pages/admin/AdminStatsPage';
-import { AdminSettingsPage } from '@/components/pages/admin/AdminSettingsPage';
+import { ListSkeleton } from '@/components/ui/Skeleton';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
+import * as Pages from '@/components/pages/lazyPages';
 import { DemoSwitcher } from '@/components/layout/DemoSwitcher';
 import { initialState, useAppData } from '@/context/AppData';
 
@@ -71,29 +53,29 @@ export const App = () => {
 
   const renderPage = () => {
     switch (route) {
-      case 'dashboard': return <DashboardPage navigate={navigate} />;
-      case 'matching': return <MatchingPage />;
-      case 'profile': return <ProfilePage />;
-      case 'sessions': return <SessionsPage />;
-      case 'wallet': return <WalletPage />;
-      case 'leaderboard': return <LeaderboardPage />;
+      case 'dashboard': return <Pages.DashboardPage navigate={navigate} />;
+      case 'matching': return <Pages.MatchingPage />;
+      case 'profile': return <Pages.ProfilePage />;
+      case 'sessions': return <Pages.SessionsPage />;
+      case 'wallet': return <Pages.WalletPage />;
+      case 'leaderboard': return <Pages.LeaderboardPage />;
       case 'courses': {
         const [courseId, view] = param.split('/');
-        if (!courseId) return <CoursesPage navigate={navigate} />;
-        return view === 'learn' ? <CoursePlayerPage key={courseId} courseId={courseId} navigate={navigate} /> : <CourseDetailPage courseId={courseId} navigate={navigate} />;
+        if (!courseId) return <Pages.CoursesPage navigate={navigate} />;
+        return view === 'learn' ? <Pages.CoursePlayerPage key={courseId} courseId={courseId} navigate={navigate} /> : <Pages.CourseDetailPage courseId={courseId} navigate={navigate} />;
       }
-      case 'course-new': return <CourseNewPage navigate={navigate} />;
-      case 'my-courses': return <MyCoursesPage navigate={navigate} />;
-      case 'admin-skills': return <AdminSkillsPage />;
-      case 'resources': return <ResourcesPage />;
-      case 'messages': return <MessagesPage />;
-      case 'admin': return <AdminDashboardPage navigate={navigate} />;
-      case 'admin-users': return <AdminUsersPage />;
-      case 'admin-content': return <AdminContentPage />;
-      case 'admin-sessions': return <AdminSessionsPage />;
-      case 'admin-reports': return <AdminReportsPage />;
-      case 'admin-stats': return <AdminStatsPage />;
-      case 'admin-settings': return <AdminSettingsPage />;
+      case 'course-new': return <Pages.CourseNewPage navigate={navigate} />;
+      case 'my-courses': return <Pages.MyCoursesPage navigate={navigate} />;
+      case 'admin-skills': return <Pages.AdminSkillsPage />;
+      case 'resources': return <Pages.ResourcesPage />;
+      case 'messages': return <Pages.MessagesPage />;
+      case 'admin': return <Pages.AdminDashboardPage navigate={navigate} />;
+      case 'admin-users': return <Pages.AdminUsersPage />;
+      case 'admin-content': return <Pages.AdminContentPage />;
+      case 'admin-sessions': return <Pages.AdminSessionsPage />;
+      case 'admin-reports': return <Pages.AdminReportsPage />;
+      case 'admin-stats': return <Pages.AdminStatsPage />;
+      case 'admin-settings': return <Pages.AdminSettingsPage />;
       default: return null;
     }
   };
@@ -111,7 +93,9 @@ export const App = () => {
   else
     content = (
       <AppShell route={route} role={role} navigate={navigate} onRoleChange={changeRole} onLogout={() => navigate('login')}>
-        {renderPage()}
+        <ErrorBoundary key={route}>
+          <Suspense fallback={<ListSkeleton />}>{renderPage()}</Suspense>
+        </ErrorBoundary>
       </AppShell>
     );
 

@@ -68,6 +68,10 @@
     @apply bg-base-200 text-base-content;
     font-variant-numeric: tabular-nums;
   }
+  /* Sans colonne déclarée, une grille s'élargit avec son contenu et déborde sur mobile. */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   h1, h2, h3 {
     text-wrap: balance;
   }
@@ -97,6 +101,32 @@
   }
   .input, .input input, .select, .textarea {
     font-size: 1rem;
+  }
+}
+
+/* Sous 640 px, chaque ligne de tableau devient une carte : aucune colonne n'est coupée ni masquée. */
+@media (max-width: 639px) {
+  .table-cards thead {
+    display: none;
+  }
+  .table-cards tr {
+    display: block;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-base-300);
+  }
+  .table-cards td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding-block: 0.25rem;
+    border: 0;
+  }
+  .table-cards td[data-label]::before {
+    content: attr(data-label);
+    color: var(--color-slate-500);
+    font-size: 0.75rem;
   }
 }
 

@@ -46,9 +46,9 @@ export const MessagesPage = () => {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-ink-900">{c.name}</span>
-                      <span className="text-xs text-slate-500">{relativeTime(c.minutesAgo)}</span>
+                      <span className="text-xs text-slate-600">{relativeTime(c.minutesAgo)}</span>
                     </span>
-                    <span className="block truncate text-xs text-slate-500">{c.lastMessage}</span>
+                    <span className="block truncate text-xs text-slate-600">{c.lastMessage}</span>
                   </span>
                   {c.unread > 0 && <span className="badge badge-sm border-0 bg-brand-700 font-bold text-white">{c.unread}</span>}
                 </button>

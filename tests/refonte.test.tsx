@@ -7,6 +7,7 @@ import { totals } from '@/domain/wallet';
 import { DashboardPage } from '@/components/pages/DashboardPage';
 import { MatchingPage } from '@/components/pages/MatchingPage';
 import { ProfilePage } from '@/components/pages/ProfilePage';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { renderWithProviders } from './render';
 
 const NewAccount = ({ university = 'Université de Bertoua', children }: { university?: string; children: ReactNode }) => {
@@ -33,5 +34,15 @@ describe('nouveau compte', () => {
     unmount();
     renderWithProviders(<NewAccount university="universite de douala"><ProfilePage /></NewAccount>);
     expect(screen.getByText('Étudiant vérifié')).toBeInTheDocument();
+  });
+});
+
+describe('écran chargé à la demande', () => {
+  it('affiche un message au lieu d’une page blanche en cas d’échec', () => {
+    const silence = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const Broken = (): never => { throw new Error('chunk'); };
+    renderWithProviders(<ErrorBoundary><Broken /></ErrorBoundary>);
+    expect(screen.getByRole('button', { name: 'Recharger' })).toBeInTheDocument();
+    silence.mockRestore();
   });
 });

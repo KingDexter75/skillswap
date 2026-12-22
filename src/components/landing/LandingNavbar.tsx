@@ -17,13 +17,13 @@ interface Props {
 
 export const LandingNavbar = ({ navigate }: Props) => {
   const [menuOpen, setMenuOpen] = useState(false);
-  useLockBodyScroll(menuOpen, '(max-width: 767px)');
+  useLockBodyScroll(menuOpen, '(max-width: 1023px)');
   return (
     <>
     <header className="sticky top-0 !z-[100] border-b border-base-300 bg-base-100">
       <nav className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8" aria-label="Navigation du site">
         <Logo onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
-        <ul className="ml-6 hidden items-center gap-1 md:flex">
+        <ul className="ml-6 hidden items-center gap-1 lg:flex">
           {NAV_LINKS.map((link) => (
             <li key={link.href}>
               <a href={link.href} className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-brand-50 hover:text-brand-700">
@@ -32,13 +32,13 @@ export const LandingNavbar = ({ navigate }: Props) => {
             </li>
           ))}
         </ul>
-        <div className="ml-auto hidden items-center gap-2 md:flex">
+        <div className="ml-auto hidden items-center gap-2 lg:flex">
           <button type="button" className="btn btn-ghost" onClick={() => navigate('login')}>Se connecter</button>
           <button type="button" className="btn btn-primary" onClick={() => navigate('register')}>S'inscrire</button>
         </div>
         <button
           type="button"
-          className="btn btn-ghost btn-square ml-auto md:hidden"
+          className="btn btn-ghost btn-square ml-auto lg:hidden"
           onClick={() => setMenuOpen((v) => !v)}
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
@@ -49,7 +49,7 @@ export const LandingNavbar = ({ navigate }: Props) => {
       </nav>
     </header>
       {menuOpen && (
-        <div id="mobile-menu" className="fixed inset-0 !z-[9999] overflow-y-auto overscroll-contain bg-base-100 px-4 pt-6 pb-4 md:hidden">
+        <div id="mobile-menu" className="fixed inset-0 !z-[9999] overflow-y-auto overscroll-contain bg-base-100 px-4 pt-6 pb-4 lg:hidden">
           <button
             type="button"
             className="absolute top-4 right-4 btn btn-ghost btn-square"

@@ -3,7 +3,7 @@ import { useAppData } from '@/context/AppData';
 import { SubjectIcon } from '@/components/ui/SubjectIcon';
 import { cx } from '@/lib/format';
 
-const TONES = ['bg-brand-700', 'bg-sky-800', 'bg-emerald-800', 'bg-orange-800', 'bg-fuchsia-800'];
+const TONES = ['bg-brand-700', 'bg-sky-800', 'bg-teal-800', 'bg-ink-950', 'bg-slate-700'];
 
 export const CourseCover = ({ course, className }: { course: Pick<Course, 'id' | 'topic' | 'title' | 'coverUrl'>; className?: string }) => {
   const { topics } = useAppData();

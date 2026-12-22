@@ -52,17 +52,17 @@ export const WalletPage = () => {
           <div className="p-5"><EmptyState icon={Coins} title="Aucune transaction" description="Vos SkillCoins apparaîtront ici après votre première séance validée." /></div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="table">
+            <table className="table table-cards">
               <thead>
                 <tr className="text-slate-500"><th>Date</th><th>Opération</th><th className="hidden sm:table-cell">Source</th><th className="text-right">Montant</th></tr>
               </thead>
               <tbody>
                 {[...history].sort((a, b) => b.date.localeCompare(a.date)).map((t) => (
                   <tr key={t.id}>
-                    <td className="whitespace-nowrap text-sm">{shortDate(t.date)}</td>
+                    <td data-label="Date" className="whitespace-nowrap text-sm">{shortDate(t.date)}</td>
                     <td className="font-medium text-ink-900">{t.label}</td>
-                    <td className="hidden sm:table-cell"><span className="badge badge-sm border-0 bg-base-200 text-slate-600">{SOURCE[t.kind]}</span></td>
-                    <td className={cx('text-right font-bold', t.amount > 0 ? 'text-success' : 'text-error')}>
+                    <td data-label="Source" className="hidden sm:table-cell"><span className="badge badge-sm border-0 bg-base-200 text-slate-600">{SOURCE[t.kind]}</span></td>
+                    <td data-label="Montant" className={cx('text-right font-bold', t.amount > 0 ? 'text-success' : 'text-error')}>
                       {t.amount > 0 ? '+' : ''}{coins(t.amount)}
                     </td>
                   </tr>

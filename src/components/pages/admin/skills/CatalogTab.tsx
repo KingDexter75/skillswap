@@ -41,14 +41,14 @@ export const CatalogTab = () => {
         <button type="submit" className="btn btn-primary"><Plus className="size-4" aria-hidden="true" /> Ajouter</button>
       </form>
       <div className="card-surface overflow-x-auto">
-        <table className="table">
+        <table className="table table-cards">
           <thead><tr className="text-slate-500"><th>Compétence</th><th>Enseignée par</th><th>Recherchée par</th></tr></thead>
           <tbody>
             {topics.map((t) => (
               <tr key={t.id}>
                 <td><span className="flex items-center gap-3"><SubjectIcon icon={t.icon} size="sm" /><span className="font-semibold text-ink-900">{t.label}</span></span></td>
-                <td>{count(t.id, 'offers')} étudiant(s)</td>
-                <td>{count(t.id, 'wants')} étudiant(s)</td>
+                <td data-label="Enseignée par">{count(t.id, 'offers')} étudiant(s)</td>
+                <td data-label="Recherchée par">{count(t.id, 'wants')} étudiant(s)</td>
               </tr>
             ))}
           </tbody>

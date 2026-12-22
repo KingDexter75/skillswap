@@ -9,13 +9,8 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   build: {
-    // Recharts seul pèse environ 540 Ko ; il est isolé dans son propre chunk.
+    // Recharts pèse environ 400 Ko à lui seul ; il n'est chargé qu'avec le tableau de bord administrateur.
     chunkSizeWarningLimit: 600,
-    rollupOptions: {
-      output: {
-        manualChunks: { react: ['react', 'react-dom'], charts: ['recharts'], icons: ['lucide-react'] },
-      },
-    },
   },
   test: {
     environment: 'jsdom',

@@ -8,12 +8,12 @@ import { useToast } from '@/components/ui/Toast';
 import { cx, decimalFr, integerFr, shortDate } from '@/lib/format';
 
 const FILE_STYLE: Record<ResourceFileType, { icon: typeof FileText; tone: string; label: string }> = {
-  PDF: { icon: FileText, tone: 'bg-red-50 text-red-600', label: 'PDF' },
-  DOC: { icon: FileType2, tone: 'bg-sky-50 text-sky-600', label: 'DOC / Word' },
-  DOCX: { icon: FileType2, tone: 'bg-sky-50 text-sky-600', label: 'DOCX / Word' },
+  PDF: { icon: FileText, tone: 'bg-red-50 text-red-700', label: 'PDF' },
+  DOC: { icon: FileType2, tone: 'bg-sky-50 text-sky-700', label: 'DOC / Word' },
+  DOCX: { icon: FileType2, tone: 'bg-sky-50 text-sky-700', label: 'DOCX / Word' },
   TXT: { icon: FileText, tone: 'bg-slate-100 text-slate-600', label: 'TXT' },
-  PPTX: { icon: Presentation, tone: 'bg-orange-50 text-orange-600', label: 'PPTX' },
-  XLSX: { icon: FileSpreadsheet, tone: 'bg-emerald-50 text-emerald-600', label: 'XLSX / Excel' },
+  PPTX: { icon: Presentation, tone: 'bg-orange-50 text-orange-700', label: 'PPTX' },
+  XLSX: { icon: FileSpreadsheet, tone: 'bg-emerald-50 text-emerald-700', label: 'XLSX / Excel' },
 };
 
 const UNIT: Partial<Record<ResourceFileType, string>> = { PPTX: 'diapositives', XLSX: 'feuilles' };

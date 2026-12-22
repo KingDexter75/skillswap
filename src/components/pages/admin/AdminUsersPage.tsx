@@ -51,14 +51,14 @@ export const AdminUsersPage = () => {
           <div className="p-6"><EmptyState icon={Users} title="Aucun utilisateur" description="Aucun compte ne correspond à cette recherche." /></div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="table">
+            <table className="table table-cards">
               <thead>
                 <tr className="text-slate-500">
                   <th>Étudiant</th>
-                  <th className="hidden md:table-cell">Université</th>
+                  <th className="hidden xl:table-cell">Université</th>
                   <th>Statut</th>
                   <th className="hidden sm:table-cell">Sessions</th>
-                  <th className="hidden lg:table-cell">Inscription</th>
+                  <th className="hidden xl:table-cell">Inscription</th>
                   <th className="text-right">Actions</th>
                 </tr>
               </thead>
@@ -74,10 +74,10 @@ export const AdminUsersPage = () => {
                         </div>
                       </div>
                     </td>
-                    <td className="hidden text-sm md:table-cell">{u.university}</td>
-                    <td><span className={cx('badge badge-sm border-0 font-semibold', USER_STATUS_TONE[u.status])}>{u.status}</span></td>
-                    <td className="hidden sm:table-cell">{u.sessions}</td>
-                    <td className="hidden text-sm lg:table-cell">{shortDate(u.joinedAt)}</td>
+                    <td data-label="Université" className="hidden text-sm xl:table-cell">{u.university}</td>
+                    <td data-label="Statut"><span className={cx('badge badge-sm border-0 font-semibold', USER_STATUS_TONE[u.status])}>{u.status}</span></td>
+                    <td data-label="Sessions" className="hidden sm:table-cell">{u.sessions}</td>
+                    <td data-label="Inscription" className="hidden text-sm xl:table-cell">{shortDate(u.joinedAt)}</td>
                     <td className="text-right">
                       {u.status === 'Suspendu' || u.status === 'En attente' ? (
                         <button type="button" className="btn btn-ghost btn-xs text-success" onClick={() => setUserStatus(u.id, 'Actif')}>

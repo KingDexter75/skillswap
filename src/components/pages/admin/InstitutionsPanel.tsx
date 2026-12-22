@@ -24,14 +24,14 @@ export const InstitutionsPanel = () => {
         <p className="text-sm text-slate-500">Un établissement inconnu saisi à l'inscription apparaît ici en attente de vérification.</p>
       </div>
       <div className="overflow-x-auto">
-        <table className="table">
+        <table className="table table-cards">
           <thead><tr className="text-slate-500"><th>Établissement</th><th className="hidden sm:table-cell">Domaine email</th><th>Statut</th><th className="text-right">Actions</th></tr></thead>
           <tbody>
             {institutions.map((i) => (
               <tr key={i.id}>
                 <td><p className="font-semibold text-ink-900">{i.name}</p><p className="text-xs text-slate-500">{i.city}</p></td>
-                <td className="hidden text-sm sm:table-cell">@{i.domain}</td>
-                <td><span className={cx('badge badge-sm border-0 font-semibold', TONE[i.status])}>{i.status}</span></td>
+                <td data-label="Domaine email" className="hidden text-sm sm:table-cell">@{i.domain}</td>
+                <td data-label="Statut"><span className={cx('badge badge-sm border-0 font-semibold', TONE[i.status])}>{i.status}</span></td>
                 <td className="text-right">
                   {i.status !== 'Vérifié' && <button type="button" className="btn btn-ghost btn-xs text-success" onClick={() => set(i, 'Vérifié')}>Vérifier</button>}
                   {i.status !== 'Refusé' && <button type="button" className="btn btn-ghost btn-xs text-error" onClick={() => set(i, 'Refusé')}>Refuser</button>}

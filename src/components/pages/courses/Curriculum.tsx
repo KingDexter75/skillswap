@@ -15,7 +15,7 @@ export const Curriculum = ({ course, completed = [], activeId, onSelect }: Curri
       <details key={s.id} open={!onSelect || s.lessons.some((l) => l.id === activeId) || i === 0} className="group">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-base-200/60 px-4 py-3">
           <span className="font-semibold text-ink-900">Section {i + 1} : {s.title}</span>
-          <span className="shrink-0 text-xs text-slate-500">
+          <span className="shrink-0 text-xs text-slate-600">
             {s.lessons.filter((l) => completed.includes(l.id)).length}/{s.lessons.length} · {durationLabel(s.lessons.reduce((t, l) => t + l.seconds, 0))}
           </span>
         </summary>
@@ -28,7 +28,7 @@ export const Curriculum = ({ course, completed = [], activeId, onSelect }: Curri
                 <Icon className={cx('size-4 shrink-0', done ? 'text-success' : 'text-slate-500')} aria-hidden="true" />
                 <span className="min-w-0 flex-1 text-sm">{l.title}</span>
                 {l.preview && !onSelect && <span className="badge badge-sm border-0 bg-brand-50 text-brand-700">Aperçu</span>}
-                <span className="shrink-0 text-xs text-slate-500">{durationLabel(l.seconds)}</span>
+                <span className="shrink-0 text-xs text-slate-600">{durationLabel(l.seconds)}</span>
               </>
             );
             return (

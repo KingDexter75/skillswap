@@ -140,7 +140,7 @@ export const PlanSessionModal = ({ open, onClose }: { open: boolean; onClose: ()
           <legend className="mb-1.5 text-sm font-semibold">Mode</legend>
           <div className="flex gap-4">
             {(['Distanciel', 'Présentiel'] as const).map((m) => (
-              <label key={m} className="flex cursor-pointer items-center gap-2 text-sm">
+              <label key={m} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
                 <input type="radio" name="mode" className="radio radio-primary radio-sm" checked={mode === m} onChange={() => setMode(m)} />
                 {m === 'Présentiel' ? 'Présentiel (Bibliothèque)' : m}
               </label>

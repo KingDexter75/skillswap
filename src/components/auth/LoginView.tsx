@@ -77,11 +77,11 @@ export const LoginView = ({ navigate, onLogin }: LoginViewProps) => {
         <PasswordField label="Mot de passe" value={password} onChange={setPassword} error={errors.password} autoComplete="current-password" />
 
         <div className="flex items-center justify-between">
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-600">
+          <label className="flex min-h-6 cursor-pointer items-center gap-2 text-sm text-slate-600">
             <input type="checkbox" className="checkbox checkbox-primary checkbox-sm" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
             Se souvenir de moi
           </label>
-          <button type="button" className="link link-hover text-sm font-semibold text-brand-700" onClick={() => notify('Un lien de réinitialisation a été envoyé à votre adresse.', 'info')}>
+          <button type="button" className="link link-hover min-h-6 text-sm font-semibold text-brand-700" onClick={() => notify('Un lien de réinitialisation a été envoyé à votre adresse.', 'info')}>
             Mot de passe oublié ?
           </button>
         </div>
