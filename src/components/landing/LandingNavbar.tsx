@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import type { AppRoute } from '@/types/skillswap';
 import { Logo } from '@/components/ui/Logo';
+import { useLockBodyScroll } from '@/hooks/useLockBodyScroll';
 
 const NAV_LINKS = [
   { href: '#accueil', label: 'Accueil' },
@@ -16,8 +17,10 @@ interface Props {
 
 export const LandingNavbar = ({ navigate }: Props) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  useLockBodyScroll(menuOpen, '(max-width: 767px)');
   return (
-    <header className="sticky top-0 z-30 border-b border-base-300/70 bg-base-100/85 backdrop-blur">
+    <>
+    <header className="sticky top-0 !z-[100] border-b border-base-300/70 bg-base-100/85 backdrop-blur">
       <nav className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8" aria-label="Navigation du site">
         <Logo onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
         <ul className="ml-6 hidden items-center gap-1 md:flex">
@@ -41,11 +44,21 @@ export const LandingNavbar = ({ navigate }: Props) => {
           aria-controls="mobile-menu"
           aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
         >
-          {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          <Menu className="size-5" />
         </button>
       </nav>
+    </header>
+    {/* Hors du header : son backdrop-blur ferait du panneau fixed un enfant confiné à 64 px de haut. */}
       {menuOpen && (
-        <div id="mobile-menu" className="border-t border-base-300 bg-base-100 px-4 pb-4 md:hidden">
+        <div id="mobile-menu" className="fixed inset-0 !z-[9999] overflow-y-auto overscroll-contain bg-base-100 px-4 pt-6 pb-4 md:hidden">
+          <button
+            type="button"
+            className="absolute top-4 right-4 btn btn-ghost btn-square"
+            aria-label="Fermer le menu"
+            onClick={() => setMenuOpen(false)}
+          >
+            <X className="size-5" />
+          </button>
           <ul className="menu w-full">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
@@ -59,6 +72,6 @@ export const LandingNavbar = ({ navigate }: Props) => {
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 };

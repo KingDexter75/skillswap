@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react';
-import { ChevronDown, Coins, LayoutDashboard, LogOut, Menu, Search, ShieldCheck, User } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ChevronDown, Coins, LayoutDashboard, LogOut, Menu, Search, ShieldCheck, User, X } from 'lucide-react';
 import type { AppRoute, UserRole } from '@/types/skillswap';
 import { useWallet } from '@/hooks/useWallet';
 import { useAppData } from '@/context/AppData';
@@ -8,6 +8,7 @@ import { coins, cx } from '@/lib/format';
 import { Sidebar } from './Sidebar';
 import { NotificationsMenu } from './NotificationsMenu';
 import { HelpModal } from './HelpModal';
+import { useLockBodyScroll } from '@/hooks/useLockBodyScroll';
 
 interface AppShellProps {
   route: AppRoute;
@@ -29,6 +30,15 @@ export const AppShell = ({ route, role, navigate, onRoleChange, onLogout, childr
   const admin = role === 'admin';
   const wallet = useWallet();
   const { profile } = useAppData();
+  useLockBodyScroll(drawerOpen, '(max-width: 1023px)');
+
+  // En grand écran la barre latérale est toujours visible : un tiroir resté ouvert se rouvrirait au retour en mobile.
+  useEffect(() => {
+    const large = window.matchMedia?.('(min-width: 1024px)');
+    const close = () => large?.matches && setDrawerOpen(false);
+    large?.addEventListener('change', close);
+    return () => large?.removeEventListener('change', close);
+  }, []);
 
   const go = (next: AppRoute) => {
     navigate(next);
@@ -40,10 +50,17 @@ export const AppShell = ({ route, role, navigate, onRoleChange, onLogout, childr
       <input id="app-drawer" type="checkbox" className="drawer-toggle" checked={drawerOpen} onChange={(e) => setDrawerOpen(e.target.checked)} aria-label="Ouvrir le menu de navigation" />
 
       <div className="drawer-content flex min-h-screen flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-base-300 bg-base-100/90 px-4 backdrop-blur sm:px-6">
-          <label htmlFor="app-drawer" className="btn btn-ghost btn-square btn-sm lg:hidden" aria-label="Ouvrir le menu">
-            <Menu className="size-5" />
-          </label>
+        <header className="sticky top-0 z-50 flex h-16 items-center gap-3 border-b border-base-300 bg-base-100/90 px-4 backdrop-blur sm:px-6">
+          <button
+            type="button"
+            className="btn btn-ghost btn-square btn-sm lg:hidden"
+            onClick={() => setDrawerOpen((open) => !open)}
+            aria-expanded={drawerOpen}
+            aria-controls="app-drawer-side"
+            aria-label={drawerOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+          >
+            {drawerOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
 
           <label className="input input-sm hidden h-10 w-full max-w-sm items-center gap-2 border-base-300 bg-base-200 md:flex">
             <Search className="size-4 text-slate-400" aria-hidden="true" />
@@ -100,9 +117,9 @@ export const AppShell = ({ route, role, navigate, onRoleChange, onLogout, childr
         <main id="contenu" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
       </div>
 
-      <div className="drawer-side z-40">
+      <div id="app-drawer-side" className="drawer-side !z-[110]">
         <label htmlFor="app-drawer" className="drawer-overlay" aria-label="Fermer le menu" />
-        <Sidebar route={route} role={role} go={go} onHelp={() => setHelpOpen(true)} />
+        <Sidebar route={route} role={role} go={go} onHelp={() => setHelpOpen(true)} onClose={() => setDrawerOpen(false)} />
       </div>
 
       <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
