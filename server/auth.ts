@@ -27,7 +27,6 @@ const checkPassword = async (password: string, stored: string): Promise<boolean>
 
 const openSession = async (db: Db, reply: FastifyReply, userId: string, secure: boolean) => {
   const token = randomBytes(32).toString('base64url');
-  await db.query('DELETE FROM auth_sessions WHERE expires_at < now()');
   await db.query(`INSERT INTO auth_sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + make_interval(days => $3))`, [digest(token), userId, SESSION_DAYS]);
   reply.setCookie(COOKIE, token, { httpOnly: true, sameSite: 'lax', secure, path: '/', maxAge: SESSION_DAYS * 86_400 });
 };
@@ -41,7 +40,7 @@ const createUser = async (db: Db, a: AccountForm, p: ProfileForm): Promise<strin
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
     [id, profile.email, await hashPassword(a.password), profile.fullName, profile.shortName, profile.initials, profile.university, profile.faculty, profile.field, profile.level, profile.city, profile.bio],
   );
-  const known = await rows<Institution>(db, 'SELECT * FROM institutions');
+  const known = await rows<Institution>(db, 'SELECT id, name, domain, city, status FROM institutions');
   for (const i of withInstitution(known, profile).slice(known.length)) {
     await db.query('INSERT INTO institutions (id, name, domain, city) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING', [i.id, i.name, i.domain, i.city]);
   }

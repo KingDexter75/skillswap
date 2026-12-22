@@ -20,8 +20,8 @@ export const CatalogTab = () => {
     e.preventDefault();
     const id = slug(label);
     if (!id || topics.some((t) => t.id === id)) return notify('Cette compétence existe déjà ou son nom est invalide.', 'info');
-    void dispatch({ type: 'topic/add', topic: { id, label: label.trim(), icon } });
-    notify(`Compétence « ${label.trim()} » ajoutée au catalogue.`);
+    void dispatch({ type: 'topic/add', topic: { id, label: label.trim(), icon } })
+      .then((ok) => { if (ok) notify(`Compétence « ${label.trim()} » ajoutée au catalogue.`); });
     setLabel('');
   };
 

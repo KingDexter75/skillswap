@@ -15,7 +15,8 @@ export const MessageBubble = ({ message }: { message: ChatMessage }) => {
         {a && Icon && (
           <div className="mb-1">
             {a.kind === 'image' && a.url ? (
-              <img src={a.url} alt={a.name} className="max-h-48 rounded-lg" />
+              // Hauteur réservée : la conversation ne saute pas quand l'image arrive.
+              <img src={a.url} alt={a.name} loading="lazy" decoding="async" className="h-48 max-w-full rounded-lg object-contain" />
             ) : (
               <a href={a.url} download={a.name} className={cx('flex items-center gap-2 rounded-lg p-2', fromMe ? 'bg-white/15' : 'bg-base-200')}>
                 <Icon className="size-5 shrink-0" aria-hidden="true" />

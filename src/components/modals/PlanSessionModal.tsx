@@ -38,6 +38,7 @@ export const PlanSessionModal = ({ open, onClose }: { open: boolean; onClose: ()
   const [end, setEnd] = useState('15:00');
   const [mode, setMode] = useState<SessionMode>('Distanciel');
   const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     if (open) setError('');
@@ -78,7 +79,10 @@ export const PlanSessionModal = ({ open, onClose }: { open: boolean; onClose: ()
       hours,
       status: 'pending',
     };
-    if (!(await dispatch({ type: 'session/add', session }))) return;
+    setSending(true);
+    const added = await dispatch({ type: 'session/add', session });
+    setSending(false);
+    if (!added) return;
     notify(`Demande envoyée à ${p.shortName} : elle apparaît en attente.`);
     setTopic('');
     onClose();
@@ -94,7 +98,7 @@ export const PlanSessionModal = ({ open, onClose }: { open: boolean; onClose: ()
       footer={
         <>
           <button type="button" className="btn btn-ghost" onClick={onClose}>Annuler</button>
-          <button type="submit" form="plan-session-form" className="btn btn-primary">Planifier</button>
+          <button type="submit" form="plan-session-form" className="btn btn-primary" disabled={sending}>Planifier</button>
         </>
       }
     >

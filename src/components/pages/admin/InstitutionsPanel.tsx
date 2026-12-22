@@ -14,8 +14,7 @@ export const InstitutionsPanel = () => {
   const { institutions, dispatch } = useAppData();
   const { notify } = useToast();
   const set = (i: Institution, status: Institution['status']) => {
-    dispatch({ type: 'institution/set', id: i.id, status });
-    notify(`${i.name} : ${status.toLowerCase()}.`);
+    void dispatch({ type: 'institution/set', id: i.id, status }).then((ok) => { if (ok) notify(`${i.name} : ${status.toLowerCase()}.`); });
   };
   return (
     <section className="card-surface mt-6 overflow-hidden" aria-labelledby="institutions-title">

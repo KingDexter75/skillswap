@@ -27,8 +27,8 @@ export const SkillModal = ({ list, skill, onClose }: SkillModalProps) => {
     if (!Number.isInteger(draft.rate) || draft.rate < 1 || draft.rate > 600) return setError('Le tarif doit être compris entre 1 et 600 SkillCoins par heure.');
     const icon = topics.find((t) => t.id === draft.topic)?.icon ?? 'code';
     const next = { ...draft, name: draft.name.trim(), icon };
-    dispatch(skill ? { type: 'skill/update', list, skill: next } : { type: 'skill/add', list, skill: next });
-    notify(skill ? 'Compétence modifiée.' : `Compétence « ${next.name} » ajoutée.`);
+    void dispatch(skill ? { type: 'skill/update', list, skill: next } : { type: 'skill/add', list, skill: next })
+      .then((ok) => { if (ok) notify(skill ? 'Compétence modifiée.' : `Compétence « ${next.name} » ajoutée.`); });
     onClose();
   };
 

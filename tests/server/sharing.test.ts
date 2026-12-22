@@ -52,7 +52,9 @@ describe('administration', () => {
     expect(await reader.status('DELETE', '/admin/reports/x')).toBe(403);
     expect(await reader.status('DELETE', '/%61dmin/reports/x')).toBe(403);
     const state = await reader.state();
-    expect([state.users, state.reports, state.stats]).toEqual([[], [], null]);
+    expect([state.reports, state.stats]).toEqual([[], null]);
+    expect(await reader.status('GET', '/admin/users?page=1')).toBe(403);
+    expect(await reader.status('GET', '/admin/sessions?page=1')).toBe(403);
     expect(state.peers.length).toBeGreaterThan(0);
     expect(state.peers.every((p) => p.email === '' && p.reviews.length === 0)).toBe(true);
   });

@@ -11,13 +11,7 @@ const SELECT = `
   LEFT JOIN reviews r ON r.session_id = s.id AND r.author_id = $1`;
 
 export const sessionsOf = (db: Db, userId: string): Promise<SessionItem[]> =>
-  rows(db, `${SELECT} WHERE $1 IN (s.tutor_id, s.learner_id) ORDER BY s.date DESC, s.start_time DESC`, [userId]);
-
-export const allSessions = (db: Db): Promise<SessionItem[]> =>
-  rows(db, `
-    SELECT x.*, t.short_name || ' · ' || l.short_name AS "partnerName"
-    FROM (${SELECT}) x JOIN users t ON t.id = x."tutorId" JOIN users l ON l.id = x."learnerId"
-    ORDER BY x.date DESC, x."startTime" DESC`, ['']);
+  rows(db, `${SELECT} WHERE s.tutor_id = $1 OR s.learner_id = $1 ORDER BY s.date DESC, s.start_time DESC`, [userId]);
 
 // Le verrou évite que deux clics simultanés fassent avancer deux fois la même séance.
 export const lockSession = async (db: Db, id: string, userId: string): Promise<SessionItem | undefined> => {

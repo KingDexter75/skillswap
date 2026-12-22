@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 import { RotateCcw, Search, SearchX, Sparkles } from 'lucide-react';
 import type { TutoringOffer } from '@/types/skillswap';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Tabs } from '@/components/ui/Tabs';
+import { ShowMore, useShown } from '@/components/ui/ShowMore';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { BookingModal } from '@/components/modals/BookingModal';
 import { useAppData } from '@/context/AppData';
@@ -44,7 +45,7 @@ export const MatchingPage = () => {
   const setFilter = (key: keyof Filters, value: string) => setFilters((f) => ({ ...f, [key]: value }));
   const activeCount = Object.values(filters).filter(Boolean).length;
 
-  const q = query.trim().toLowerCase();
+  const q = useDeferredValue(query).trim().toLowerCase();
   const results = listings
       .filter((o) => inTab(o, tab))
       .filter((o) => !q || [o.subject, o.student.fullName, o.student.field, ...o.student.offers.map((s) => s.name)].some((v) => v.toLowerCase().includes(q)))
@@ -54,6 +55,9 @@ export const MatchingPage = () => {
       .filter((o) => !filters.institution || o.institution === filters.institution)
       .filter((o) => !filters.availability || o.availabilityLabel === filters.availability)
     .sort((a, b) => scoreOf(b) - scoreOf(a));
+
+  const { shown, ...remaining } = useShown(results);
+  const visibleCycles = useShown(cycles, 4);
 
   const counts = {
     recommendations: listings.filter((o) => inTab(o, 'recommendations')).length,
@@ -105,9 +109,12 @@ export const MatchingPage = () => {
         </p>
       )}
       {tab === 'recommendations' && cycles.length > 0 && (
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
-          {cycles.map((c) => <CycleCard key={c.map((s) => s.learner.id).join('-')} steps={c} />)}
-        </div>
+        <>
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            {visibleCycles.shown.map((c) => <CycleCard key={c.map((s) => s.learner.id).join('-')} steps={c} />)}
+          </div>
+          <ShowMore rest={visibleCycles.rest} more={visibleCycles.more} />
+        </>
       )}
 
       <div className="mt-4" role="tabpanel" aria-live="polite">
@@ -127,12 +134,13 @@ export const MatchingPage = () => {
           />
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {results.map((o) => {
+            {shown.map((o) => {
               const m = matchOf(o.student.id);
               return <ProfileCard key={o.id} offer={o} score={m?.score} details={m?.details} weights={weights} onRequest={setRequested} />;
             })}
           </div>
         )}
+        <ShowMore {...remaining} />
       </div>
 
       {requested && <BookingModal offer={requested} onClose={() => setRequested(null)} />}

@@ -1,3 +1,4 @@
+import { messagesBefore } from '../conversations';
 import { one, transaction, type Db } from '../db';
 import { account, body, fail, newId, oneOf, param, text, type Account, type Context } from '../http';
 import { notifyUser } from '../ledger';
@@ -31,6 +32,12 @@ export const socialRoutes = ({ app, pool }: Context) => {
   app.post<{ Body: NewMessage }>('/api/conversations/:id/messages', body({ id: newId, text: text(2000, 0), fileId: text(40) }, ['fileId']), async (request) => {
     await transaction(pool, (db) => sendMessage(db, account(request), param(request), request.body));
     return { ok: true };
+  });
+
+  app.get<{ Querystring: { before: string } }>('/api/conversations/:id/messages', { schema: { querystring: { type: 'object', required: ['before'], properties: { before: text(40) } } } }, async (request) => {
+    const me = account(request);
+    await partnerIn(pool, param(request), me);
+    return messagesBefore(pool, me.id, param(request), request.query.before);
   });
 
   app.post('/api/conversations/:id/read', async (request) => {

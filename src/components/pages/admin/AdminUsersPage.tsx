@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Ban, Search, UserCheck, Users } from 'lucide-react';
 import type { AdminUserRow } from '@/types/skillswap';
+import { usePage } from '@/hooks/usePage';
 import { useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Avatar } from '@/components/ui/Avatar';
+import { PagedList } from '@/components/ui/PagedList';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useToast } from '@/components/ui/Toast';
 import { cx, integerFr, shortDate } from '@/lib/format';
@@ -16,22 +18,21 @@ const USER_STATUS_TONE: Record<AdminUserRow['status'], string> = {
 
 export const AdminUsersPage = () => {
   const { notify } = useToast();
-  const { users, dispatch } = useAppData();
+  const { stats, dispatch } = useAppData();
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<'' | AdminUserRow['status']>('');
 
-  const list = useMemo(
-    () => users.filter((u) => (!status || u.status === status) && `${u.name} ${u.email} ${u.university}`.toLowerCase().includes(query.toLowerCase())),
-    [users, query, status],
-  );
+  const list = usePage<AdminUserRow>('/admin/users', { q: query, status });
 
   const setUserStatus = async (id: string, next: AdminUserRow['status']) => {
-    if (await dispatch({ type: 'user/status', id, status: next })) notify(next === 'Suspendu' ? 'Utilisateur suspendu.' : 'Utilisateur activé.');
+    if (!(await dispatch({ type: 'user/status', id, status: next }))) return;
+    notify(next === 'Suspendu' ? 'Utilisateur suspendu.' : 'Utilisateur activé.');
+    list.reload();
   };
 
   return (
     <>
-      <PageHeader title="Utilisateurs et établissements" subtitle={`${integerFr(users.length)} étudiants inscrits sur la plateforme.`} />
+      <PageHeader title="Utilisateurs et établissements" subtitle={`${integerFr(stats?.studentsCount ?? 0)} étudiants inscrits sur la plateforme.`} />
       <div className="card-surface overflow-hidden">
         <div className="flex flex-col gap-3 border-b border-base-300 p-4 sm:flex-row">
           <label className="input input-sm w-full sm:max-w-xs">
@@ -44,10 +45,8 @@ export const AdminUsersPage = () => {
             <option>Suspendu</option>
           </select>
         </div>
-        {list.length === 0 ? (
-          <div className="p-6"><EmptyState icon={Users} title="Aucun utilisateur" description="Aucun compte ne correspond à cette recherche." /></div>
-        ) : (
-          <div className="overflow-x-auto">
+        <PagedList list={list} empty={<EmptyState icon={Users} title="Aucun utilisateur" description="Aucun compte ne correspond à cette recherche." />}>
+          {(users) => (
             <table className="table table-cards">
               <thead>
                 <tr className="text-slate-500">
@@ -60,7 +59,7 @@ export const AdminUsersPage = () => {
                 </tr>
               </thead>
               <tbody>
-                {list.map((u) => (
+                {users.map((u) => (
                   <tr key={u.id} className="hover:bg-base-200/60">
                     <td>
                       <div className="flex items-center gap-3">
@@ -90,8 +89,8 @@ export const AdminUsersPage = () => {
                 ))}
               </tbody>
             </table>
-          </div>
-        )}
+          )}
+        </PagedList>
       </div>
       <InstitutionsPanel />
     </>

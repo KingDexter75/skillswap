@@ -9,7 +9,7 @@ const ROUTES: readonly AppRoute[] = [
 
 const isRoute = (value: string): value is AppRoute => (ROUTES as readonly string[]).includes(value);
 
-const readHash = (): { route: AppRoute; param: string } => {
+export const readHash = (): { route: AppRoute; param: string } => {
   const [head = '', ...rest] = window.location.hash.replace(/^#\/?/, '').split('/');
   return isRoute(head) ? { route: head, param: rest.join('/') } : { route: 'landing', param: '' };
 };

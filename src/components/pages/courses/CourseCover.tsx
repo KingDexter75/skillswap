@@ -9,7 +9,7 @@ export const CourseCover = ({ course, className }: { course: Pick<Course, 'id' |
   const { topics } = useAppData();
   const icon = topics.find((t) => t.id === course.topic)?.icon ?? 'code';
   const tone = TONES[course.id.split('').reduce((s, c) => s + c.charCodeAt(0), 0) % TONES.length];
-  if (course.coverUrl) return <img src={course.coverUrl} alt="" className={cx('aspect-video w-full object-cover', className)} />;
+  if (course.coverUrl) return <img src={course.coverUrl} alt="" loading="lazy" decoding="async" className={cx('aspect-video w-full object-cover', className)} />;
   return (
     <div className={cx('relative flex aspect-video w-full items-end overflow-hidden p-4', tone, className)} aria-hidden="true">
       <span className="absolute -right-6 -top-6 size-32 rounded-full bg-white/10" />

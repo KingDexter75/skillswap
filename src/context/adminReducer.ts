@@ -35,7 +35,7 @@ export const adminReducer = (state: AppState, action: AdminAction, settle: (s: A
     case 'institution/set':
       return { ...state, institutions: state.institutions.map((i) => (i.id === action.id ? { ...i, status: action.status } : i)) };
     case 'user/status':
-      return { ...state, users: state.users.map((u) => (u.id === action.id ? { ...u, status: action.status } : u)) };
+      return state;
     case 'validation/resolve':
       return { ...state, peerValidations: state.peerValidations.filter((v) => v.id !== action.id) };
     case 'badge/toggle':

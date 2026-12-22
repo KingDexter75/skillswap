@@ -58,21 +58,12 @@ export const matchScore = (me: MatchProfile, other: MatchProfile, w: Weights = D
 /** Cycles de 3 étudiants où chacun apprend du suivant : [a, b, c] signifie a apprend de b, b de c, c de a. */
 export const findCycles = (profiles: MatchProfile[], requiredId?: string): string[][] => {
   const learnsFrom = (a: MatchProfile, b: MatchProfile) => a.id !== b.id && teachesTo(b, a).length > 0;
-  const seen = new Set<string>();
   const cycles: string[][] = [];
-  for (const a of profiles)
-    for (const b of profiles)
-      for (const c of profiles) {
-        if (new Set([a.id, b.id, c.id]).size < 3 || !learnsFrom(a, b) || !learnsFrom(b, c) || !learnsFrom(c, a)) continue;
-        const cycle = [a.id, b.id, c.id];
-        const start = requiredId ? cycle.indexOf(requiredId) : cycle.indexOf([...cycle].sort()[0]!);
-        if (start < 0) continue;
-        const rotated = [...cycle.slice(start), ...cycle.slice(0, start)];
-        if (!seen.has(rotated.join('>'))) {
-          seen.add(rotated.join('>'));
-          cycles.push(rotated);
-        }
-      }
+  for (const a of profiles.filter((p) => !requiredId || p.id === requiredId))
+    for (const b of profiles.filter((p) => learnsFrom(a, p)))
+      for (const c of profiles.filter((p) => learnsFrom(p, a) && learnsFrom(b, p)))
+        // Le même cycle se lit depuis ses trois membres : sans membre imposé, on garde la lecture du plus petit identifiant.
+        if (requiredId || (a.id < b.id && a.id < c.id)) cycles.push([a.id, b.id, c.id]);
   return cycles;
 };
 

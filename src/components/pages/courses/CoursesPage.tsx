@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 import { Plus, Search, SearchX } from 'lucide-react';
 import type { Navigate } from '@/hooks/useHashRoute';
 import { useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { ShowMore, useShown } from '@/components/ui/ShowMore';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { cx } from '@/lib/format';
 import { CourseCard } from './CourseCard';
@@ -14,10 +15,11 @@ export const CoursesPage = ({ navigate }: { navigate: Navigate }) => {
   const [query, setQuery] = useState('');
   const [topic, setTopic] = useState('');
   const [level, setLevel] = useState('');
-  const q = query.trim().toLowerCase();
+  const q = useDeferredValue(query).trim().toLowerCase();
   const list = courses.filter(
     (c) => (!q || `${c.title} ${c.subtitle} ${c.authorName}`.toLowerCase().includes(q)) && (!topic || c.topic === topic) && (!level || c.level === level),
   );
+  const { shown, ...remaining } = useShown(list);
   const used = topics.filter((t) => courses.some((c) => c.topic === t.id));
   const sel = (active: boolean) => cx('select select-sm w-full sm:w-48', active && 'border-brand-600 bg-brand-50 font-semibold text-brand-700');
 
@@ -52,9 +54,10 @@ export const CoursesPage = ({ navigate }: { navigate: Navigate }) => {
         <div className="mt-3"><EmptyState icon={SearchX} title="Aucune formation trouvée" description="Modifiez votre recherche ou publiez la première formation sur ce sujet." /></div>
       ) : (
         <div className="mt-3 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {list.map((c) => <CourseCard key={c.id} course={c} onOpen={() => navigate('courses', c.id)} />)}
+          {shown.map((c) => <CourseCard key={c.id} course={c} onOpen={() => navigate('courses', c.id)} />)}
         </div>
       )}
+      <ShowMore {...remaining} />
     </>
   );
 };

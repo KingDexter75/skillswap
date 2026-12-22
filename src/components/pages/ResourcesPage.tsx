@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { Plus, Search, SearchX } from 'lucide-react';
 import type { ResourceFileType, ResourceItem } from '@/types/skillswap';
 import { subjectsList } from '@/data/catalog';
 import { useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { ShowMore, useShown } from '@/components/ui/ShowMore';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { AddResourceModal } from '@/components/modals/AddResourceModal';
 import { useToast } from '@/components/ui/Toast';
@@ -22,6 +23,7 @@ export const ResourcesPage = () => {
   const { resources, dispatch } = useAppData();
   const { notify } = useToast();
   const [query, setQuery] = useState('');
+  const search = useDeferredValue(query);
   const [subject, setSubject] = useState('');
   const [fileType, setFileType] = useState<'' | ResourceFileType>('');
   const [dateFilter, setDateFilter] = useState<DateFilter>('');
@@ -32,7 +34,7 @@ export const ResourcesPage = () => {
   const [downloaded, setDownloaded] = useState<Set<string>>(new Set());
 
   const list = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = search.trim().toLowerCase();
     return resources
       .filter((r) => r.status === 'approved' || r.authorId === ME)
       .filter((r) => !q || `${r.title} ${r.description} ${r.author}`.toLowerCase().includes(q))
@@ -41,7 +43,9 @@ export const ResourcesPage = () => {
       .filter((r) => !dateFilter || daysSince(r.uploadedAt) <= Number(dateFilter))
       .filter((r) => !ratingFilter || r.rating >= Number(ratingFilter))
       .sort((a, b) => (sort === 'rating' ? b.rating - a.rating : sort === 'downloads' ? b.downloads - a.downloads : b.uploadedAt.localeCompare(a.uploadedAt)));
-  }, [resources, query, subject, fileType, dateFilter, ratingFilter, sort]);
+  }, [resources, search, subject, fileType, dateFilter, ratingFilter, sort]);
+
+  const { shown, ...remaining } = useShown(list);
 
   const reset = () => { setQuery(''); setSubject(''); setFileType(''); setDateFilter(''); setRatingFilter(''); };
   const hasFilters = Boolean(query || subject || fileType || dateFilter || ratingFilter);
@@ -128,9 +132,10 @@ export const ResourcesPage = () => {
           <EmptyState icon={SearchX} title="Aucune ressource trouvée" description="Modifiez vos filtres ou partagez la première ressource sur ce sujet." action={<button type="button" className="btn btn-primary btn-sm" onClick={() => setAddOpen(true)}>Ajouter une ressource</button>} />
         ) : (
           <ul className="space-y-3">
-            {list.map((r) => <ResourceRow key={r.id} resource={r} downloading={downloading === r.id} downloaded={downloaded.has(r.id)} onDownload={() => void download(r)} />)}
+            {shown.map((r) => <ResourceRow key={r.id} resource={r} downloading={downloading === r.id} downloaded={downloaded.has(r.id)} onDownload={() => void download(r)} />)}
           </ul>
         )}
+        <ShowMore {...remaining} />
       </div>
 
       <AddResourceModal open={addOpen} onClose={() => setAddOpen(false)} />

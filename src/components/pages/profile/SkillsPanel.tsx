@@ -51,8 +51,7 @@ const SkillRow = ({ skill, list, onEdit, onTest }: RowProps) => {
             className="btn btn-ghost btn-xs text-brand-700"
             disabled={skill.certificationRequested}
             onClick={() => {
-              dispatch({ type: 'skill/request-certification', id: skill.id });
-              notify('Demande de certification envoyée à un évaluateur.');
+              void dispatch({ type: 'skill/request-certification', id: skill.id }).then((ok) => { if (ok) notify('Demande de certification envoyée à un évaluateur.'); });
             }}
           >
             <Send className="size-3.5" aria-hidden="true" /> {skill.certificationRequested ? 'Certification demandée' : 'Demander la certification'}

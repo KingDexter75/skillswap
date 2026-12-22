@@ -36,7 +36,7 @@ describe('menu hamburger', () => {
   });
 
   it("le menu mobile de l'accueil est rendu hors de l'en-tête", () => {
-    renderWithProviders(<LandingNavbar navigate={vi.fn()} />);
+    renderWithProviders(<LandingNavbar />);
     fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le menu' }));
     const panel = document.getElementById('mobile-menu')!;
     expect(panel.closest('header')).toBeNull();

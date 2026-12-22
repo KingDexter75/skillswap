@@ -1,6 +1,9 @@
 import type { Action, AppState } from '@/context/reducer';
 import type { AccountForm, ProfileForm } from '@/domain/registration';
+import type { ChatMessage, Page } from '@/types/skillswap';
+import { toAvatar } from './image';
 import { ME } from './me';
+import { mergeState, type Catalog, type Personal } from './state';
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
@@ -8,19 +11,77 @@ export class ApiError extends Error {
   }
 }
 
-const call = async (method: string, path: string, body?: object | FormData): Promise<Response> => {
+const TIMEOUT_MS = 20_000;
+const ATTEMPTS = 3;
+const UNREACHABLE = [0, 502, 503, 504];
+
+const send = async (method: string, path: string, body?: object | FormData, headers: Record<string, string> = {}): Promise<Response> => {
   const json = body && !(body instanceof FormData);
-  const response = await fetch(`/api${path}`, { method, body: json ? JSON.stringify(body) : (body as FormData | undefined), headers: json ? { 'Content-Type': 'application/json' } : undefined })
+  // Un fichier peut légitimement prendre plusieurs minutes sur un réseau lent.
+  const signal = body instanceof FormData || path.endsWith('/file') ? undefined : AbortSignal.timeout(TIMEOUT_MS);
+  const response = await fetch(`/api${path}`, { method, signal, body: json ? JSON.stringify(body) : (body as FormData | undefined), headers: json ? { ...headers, 'Content-Type': 'application/json' } : headers })
     .catch(() => { throw new ApiError('Serveur injoignable. Vérifiez votre connexion.', 0); });
-  if (response.ok) return response;
+  if (response.ok || response.status === 304) return response;
   const { message } = (await response.json().catch(() => ({}))) as { message?: string };
-  throw new ApiError(message ?? 'Le serveur ne répond pas correctement. Réessayez dans un instant.', response.status);
+  throw new ApiError(message ?? (response.status === 429 ? 'Trop de demandes. Patientez une minute.' : 'Le serveur ne répond pas correctement. Réessayez dans un instant.'), response.status);
+};
+
+// Seules les demandes sans risque de doublon sont renvoyées : les lectures, et les écritures qui portent une clé.
+const call: typeof send = async (method, path, body, headers = {}) => {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await send(method, path, body, headers);
+    } catch (error) {
+      const again = (method === 'GET' || 'Idempotency-Key' in headers) && attempt < ATTEMPTS && UNREACHABLE.includes((error as ApiError).status);
+      if (!again) throw error;
+      // L'attente double, avec une part de hasard pour que tous les navigateurs ne reviennent pas au même instant.
+      await new Promise((resolve) => { setTimeout(resolve, 300 * 2 ** attempt * (0.5 + Math.random())); });
+    }
+  }
+};
+
+declare global {
+  /** Demandes lancées par public/boot.js avant le chargement de React. */
+  interface Window { early?: Record<string, Promise<Response> | undefined> }
+}
+
+const known = new Map<string, { etag: string; data: unknown }>();
+
+const early = async (path: string): Promise<Response | undefined> => {
+  const pending = window.early?.[path];
+  if (window.early) window.early[path] = undefined;
+  const response = await pending?.catch(() => undefined);
+  return response?.ok ? response : undefined;
+};
+
+/** Le serveur répond 304, sans contenu, si rien n'a changé depuis la dernière lecture : le même objet est alors rendu. */
+const read = async <T>(path: string): Promise<T> => {
+  const last = known.get(path);
+  const response = (await early(path)) ?? (await call('GET', path, undefined, last && { 'If-None-Match': last.etag }));
+  if (last && response.status === 304) return last.data as T;
+  const data = (await response.json()) as T;
+  known.set(path, { etag: response.headers.get('ETag') ?? '', data });
+  return data;
 };
 
 export const login = (email: string, password: string) => call('POST', '/auth/login', { email, password });
-export const logout = () => call('POST', '/auth/logout', {});
+export const logout = async () => {
+  await call('POST', '/auth/logout', {});
+  known.clear();
+};
 
-export const fetchState = async (): Promise<AppState> => (await (await call('GET', '/state')).json()) as AppState;
+let merged: { personal: Personal; catalog: Catalog; state: AppState } | undefined;
+
+export const fetchState = async (): Promise<AppState> => {
+  const [personal, catalog] = await Promise.all([read<Personal>('/state'), read<Catalog>('/catalog')]);
+  if (merged?.personal !== personal || merged.catalog !== catalog) merged = { personal, catalog, state: mergeState(personal, catalog) };
+  return merged.state;
+};
+
+export const fetchPage = async <T>(path: string): Promise<Page<T>> => (await (await call('GET', path)).json()) as Page<T>;
+
+export const fetchMessagesBefore = async (conversation: string, before: string): Promise<ChatMessage[]> =>
+  (await (await call('GET', `/conversations/${conversation}/messages?before=${before}`)).json()) as ChatMessage[];
 
 export const uploadFile = async (purpose: 'video' | 'document' | 'attachment', file: File): Promise<{ id: string; url: string }> => {
   const form = new FormData();
@@ -32,7 +93,7 @@ export const register = async (account: AccountForm, profile: ProfileForm, photo
   await call('POST', '/auth/register', { account, profile });
   if (!photo) return;
   // Le compte existe déjà à ce stade : une photo refusée ne doit pas faire croire à un échec de l'inscription.
-  await uploadFile('attachment', photo).then(({ id }) => call('PATCH', '/profile', { photoId: id })).catch(() => undefined);
+  await toAvatar(photo).then((file) => uploadFile('attachment', file)).then(({ id }) => call('PATCH', '/profile', { photoId: id })).catch(() => undefined);
 };
 
 export const downloadResource = async (id: string): Promise<{ blob: Blob; name: string }> => {
@@ -83,5 +144,5 @@ const request = (a: Action): [string, string, object?] | null => {
 
 export const sendAction = async (action: Action): Promise<void> => {
   const r = request(action);
-  if (r) await call(...r);
+  if (r) await call(r[0], r[1], r[2], { 'Idempotency-Key': `op-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}` });
 };

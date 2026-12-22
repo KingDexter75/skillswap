@@ -1,4 +1,4 @@
-import type { AdminStats, AdminUserRow, Profile, RatingCriterion, ResourceItem, Review, SessionItem, SessionStatus, Skill, Student, UserRole } from '@/types/skillswap';
+import type { AdminStats, Profile, RatingCriterion, ResourceItem, Review, SessionItem, SessionStatus, Skill, Student, UserRole } from '@/types/skillswap';
 import { gradeTest } from '@/domain/skillTest';
 import { isCompleteRating } from '@/domain/rating';
 import { socialReducer, type SocialAction, type SocialState } from './socialReducer';
@@ -15,7 +15,6 @@ export interface AppState extends SocialState, AdminState, CoursesState {
   role: UserRole;
   peers: Student[];
   leaderboard: LeaderRow[];
-  users: AdminUserRow[];
   /** Réservé à l'administrateur. */
   stats: AdminStats | null;
   profile: Profile;

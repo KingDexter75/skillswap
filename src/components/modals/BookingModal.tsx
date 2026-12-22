@@ -23,6 +23,7 @@ export const BookingModal = ({ offer, onClose }: { offer: TutoringOffer; onClose
   const [message, setMessage] = useState(`Bonjour ${offer.student.shortName.split(' ')[0]}, je suis intéressé par « ${offer.subject} ».`);
   const [error, setError] = useState('');
   const [reporting, setReporting] = useState(false);
+  const [sending, setSending] = useState(false);
 
   const learner = offer.kind === 'offer';
   const cost = sessionCost(offer.hours, offer.rate);
@@ -45,7 +46,10 @@ export const BookingModal = ({ offer, onClose }: { offer: TutoringOffer; onClose
       location: offer.mode === 'Distanciel' ? 'Lien de visio partagé dans la messagerie' : 'Présentiel (Bibliothèque)',
       hours: offer.hours, rate: offer.rate, status: 'pending' as const, validatedBy: { tutor: false, learner: false },
     };
-    if (!(await dispatch({ type: 'session/add', session }))) return;
+    setSending(true);
+    const added = await dispatch({ type: 'session/add', session });
+    setSending(false);
+    if (!added) return;
     void dispatch({ type: 'conversation/open', conversation: { id: uid('cv'), partnerId: offer.student.id, name: offer.student.shortName, initials: offer.student.initials, lastMessage: '', minutesAgo: 0, unread: 0, messages: [] } });
     notify(`Demande envoyée à ${offer.student.shortName} : en attente d'acceptation.`);
     onClose();
@@ -61,7 +65,7 @@ export const BookingModal = ({ offer, onClose }: { offer: TutoringOffer; onClose
       footer={
         <>
           {step > 0 && <button type="button" className="btn btn-ghost" onClick={() => setStep(step - 1)}>Retour</button>}
-          {step < 3 ? <button type="button" className="btn btn-primary" onClick={next}>Continuer</button> : <button type="button" className="btn btn-primary" onClick={() => void send()} disabled={insufficient}>Envoyer la demande</button>}
+          {step < 3 ? <button type="button" className="btn btn-primary" onClick={next}>Continuer</button> : <button type="button" className="btn btn-primary" onClick={() => void send()} disabled={insufficient || sending}>Envoyer la demande</button>}
         </>
       }
     >
