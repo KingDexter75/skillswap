@@ -31,7 +31,7 @@ export const ProfilePage = () => {
   const save = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!draft) return;
-    dispatch({ type: 'profile/update', profile: Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, v.trim()]).filter(([k, v]) => v || k === 'bio')) });
+    void dispatch({ type: 'profile/update', profile: Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, v.trim()]).filter(([k, v]) => v || k === 'bio')) });
     setDraft(null);
     notify('Profil mis à jour.');
   };

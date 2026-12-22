@@ -2,10 +2,10 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { SessionItem, SessionMode, SubjectIcon } from '@/types/skillswap';
 import { Modal } from '@/components/ui/Modal';
 import { uid, useAppData } from '@/context/AppData';
-import { usePartner } from '@/hooks/usePartner';
-import { ME, peers } from '@/data/mockData';
-import { canAfford, COINS_PER_HOUR, sessionCost } from '@/domain/wallet';
-import { coins } from '@/lib/format';
+import { useWallet } from '@/hooks/useWallet';
+import { ME } from '@/lib/me';
+import { COINS_PER_HOUR, sessionCost } from '@/domain/wallet';
+import { addDays, coins, todayIso } from '@/lib/format';
 import { useToast } from '@/components/ui/Toast';
 
 const SUBJECTS: { label: string; icon: SubjectIcon }[] = [
@@ -26,14 +26,14 @@ const toMinutes = (t: string) => {
 };
 
 export const PlanSessionModal = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
-  const { dispatch, ledger } = useAppData();
-  const partner = usePartner();
+  const { dispatch, peers } = useAppData();
+  const wallet = useWallet();
   const { notify } = useToast();
   const [subjectLabel, setSubjectLabel] = useState(SUBJECTS[0]!.label);
-  const [partnerId, setPartnerId] = useState(peers[0]!.id);
+  const [partnerId, setPartnerId] = useState('');
   const [role, setRole] = useState<'tutor' | 'learner'>('tutor');
   const [topic, setTopic] = useState('');
-  const [date, setDate] = useState('2026-12-30');
+  const [date, setDate] = useState(() => addDays(todayIso(), 7));
   const [start, setStart] = useState('14:00');
   const [end, setEnd] = useState('15:00');
   const [mode, setMode] = useState<SessionMode>('Distanciel');
@@ -43,7 +43,7 @@ export const PlanSessionModal = ({ open, onClose }: { open: boolean; onClose: ()
     if (open) setError('');
   }, [open]);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const duration = (toMinutes(end) - toMinutes(start)) / 60;
     if (duration <= 0) {
@@ -52,11 +52,12 @@ export const PlanSessionModal = ({ open, onClose }: { open: boolean; onClose: ()
     }
     const subj = SUBJECTS.find((s) => s.label === subjectLabel) ?? SUBJECTS[0]!;
     const hours = Math.round(duration * 2) / 2;
-    if (role === 'learner' && !canAfford(ledger, ME, hours)) {
+    if (role === 'learner' && wallet.available < sessionCost(hours)) {
       setError(`Solde insuffisant : ${coins(sessionCost(hours))} nécessaires.`);
       return;
     }
-    const p = peers.find((x) => x.id === partnerId) ?? peers[0]!;
+    const p = peers.find((x) => x.id === partnerId) ?? peers[0];
+    if (!p) return setError('Aucun autre étudiant n’est encore inscrit.');
     const session: SessionItem = {
       id: uid('se'),
       partnerId: p.id,
@@ -77,8 +78,7 @@ export const PlanSessionModal = ({ open, onClose }: { open: boolean; onClose: ()
       hours,
       status: 'pending',
     };
-    dispatch({ type: 'session/add', session });
-    partner.accept(session);
+    if (!(await dispatch({ type: 'session/add', session }))) return;
     notify(`Demande envoyée à ${p.shortName} : elle apparaît en attente.`);
     setTopic('');
     onClose();
@@ -98,7 +98,7 @@ export const PlanSessionModal = ({ open, onClose }: { open: boolean; onClose: ()
         </>
       }
     >
-      <form id="plan-session-form" className="grid gap-4 sm:grid-cols-2" onSubmit={submit}>
+      <form id="plan-session-form" className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => void submit(e)}>
         <label className="form-control sm:col-span-1">
           <span className="mb-1.5 block text-sm font-semibold">Matière</span>
           <select className="select w-full" value={subjectLabel} onChange={(e) => setSubjectLabel(e.target.value)}>
@@ -124,7 +124,7 @@ export const PlanSessionModal = ({ open, onClose }: { open: boolean; onClose: ()
         </fieldset>
         <label className="form-control">
           <span className="mb-1.5 block text-sm font-semibold">Date</span>
-          <input type="date" className="input w-full" value={date} min="2026-12-20" onChange={(e) => setDate(e.target.value)} required />
+          <input type="date" className="input w-full" value={date} min={todayIso()} onChange={(e) => setDate(e.target.value)} required />
         </label>
         <div className="grid grid-cols-2 gap-3">
           <label className="form-control">

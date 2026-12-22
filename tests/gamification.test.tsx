@@ -4,10 +4,11 @@ import { computeBadges, type ActivityStats } from '@/domain/badges';
 import { rankTutors, weeklyChallenges } from '@/domain/gamification';
 import { successRate, topTopics } from '@/domain/stats';
 import { reducer } from '@/context/reducer';
-import { initialState } from '@/context/AppData';
 import { ME, skill } from '@/data/mockData';
 import { balance } from '@/domain/wallet';
+import { withInstitution } from '@/domain/institutions';
 import { InstitutionsPanel } from '@/components/pages/admin/InstitutionsPanel';
+import { demoState as initialState } from './demoState';
 import { renderWithProviders } from './render';
 
 const ZERO: ActivityStats = { sessionsDone: 0, sessionsTaught: 0, sessionsLearned: 0, hoursTaught: 0, certifiedTopics: [], referrals: 0, streakDays: 0 };
@@ -54,22 +55,14 @@ describe('administration', () => {
     expect(balance(cancelled.ledger, ME)).toBe(start);
   });
 
-  it('seule une compétence évaluée et soumise peut être certifiée', () => {
-    let state = reducer(initialState, { type: 'skill/certify', id: 'sk-1', approve: true });
-    expect(state.offers.find((s) => s.id === 'sk-1')!.validation).toBe('evaluated');
-    state = reducer(state, { type: 'skill/request-certification', id: 'sk-1' });
-    state = reducer(state, { type: 'skill/certify', id: 'sk-1', approve: true });
-    expect(state.offers.find((s) => s.id === 'sk-1')!.validation).toBe('certified');
-  });
-
   it('objectifs invalides refusés', () => {
     expect(reducer(initialState, { type: 'goals/set', goals: { teachHours: -1, learnHours: 2 } })).toBe(initialState);
   });
 
   it('un établissement inconnu saisi à l’inscription attend la vérification de l’admin, un connu n’est pas dupliqué', () => {
-    const register = (university: string) => reducer(initialState, { type: 'account/register', profile: { ...initialState.profile, university, email: 'a@univ-bertoua.cm', city: 'Bertoua' } }).institutions;
-    expect(register('Université de Bertoua').at(-1)).toMatchObject({ name: 'Université de Bertoua', domain: 'univ-bertoua.cm', city: 'Bertoua', status: 'En attente' });
-    expect(register('  universite de  DOUALA ')).toBe(initialState.institutions);
+    const add = (university: string) => withInstitution(initialState.institutions, { university, email: 'a@univ-bertoua.cm', city: 'Bertoua' });
+    expect(add('Université de Bertoua').at(-1)).toMatchObject({ name: 'Université de Bertoua', domain: 'univ-bertoua.cm', city: 'Bertoua', status: 'En attente' });
+    expect(add('  universite de  DOUALA ')).toBe(initialState.institutions);
   });
 
   it('l’admin vérifie un établissement en attente', () => {

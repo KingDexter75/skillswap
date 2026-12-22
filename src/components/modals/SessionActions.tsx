@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import type { SessionItem, SessionStatus } from '@/types/skillswap';
-import { ME } from '@/data/mockData';
+import { ME } from '@/lib/me';
 import { canTransition } from '@/domain/sessionFlow';
 import { useAppData } from '@/context/AppData';
-import { usePartner } from '@/hooks/usePartner';
 import { useToast } from '@/components/ui/Toast';
 import { RatingModal } from './RatingModal';
 import { ReportModal } from './ReportModal';
@@ -36,20 +35,17 @@ const STYLE = { primary: 'btn btn-primary', danger: 'btn btn-ghost text-error', 
 
 export const SessionActions = ({ session }: { session: SessionItem }) => {
   const { dispatch } = useAppData();
-  const partner = usePartner();
   const { notify } = useToast();
   const [modal, setModal] = useState<'rate' | 'report' | null>(null);
   const isTutor = session.tutorId === ME;
   const ctx = { isTutor, mine: session.requestedBy === ME };
 
-  const run = (a: ActionDef) => {
+  const run = async (a: ActionDef) => {
     if (a.extra === 'rate' || a.extra === 'report') return setModal(a.extra);
     if (a.extra === 'validate') {
-      dispatch({ type: 'session/validate', id: session.id, by: isTutor ? 'tutor' : 'learner' });
-      partner.validate(session, isTutor ? 'learner' : 'tutor');
+      if (!(await dispatch({ type: 'session/validate', id: session.id, by: isTutor ? 'tutor' : 'learner' }))) return;
     } else if (a.to) {
-      dispatch({ type: 'session/status', id: session.id, status: a.to });
-      if (a.to === 'accepted') partner.confirm(session);
+      if (!(await dispatch({ type: 'session/status', id: session.id, status: a.to }))) return;
     }
     if (a.message) notify(a.message, a.style === 'danger' ? 'info' : 'success');
   };
@@ -57,7 +53,7 @@ export const SessionActions = ({ session }: { session: SessionItem }) => {
   return (
     <>
       {ACTIONS.filter((a) => a.when(session, ctx)).map((a) => (
-        <button key={a.label} type="button" className={STYLE[a.style]} onClick={() => run(a)}>{a.label}</button>
+        <button key={a.label} type="button" className={STYLE[a.style]} onClick={() => void run(a)}>{a.label}</button>
       ))}
       {modal === 'rate' && <RatingModal session={session} onClose={() => setModal(null)} />}
       {modal === 'report' && <ReportModal target={`Séance « ${session.subject} » avec ${session.partnerName}`} onClose={() => setModal(null)} />}

@@ -1,7 +1,7 @@
 import { BadgeCheck, Building2, GraduationCap, MapPin, Pencil, Star } from 'lucide-react';
-import { ME } from '@/data/mockData';
+import { ME } from '@/lib/me';
 import { useAppData } from '@/context/AppData';
-import { isInstitutionVerified } from '@/context/adminReducer';
+import { isInstitutionVerified } from '@/domain/institutions';
 import { useProfileStats } from '@/hooks/useProfileStats';
 import { Avatar } from '@/components/ui/Avatar';
 import { decimalFr, integerFr } from '@/lib/format';

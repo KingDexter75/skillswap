@@ -1,16 +1,14 @@
 import { useState } from 'react';
 import { CalendarX2, Plus } from 'lucide-react';
 import type { SessionItem, SessionStatus } from '@/types/skillswap';
-import { ME } from '@/data/mockData';
+import { ME } from '@/lib/me';
 import { useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Tabs } from '@/components/ui/Tabs';
 import { SessionCard } from '@/components/ui/SessionCard';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { ListSkeleton } from '@/components/ui/Skeleton';
 import { SessionDetailsModal } from '@/components/modals/SessionDetailsModal';
 import { PlanSessionModal } from '@/components/modals/PlanSessionModal';
-import { useSimulatedLoading } from '@/hooks/useSimulatedLoading';
 import { CalendarView } from './bookings/CalendarView';
 
 type BookingTab = 'received' | 'sent' | 'calendar' | 'completed' | 'cancelled';
@@ -30,7 +28,6 @@ export const SessionsPage = () => {
   const [tab, setTab] = useState<BookingTab>('received');
   const [selected, setSelected] = useState<string | null>(null);
   const [planOpen, setPlanOpen] = useState(false);
-  const loading = useSimulatedLoading(`sessions-${tab}`, 350);
   const current = TABS.find((t) => t.id === tab)!;
   const list = sessions.filter(current.filter).sort((a, b) => b.date.localeCompare(a.date));
 
@@ -49,9 +46,7 @@ export const SessionsPage = () => {
       <Tabs<BookingTab> ariaLabel="Réservations" active={tab} onChange={setTab} items={TABS.map((t) => ({ id: t.id, label: t.label, count: sessions.filter(t.filter).length }))} />
 
       <div className="mt-5" role="tabpanel" aria-live="polite">
-        {loading ? (
-          <ListSkeleton count={3} lines={1} />
-        ) : tab === 'calendar' ? (
+        {tab === 'calendar' ? (
           <CalendarView sessions={list} onDetails={(s) => setSelected(s.id)} />
         ) : list.length === 0 ? (
           <EmptyState icon={CalendarX2} title={current.empty} description="Les séances apparaissent ici selon leur statut." />

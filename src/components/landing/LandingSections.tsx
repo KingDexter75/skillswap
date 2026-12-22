@@ -1,7 +1,7 @@
 import { ArrowRight, CalendarCheck, CheckCircle2, Coins, Search, Star, UserPlus, type LucideIcon } from 'lucide-react';
 import type { AppRoute } from '@/types/skillswap';
 import { Logo } from '@/components/ui/Logo';
-import { resources } from '@/data/mockData';
+import { resources } from '@/data/resources';
 import { decimalFr, integerFr } from '@/lib/format';
 
 const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
@@ -114,7 +114,7 @@ export const LandingSections = ({ navigate }: Props) => (
     <footer className="border-t border-base-300 bg-base-100">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-slate-500 sm:flex-row sm:px-6 lg:px-8">
         <Logo />
-        <p>© 2026 SkillSwap. Fait avec passion par des étudiants, pour des étudiants.</p>
+        <p>© {new Date().getFullYear()} SkillSwap. Fait avec passion par des étudiants, pour des étudiants.</p>
       </div>
     </footer>
   </>

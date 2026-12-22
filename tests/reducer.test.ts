@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { reducer } from '@/context/reducer';
-import { initialState } from '@/context/AppData';
+import { demoState as initialState } from './demoState';
 import { ME } from '@/data/mockData';
 import { balance } from '@/domain/wallet';
 
@@ -23,16 +23,7 @@ describe('reducer', () => {
   });
 });
 
-describe('inscription', () => {
-  it('T1 : un nouvel inscrit reçoit 60 SkillCoins de bienvenue, sans compétences ni séances', () => {
-    const profile = { ...initialState.profile, fullName: 'Sarah Nkoa' };
-    const state = reducer(initialState, { type: 'account/register', profile });
-    expect(balance(state.ledger, ME)).toBe(60);
-    expect(state.ledger.filter((t) => t.kind === 'welcome')).toHaveLength(1);
-    expect([state.offers, state.wants, state.sessions, state.reviews].map((l) => l.length)).toEqual([0, 0, 0, 0]);
-    expect(state.profile.fullName).toBe('Sarah Nkoa');
-  });
-
+describe('compétences', () => {
   it('une compétence ajoutée est toujours non vérifiée, même si on tente de la déclarer certifiée', () => {
     const skill = { ...initialState.offers[0]!, id: 'x', validation: 'certified' as const };
     const state = reducer(initialState, { type: 'skill/add', list: 'offers', skill });

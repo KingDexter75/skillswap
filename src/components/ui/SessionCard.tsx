@@ -3,7 +3,7 @@ import type { SessionItem } from '@/types/skillswap';
 import { SubjectIcon } from './SubjectIcon';
 import { Avatar } from './Avatar';
 import { cx, dateBadge, statusBadge } from '@/lib/format';
-import { ME } from '@/data/mockData';
+import { ME } from '@/lib/me';
 
 interface SessionCardProps {
   session: SessionItem;

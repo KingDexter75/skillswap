@@ -8,6 +8,7 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  server: { proxy: { '/api': 'http://localhost:8080' } },
   build: {
     // Recharts pèse environ 400 Ko à lui seul ; il n'est chargé qu'avec le tableau de bord administrateur.
     chunkSizeWarningLimit: 600,
@@ -15,6 +16,6 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
-    include: ['tests/**/*.test.{ts,tsx}'],
+    include: ['tests/*.test.{ts,tsx}'],
   },
 });

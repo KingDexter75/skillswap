@@ -35,3 +35,12 @@ export const skill = (id: string, name: string, topic: string, level: SkillLevel
   validation: 'declared',
   ...extra,
 });
+
+export const subjectsList = [
+  'Informatique',
+  'Mathématiques',
+  'Langues',
+  'Design',
+  'Finance',
+  'Physique',
+] as const;

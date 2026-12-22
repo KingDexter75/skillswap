@@ -1,4 +1,4 @@
-import type { SessionItem } from '@/types/skillswap';
+import type { SessionItem, SessionStatus } from '@/types/skillswap';
 
 export const COINS_PER_HOUR = 60;
 
@@ -56,3 +56,13 @@ export const settleSession = (ledger: Ledger, s: SessionItem): SettleResult => {
     { account: s.learnerId, amount: -cost, label: `Appris : ${s.subject}` },
   ]);
 };
+
+const ENGAGED: SessionStatus[] = ['accepted', 'confirmed', 'ongoing', 'completed', 'disputed'];
+
+/** SkillCoins promis à des séances réservées mais pas encore payées. Une demande reçue n'engage qu'une fois acceptée. */
+export const committed = (sessions: SessionItem[], ledger: Ledger, account: string): number =>
+  sessions
+    .filter((s) => s.learnerId === account && !isPaid(ledger, s.id) && (ENGAGED.includes(s.status) || (s.status === 'pending' && s.requestedBy === account)))
+    .reduce((sum, s) => sum + sessionCost(s.hours, s.rate), 0);
+
+export const available = (sessions: SessionItem[], ledger: Ledger, account: string): number => balance(ledger, account) - committed(sessions, ledger, account);

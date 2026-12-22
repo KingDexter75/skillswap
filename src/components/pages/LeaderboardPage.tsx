@@ -1,6 +1,6 @@
 import { Flame, Medal, Trophy } from 'lucide-react';
 import type { LeaderRow } from '@/domain/gamification';
-import { ME } from '@/data/mockData';
+import { ME } from '@/lib/me';
 import { useGamification } from '@/hooks/useGamification';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Avatar } from '@/components/ui/Avatar';

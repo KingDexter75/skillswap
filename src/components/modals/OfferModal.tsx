@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import type { SessionMode, SkillLevel } from '@/types/skillswap';
-import { currentStudent } from '@/data/mockData';
+import type { SessionMode, SkillLevel, Student } from '@/types/skillswap';
+import { ME } from '@/lib/me';
 import { COINS_PER_HOUR, sessionCost } from '@/domain/wallet';
 import { uid, useAppData } from '@/context/AppData';
 import { Modal } from '@/components/ui/Modal';
@@ -20,18 +20,19 @@ export const OfferModal = ({ kind, onClose }: { kind: 'offer' | 'request'; onClo
   const [error, setError] = useState('');
   const isOffer = kind === 'offer';
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (subject.trim().length < 3) return setError('Indiquez un intitulé d’au moins 3 caractères.');
     if (description.trim().length < 10) return setError('Décrivez le contenu en au moins 10 caractères.');
-    const student = { ...currentStudent, ...profile, offers, wants };
-    dispatch({
+    const student: Student = { ...profile, id: ME, verified: false, rating: 0, reviewsCount: 0, availability: 'Disponible', learningMode: 'Les deux', offers, wants, reviews: [] };
+    const added = await dispatch({
       type: 'listing/add',
       listing: {
         id: uid('of'), kind, student, subject: subject.trim(), level, mode, institution: profile.university,
         availabilityLabel: student.slots.join(', '), description: description.trim(), hours, rate: COINS_PER_HOUR,
       },
     });
+    if (!added) return;
     notify(isOffer ? 'Votre offre est publiée dans Explorer.' : 'Votre demande d’aide est publiée dans Explorer.');
     onClose();
   };
@@ -49,7 +50,7 @@ export const OfferModal = ({ kind, onClose }: { kind: 'offer' | 'request'; onClo
         </>
       }
     >
-      <form id="offer-form" className="grid gap-4 sm:grid-cols-2" onSubmit={submit} noValidate>
+      <form id="offer-form" className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => void submit(e)} noValidate>
         <label className="sm:col-span-2">
           <span className={label}>Intitulé</span>
           <input className="input w-full" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={isOffer ? 'Ex. Cours de Python – Débutant' : 'Ex. Comprendre les probabilités'} />

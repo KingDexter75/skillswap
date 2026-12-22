@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import type { LearningMode, Skill, SkillLevel } from '@/types/skillswap';
-import { skill as makeSkill, SLOTS } from '@/data/mockData';
+import { skill as makeSkill, SLOTS } from '@/data/catalog';
 import { uid, useAppData } from '@/context/AppData';
 import type { SkillList } from '@/context/reducer';
 import { Modal } from '@/components/ui/Modal';

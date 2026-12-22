@@ -32,7 +32,7 @@ export const adminUsers: AdminUserRow[] = [
   { id: 'u-1', name: 'Dexter Dakleu', initials: 'DD', email: 'dexter.dakleu@univ-douala.cm', university: 'Université de Douala', status: 'Actif', sessions: 34, joinedAt: '2025-09-14' },
   { id: 'u-2', name: 'Marie Tchamba', initials: 'MT', email: 'marie.tchamba@univ-yaounde1.cm', university: 'Université de Yaoundé I', status: 'Actif', sessions: 41, joinedAt: '2025-10-02' },
   { id: 'u-3', name: 'Yann Kamga', initials: 'YK', email: 'yann.kamga@univ-douala.cm', university: 'Université de Douala', status: 'Actif', sessions: 28, joinedAt: '2025-11-20' },
-  { id: 'u-4', name: 'Aïcha Bello', initials: 'AB', email: 'aicha.bello@univ-ngaoundere.cm', university: 'Université de Ngaoundéré', status: 'En attente', sessions: 12, joinedAt: '2026-01-08' },
+  { id: 'u-4', name: 'Aïcha Bello', initials: 'AB', email: 'aicha.bello@univ-ngaoundere.cm', university: 'Université de Ngaoundéré', status: 'Actif', sessions: 12, joinedAt: '2026-01-08' },
   { id: 'u-5', name: 'Paul Ndongo', initials: 'PN', email: 'paul.ndongo@univ-dschang.cm', university: 'Université de Dschang', status: 'Actif', sessions: 19, joinedAt: '2025-12-01' },
   { id: 'u-6', name: 'Kevin Essomba', initials: 'KE', email: 'kevin.essomba@univ-buea.cm', university: 'Université de Buea', status: 'Suspendu', sessions: 3, joinedAt: '2026-06-11' },
 ];

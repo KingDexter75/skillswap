@@ -1,6 +1,6 @@
 import { ArrowRight, Repeat } from 'lucide-react';
 import type { CycleStep } from '@/hooks/useMatching';
-import { ME } from '@/data/mockData';
+import { ME } from '@/lib/me';
 import { Avatar } from '@/components/ui/Avatar';
 
 const name = (s: CycleStep['learner']) => (s.id === ME ? 'Vous' : s.shortName);

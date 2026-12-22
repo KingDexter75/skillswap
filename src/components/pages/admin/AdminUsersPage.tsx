@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Ban, Search, UserCheck, Users } from 'lucide-react';
 import type { AdminUserRow } from '@/types/skillswap';
-import { adminStats, adminUsers } from '@/data/mockData';
+import { useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Avatar } from '@/components/ui/Avatar';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -12,12 +12,11 @@ import { InstitutionsPanel } from './InstitutionsPanel';
 const USER_STATUS_TONE: Record<AdminUserRow['status'], string> = {
   Actif: 'bg-emerald-50 text-emerald-700',
   Suspendu: 'bg-red-50 text-red-700',
-  'En attente': 'bg-amber-50 text-amber-700',
 };
 
 export const AdminUsersPage = () => {
   const { notify } = useToast();
-  const [users, setUsers] = useState<AdminUserRow[]>(adminUsers);
+  const { users, dispatch } = useAppData();
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<'' | AdminUserRow['status']>('');
 
@@ -26,14 +25,13 @@ export const AdminUsersPage = () => {
     [users, query, status],
   );
 
-  const setUserStatus = (id: string, next: AdminUserRow['status']) => {
-    setUsers((l) => l.map((u) => (u.id === id ? { ...u, status: next } : u)));
-    notify(next === 'Suspendu' ? 'Utilisateur suspendu.' : 'Utilisateur activé.');
+  const setUserStatus = async (id: string, next: AdminUserRow['status']) => {
+    if (await dispatch({ type: 'user/status', id, status: next })) notify(next === 'Suspendu' ? 'Utilisateur suspendu.' : 'Utilisateur activé.');
   };
 
   return (
     <>
-      <PageHeader title="Utilisateurs et établissements" subtitle={`${integerFr(adminStats.studentsCount)} étudiants inscrits sur la plateforme.`} />
+      <PageHeader title="Utilisateurs et établissements" subtitle={`${integerFr(users.length)} étudiants inscrits sur la plateforme.`} />
       <div className="card-surface overflow-hidden">
         <div className="flex flex-col gap-3 border-b border-base-300 p-4 sm:flex-row">
           <label className="input input-sm w-full sm:max-w-xs">
@@ -43,7 +41,6 @@ export const AdminUsersPage = () => {
           <select className="select select-sm w-full sm:w-48" value={status} onChange={(e) => setStatus(e.target.value as '' | AdminUserRow['status'])} aria-label="Statut">
             <option value="">Tous les statuts</option>
             <option>Actif</option>
-            <option>En attente</option>
             <option>Suspendu</option>
           </select>
         </div>
@@ -79,12 +76,12 @@ export const AdminUsersPage = () => {
                     <td data-label="Sessions" className="hidden sm:table-cell">{u.sessions}</td>
                     <td data-label="Inscription" className="hidden text-sm xl:table-cell">{shortDate(u.joinedAt)}</td>
                     <td className="text-right">
-                      {u.status === 'Suspendu' || u.status === 'En attente' ? (
-                        <button type="button" className="btn btn-ghost btn-xs text-success" onClick={() => setUserStatus(u.id, 'Actif')}>
+                      {u.status === 'Suspendu' ? (
+                        <button type="button" className="btn btn-ghost btn-xs text-success" onClick={() => void setUserStatus(u.id, 'Actif')}>
                           <UserCheck className="size-3.5" aria-hidden="true" /> Activer
                         </button>
                       ) : (
-                        <button type="button" className="btn btn-ghost btn-xs text-error" onClick={() => setUserStatus(u.id, 'Suspendu')}>
+                        <button type="button" className="btn btn-ghost btn-xs text-error" onClick={() => void setUserStatus(u.id, 'Suspendu')}>
                           <Ban className="size-3.5" aria-hidden="true" /> Suspendre
                         </button>
                       )}

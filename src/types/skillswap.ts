@@ -23,11 +23,6 @@ export interface Skill {
   certificationRequested?: boolean;
 }
 
-interface WeeklySlot {
-  day: 'Lundi' | 'Mardi' | 'Mercredi' | 'Jeudi' | 'Vendredi' | 'Samedi' | 'Dimanche';
-  slots: string[];
-}
-
 export interface Review {
   id: string;
   author: string;
@@ -67,12 +62,11 @@ export interface Student {
   learningMode: LearningMode;
   offers: Skill[];
   wants: Skill[];
-  schedule: WeeklySlot[];
   reviews: Review[];
   joinedAt: string;
 }
 
-export type Profile = Pick<Student, 'fullName' | 'shortName' | 'initials' | 'email' | 'university' | 'faculty' | 'field' | 'level' | 'city' | 'bio' | 'photoUrl'>;
+export type Profile = Pick<Student, 'fullName' | 'shortName' | 'initials' | 'email' | 'university' | 'faculty' | 'field' | 'level' | 'city' | 'bio' | 'photoUrl' | 'slots' | 'joinedAt'>;
 
 export interface TutoringOffer {
   id: string;
@@ -126,6 +120,7 @@ export interface ResourceItem {
   downloads: number;
   uploadedAt: string;
   description: string;
+  fileId?: string;
 }
 
 export interface AdminActivity {
@@ -164,7 +159,7 @@ export interface AdminUserRow {
   initials: string;
   email: string;
   university: string;
-  status: 'Actif' | 'Suspendu' | 'En attente';
+  status: 'Actif' | 'Suspendu';
   sessions: number;
   joinedAt: string;
 }

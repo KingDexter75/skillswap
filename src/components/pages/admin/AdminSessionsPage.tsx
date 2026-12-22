@@ -7,15 +7,14 @@ import { useToast } from '@/components/ui/Toast';
 import { coins, cx, shortDate, statusBadge } from '@/lib/format';
 
 export const AdminSessionsPage = () => {
-  const { sessions, ledger, profile, dispatch } = useAppData();
+  const { sessions, ledger, dispatch } = useAppData();
   const { notify } = useToast();
   const [onlyDisputes, setOnlyDisputes] = useState(false);
   const list = onlyDisputes ? sessions.filter((s) => s.status === 'disputed') : sessions;
   const disputes = sessions.filter((s) => s.status === 'disputed').length;
 
-  const resolve = (id: string, outcome: 'pay' | 'cancel') => {
-    dispatch({ type: 'session/resolve', id, outcome });
-    notify(outcome === 'pay' ? 'Litige tranché : la séance est payée.' : 'Litige tranché : la séance est annulée, aucun transfert.');
+  const resolve = async (id: string, outcome: 'pay' | 'cancel') => {
+    if (await dispatch({ type: 'session/resolve', id, outcome })) notify(outcome === 'pay' ? 'Litige tranché : la séance est payée.' : 'Litige tranché : la séance est annulée, aucun transfert.');
   };
 
   return (
@@ -41,15 +40,15 @@ export const AdminSessionsPage = () => {
               return (
                 <tr key={s.id} className="hover:bg-base-200/60">
                   <td><p className="font-semibold text-ink-900">{s.subject}</p><p className="text-xs text-slate-500">{s.topic}</p></td>
-                  <td data-label="Participants" className="hidden md:table-cell">{profile.shortName} · {s.partnerName}</td>
+                  <td data-label="Participants" className="hidden md:table-cell">{s.partnerName}</td>
                   <td data-label="Date" className="whitespace-nowrap text-sm"><span>{shortDate(s.date)}<span className="block text-xs text-slate-500">{s.startTime} – {s.endTime}</span></span></td>
                   <td data-label="SkillCoins" className="hidden text-sm sm:table-cell"><span>{coins(sessionCost(s.hours, s.rate))}{isPaid(ledger, s.id) && <span className="block text-xs text-success">payée</span>}</span></td>
                   <td data-label="Statut">
                     <span className={cx('badge badge-sm border-0 font-semibold', st.tone)}>{st.label}</span>
                     {s.status === 'disputed' && (
                       <span className="mt-2 flex gap-1">
-                        <button type="button" className="btn btn-primary btn-xs" onClick={() => resolve(s.id, 'pay')}><Gavel className="size-3" aria-hidden="true" /> Payer</button>
-                        <button type="button" className="btn btn-ghost btn-xs text-error" onClick={() => resolve(s.id, 'cancel')}>Annuler</button>
+                        <button type="button" className="btn btn-primary btn-xs" onClick={() => void resolve(s.id, 'pay')}><Gavel className="size-3" aria-hidden="true" /> Payer</button>
+                        <button type="button" className="btn btn-ghost btn-xs text-error" onClick={() => void resolve(s.id, 'cancel')}>Annuler</button>
                       </span>
                     )}
                   </td>

@@ -1,25 +1,21 @@
 import { useState } from 'react';
 import { Clock3, Coins, MapPin } from 'lucide-react';
 import type { TutoringOffer } from '@/types/skillswap';
-import { ME } from '@/data/mockData';
-import { canAfford, sessionCost } from '@/domain/wallet';
+import { ME } from '@/lib/me';
+import { sessionCost } from '@/domain/wallet';
 import { endTime, SLOT_START, validateBooking } from '@/domain/booking';
 import { uid, useAppData } from '@/context/AppData';
 import { useWallet } from '@/hooks/useWallet';
-import { usePartner } from '@/hooks/usePartner';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
-import { coins, cx } from '@/lib/format';
+import { addDays, coins, cx, todayIso } from '@/lib/format';
 import { TrainerCard } from './booking/TrainerCard';
 import { ReportModal } from './ReportModal';
 
 const STEPS = ['Offre', 'Profil', 'Date', 'Demande'] as const;
-const TODAY = '2026-12-20';
-
 export const BookingModal = ({ offer, onClose }: { offer: TutoringOffer; onClose: () => void }) => {
-  const { dispatch, ledger } = useAppData();
+  const { dispatch } = useAppData();
   const wallet = useWallet();
-  const partner = usePartner();
   const { notify } = useToast();
   const [step, setStep] = useState(0);
   const [slot, setSlot] = useState(offer.student.slots[0] ?? '');
@@ -30,15 +26,15 @@ export const BookingModal = ({ offer, onClose }: { offer: TutoringOffer; onClose
 
   const learner = offer.kind === 'offer';
   const cost = sessionCost(offer.hours, offer.rate);
-  const insufficient = learner && !canAfford(ledger, ME, offer.hours, offer.rate);
+  const insufficient = learner && wallet.available < cost;
 
   const next = () => {
-    const problem = step === 2 ? validateBooking(slot, date, TODAY) : null;
+    const problem = step === 2 ? validateBooking(slot, date, todayIso()) : null;
     setError(problem ?? '');
     if (!problem) setStep(step + 1);
   };
 
-  const send = () => {
+  const send = async () => {
     if (insufficient) return setError(`Solde insuffisant : ${coins(cost)} nécessaires.`);
     const start = SLOT_START[slot]!;
     const session = {
@@ -49,9 +45,8 @@ export const BookingModal = ({ offer, onClose }: { offer: TutoringOffer; onClose
       location: offer.mode === 'Distanciel' ? 'Lien de visio partagé dans la messagerie' : 'Présentiel (Bibliothèque)',
       hours: offer.hours, rate: offer.rate, status: 'pending' as const, validatedBy: { tutor: false, learner: false },
     };
-    dispatch({ type: 'session/add', session });
-    dispatch({ type: 'conversation/open', conversation: { id: uid('cv'), partnerId: offer.student.id, name: offer.student.shortName, initials: offer.student.initials, lastMessage: '', minutesAgo: 0, unread: 0, messages: [] } });
-    partner.accept(session);
+    if (!(await dispatch({ type: 'session/add', session }))) return;
+    void dispatch({ type: 'conversation/open', conversation: { id: uid('cv'), partnerId: offer.student.id, name: offer.student.shortName, initials: offer.student.initials, lastMessage: '', minutesAgo: 0, unread: 0, messages: [] } });
     notify(`Demande envoyée à ${offer.student.shortName} : en attente d'acceptation.`);
     onClose();
   };
@@ -66,7 +61,7 @@ export const BookingModal = ({ offer, onClose }: { offer: TutoringOffer; onClose
       footer={
         <>
           {step > 0 && <button type="button" className="btn btn-ghost" onClick={() => setStep(step - 1)}>Retour</button>}
-          {step < 3 ? <button type="button" className="btn btn-primary" onClick={next}>Continuer</button> : <button type="button" className="btn btn-primary" onClick={send} disabled={insufficient}>Envoyer la demande</button>}
+          {step < 3 ? <button type="button" className="btn btn-primary" onClick={next}>Continuer</button> : <button type="button" className="btn btn-primary" onClick={() => void send()} disabled={insufficient}>Envoyer la demande</button>}
         </>
       }
     >
@@ -106,7 +101,7 @@ export const BookingModal = ({ offer, onClose }: { offer: TutoringOffer; onClose
           </fieldset>
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold">Date</span>
-            <input type="date" className="input w-full" min="2026-12-21" value={date} onChange={(e) => setDate(e.target.value)} />
+            <input type="date" className="input w-full" min={addDays(todayIso(), 1)} value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
         </div>
       )}
@@ -118,7 +113,7 @@ export const BookingModal = ({ offer, onClose }: { offer: TutoringOffer; onClose
           </label>
           <p className={cx('flex items-center gap-2 rounded-xl p-3 text-sm', insufficient ? 'bg-red-50 text-red-700' : 'bg-brand-50 text-brand-800')}>
             <Coins className="size-4 shrink-0" aria-hidden="true" />
-            {learner ? `${coins(cost)} débités après validation de la séance (solde : ${coins(wallet.balance)}).` : `Vous gagnerez ${coins(cost)} après validation de la séance.`}
+            {learner ? `${coins(cost)} débités après validation de la séance (disponible : ${coins(wallet.available)}).` : `Vous gagnerez ${coins(cost)} après validation de la séance.`}
           </p>
         </div>
       )}

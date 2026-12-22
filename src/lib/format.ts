@@ -9,6 +9,15 @@ export const parseIsoDate = (iso: string): Date => {
   return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1);
 };
 
+// Le format suédois est celui d'une date ISO, dans le fuseau de l'utilisateur.
+export const todayIso = (): string => new Date().toLocaleDateString('sv-SE');
+
+export const addDays = (iso: string, days: number): string => {
+  const date = parseIsoDate(iso);
+  date.setDate(date.getDate() + days);
+  return date.toLocaleDateString('sv-SE');
+};
+
 export const dateBadge = (iso: string): { day: string; month: string } => {
   const date = parseIsoDate(iso);
   return { day: String(date.getDate()).padStart(2, '0'), month: MONTHS_SHORT[date.getMonth()] ?? '' };

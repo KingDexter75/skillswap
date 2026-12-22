@@ -2,11 +2,9 @@ import { useState } from 'react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipProps } from 'recharts';
 import { CalendarCheck, Coins, Flag, MessageSquareQuote, Star, UserPlus, Users, FileUp, type LucideIcon } from 'lucide-react';
 import type { AdminActivity, AppRoute } from '@/types/skillswap';
-import { adminStats } from '@/data/mockData';
+import { useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { KpiCard } from '@/components/ui/KpiCard';
-import { CardSkeleton } from '@/components/ui/Skeleton';
-import { useSimulatedLoading } from '@/hooks/useSimulatedLoading';
 import { cx, decimalFr, integerFr, relativeTime } from '@/lib/format';
 
 const ACTIVITY_STYLE: Record<AdminActivity['type'], { icon: LucideIcon; tone: string }> = {
@@ -16,6 +14,8 @@ const ACTIVITY_STYLE: Record<AdminActivity['type'], { icon: LucideIcon; tone: st
   report: { icon: Flag, tone: 'bg-red-100 text-red-700' },
   review: { icon: MessageSquareQuote, tone: 'bg-amber-100 text-amber-700' },
 };
+
+const signed = (value: number, unit = '') => `${value < 0 ? '−' : '+'}${decimalFr(Math.abs(value))}${unit}`;
 
 type Period = '4m' | '6m';
 
@@ -36,8 +36,9 @@ const ChartTooltip = ({ active, payload, label }: TooltipProps<number, string>) 
 
 export const AdminDashboardPage = ({ navigate }: { navigate: (route: AppRoute) => void }) => {
   const [period, setPeriod] = useState<Period>('6m');
-  const loading = useSimulatedLoading('admin-dashboard', 500);
-  const data = period === '4m' ? adminStats.monthly.slice(0, 4) : adminStats.monthly;
+  const { stats } = useAppData();
+  if (!stats) return null;
+  const data = period === '4m' ? stats.monthly.slice(2) : stats.monthly;
   const total = data.reduce((s, m) => s + m.sessions, 0);
 
   return (
@@ -45,10 +46,10 @@ export const AdminDashboardPage = ({ navigate }: { navigate: (route: AppRoute) =
       <PageHeader title="Tableau de bord administrateur" subtitle="Vue d'ensemble de l'activité de la plateforme SkillSwap." />
 
       <section aria-label="Indicateurs clés" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <KpiCard icon={Users} value={integerFr(adminStats.studentsCount)} label="Étudiants inscrits" trend={`+${decimalFr(adminStats.studentsTrend)} %`} hint=" vs mois dernier" />
-        <KpiCard icon={CalendarCheck} value={integerFr(adminStats.sessionsDone)} label="Sessions réalisées" tone="sky" trend={`+${decimalFr(adminStats.sessionsTrend)} %`} hint=" vs mois dernier" />
-        <KpiCard icon={Coins} value={integerFr(adminStats.coinsExchanged)} label="SkillCoins échangés" tone="emerald" trend={`+${decimalFr(adminStats.coinsTrend)} %`} hint=" vs mois dernier" />
-        <KpiCard icon={Star} value={`${decimalFr(adminStats.globalRating)} / 5`} label="Note globale" tone="amber" trend={`+${decimalFr(adminStats.ratingTrend)}`} hint=" vs mois dernier" />
+        <KpiCard icon={Users} value={integerFr(stats.studentsCount)} label="Étudiants inscrits" trend={signed(stats.studentsTrend, ' %')} hint=" sur 30 jours" />
+        <KpiCard icon={CalendarCheck} value={integerFr(stats.sessionsDone)} label="Sessions réalisées" tone="sky" trend={signed(stats.sessionsTrend, ' %')} hint=" sur 30 jours" />
+        <KpiCard icon={Coins} value={integerFr(stats.coinsExchanged)} label="SkillCoins échangés" tone="emerald" trend={signed(stats.coinsTrend, ' %')} hint=" sur 30 jours" />
+        <KpiCard icon={Star} value={`${decimalFr(stats.globalRating)} / 5`} label="Note globale" tone="amber" trend={signed(stats.ratingTrend)} hint=" sur 30 jours" />
       </section>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
@@ -59,8 +60,8 @@ export const AdminDashboardPage = ({ navigate }: { navigate: (route: AppRoute) =
               <p className="text-sm text-slate-500">{integerFr(total)} sessions sur la période ({data[0]?.month} à {data[data.length - 1]?.month})</p>
             </div>
             <div className="join" role="group" aria-label="Période">
-              <button type="button" className={cx('btn join-item btn-sm', period === '4m' ? 'btn-primary' : 'btn-ghost border-base-300')} onClick={() => setPeriod('4m')} aria-pressed={period === '4m'}>Juil. – Oct.</button>
-              <button type="button" className={cx('btn join-item btn-sm', period === '6m' ? 'btn-primary' : 'btn-ghost border-base-300')} onClick={() => setPeriod('6m')} aria-pressed={period === '6m'}>Juil. – Déc.</button>
+              <button type="button" className={cx('btn join-item btn-sm', period === '4m' ? 'btn-primary' : 'btn-ghost border-base-300')} onClick={() => setPeriod('4m')} aria-pressed={period === '4m'}>4 mois</button>
+              <button type="button" className={cx('btn join-item btn-sm', period === '6m' ? 'btn-primary' : 'btn-ghost border-base-300')} onClick={() => setPeriod('6m')} aria-pressed={period === '6m'}>6 mois</button>
             </div>
           </div>
           <div className="mt-4 flex gap-4 text-xs text-slate-500">
@@ -68,30 +69,26 @@ export const AdminDashboardPage = ({ navigate }: { navigate: (route: AppRoute) =
             <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-amber-500" aria-hidden="true" />Heures de tutorat</span>
           </div>
           <div className="mt-2 h-72" role="img" aria-label={`Graphique : ${data.map((m) => `${m.month} ${m.sessions} sessions`).join(', ')}`}>
-            {loading ? (
-              <div className="skeleton h-full w-full" />
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data} margin={{ top: 10, right: 8, left: -16, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="gSessions" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#5B21B6" stopOpacity={0.28} />
-                      <stop offset="100%" stopColor="#5B21B6" stopOpacity={0} />
-                    </linearGradient>
-                    <linearGradient id="gCredits" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#F59E0B" stopOpacity={0.18} />
-                      <stop offset="100%" stopColor="#F59E0B" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid stroke="#e2e8f0" strokeDasharray="4 4" vertical={false} />
-                  <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
-                  <YAxis tickLine={false} axisLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
-                  <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#c4b5fd', strokeDasharray: '4 4' }} />
-                  <Area type="monotone" dataKey="hours" stroke="#F59E0B" strokeWidth={2} fill="url(#gCredits)" />
-                  <Area type="monotone" dataKey="sessions" stroke="#5B21B6" strokeWidth={2.5} fill="url(#gSessions)" activeDot={{ r: 5 }} />
-                </AreaChart>
-              </ResponsiveContainer>
-            )}
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={data} margin={{ top: 10, right: 8, left: -16, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="gSessions" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#5B21B6" stopOpacity={0.28} />
+                    <stop offset="100%" stopColor="#5B21B6" stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="gCredits" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#F59E0B" stopOpacity={0.18} />
+                    <stop offset="100%" stopColor="#F59E0B" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid stroke="#e2e8f0" strokeDasharray="4 4" vertical={false} />
+                <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
+                <YAxis tickLine={false} axisLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
+                <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#c4b5fd', strokeDasharray: '4 4' }} />
+                <Area isAnimationActive={false} type="monotone" dataKey="hours" stroke="#F59E0B" strokeWidth={2} fill="url(#gCredits)" />
+                <Area isAnimationActive={false} type="monotone" dataKey="sessions" stroke="#5B21B6" strokeWidth={2.5} fill="url(#gSessions)" activeDot={{ r: 5 }} />
+              </AreaChart>
+            </ResponsiveContainer>
           </div>
         </section>
 
@@ -102,28 +99,24 @@ export const AdminDashboardPage = ({ navigate }: { navigate: (route: AppRoute) =
               <span className="size-1.5 animate-pulse rounded-full bg-emerald-500" aria-hidden="true" /> En direct
             </span>
           </div>
-          {loading ? (
-            <div className="mt-4 space-y-3"><CardSkeleton lines={1} /><CardSkeleton lines={1} /></div>
-          ) : (
-            <ol className="mt-4 flex-1 space-y-4">
-              {adminStats.activities.map((a) => {
-                const style = ACTIVITY_STYLE[a.type];
-                const Icon = style.icon;
-                return (
-                  <li key={a.id} className="flex gap-3">
-                    <span className={cx('grid size-9 shrink-0 place-items-center rounded-lg', style.tone)}>
-                      <Icon className="size-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-ink-900">{a.message}</p>
-                      <p className="truncate text-xs text-slate-500">{a.actor}</p>
-                    </div>
-                    <time className="shrink-0 text-xs text-slate-500">{relativeTime(a.minutesAgo)}</time>
-                  </li>
-                );
-              })}
-            </ol>
-          )}
+          <ol className="mt-4 flex-1 space-y-4">
+            {stats.activities.map((a) => {
+              const style = ACTIVITY_STYLE[a.type];
+              const Icon = style.icon;
+              return (
+                <li key={a.id} className="flex gap-3">
+                  <span className={cx('grid size-9 shrink-0 place-items-center rounded-lg', style.tone)}>
+                    <Icon className="size-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-ink-900">{a.message}</p>
+                    <p className="truncate text-xs text-slate-500">{a.actor}</p>
+                  </div>
+                  <time className="shrink-0 text-xs text-slate-500">{relativeTime(a.minutesAgo)}</time>
+                </li>
+              );
+            })}
+          </ol>
           <button type="button" className="btn btn-ghost btn-sm mt-4 text-brand-700" onClick={() => navigate('admin-reports')}>
             Voir les signalements
           </button>
