@@ -11,7 +11,7 @@ export const CourseCard = ({ course, onOpen }: { course: Course; onOpen: () => v
   const percent = progressPercent(course, progress[course.id]);
   const started = Boolean(progress[course.id]);
   return (
-    <article className="card-surface group flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lift">
+    <article className="card-surface group flex flex-col overflow-hidden transition">
       <button type="button" onClick={onOpen} className="text-left" aria-label={`Ouvrir la formation ${course.title}`}>
         <CourseCover course={course} className="transition group-hover:brightness-110" />
       </button>
@@ -21,7 +21,7 @@ export const CourseCard = ({ course, onOpen }: { course: Course; onOpen: () => v
         </h3>
         <p className="mt-0.5 text-xs text-slate-500">par {course.authorName}</p>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-          <span className="inline-flex items-center gap-1 font-semibold text-amber-600"><Star className="size-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />{decimalFr(course.rating)}</span>
+          <span className="inline-flex items-center gap-1 font-semibold text-amber-700"><Star className="size-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />{decimalFr(course.rating)}</span>
           <span className="inline-flex items-center gap-1"><Users className="size-3.5" aria-hidden="true" />{integerFr(course.learners)}</span>
           <span className="inline-flex items-center gap-1"><PlayCircle className="size-3.5" aria-hidden="true" />{lessonsOf(course).length} leçons</span>
           <span className="inline-flex items-center gap-1"><Clock3 className="size-3.5" aria-hidden="true" />{durationLabel(courseSeconds(course))}</span>

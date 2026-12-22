@@ -55,7 +55,7 @@ export const AvailabilityPanel = () => (
         <li key={d.day} className={cx('rounded-xl border p-3', d.slots.length ? 'border-brand-200 bg-brand-50/50' : 'border-base-300')}>
           <p className="text-sm font-bold text-ink-900">{d.day}</p>
           {d.slots.length === 0 ? (
-            <p className="mt-2 text-xs text-slate-400">Indisponible</p>
+            <p className="mt-2 text-xs text-slate-500">Indisponible</p>
           ) : (
             <ul className="mt-2 space-y-1.5">
               {d.slots.map((s) => <li key={s} className="rounded-md bg-brand-700 px-2 py-1 text-center text-xs font-semibold text-white">{s}</li>)}
@@ -75,14 +75,14 @@ export const BadgesPanel = () => {
         const Icon = BADGE_ICON[b.icon];
         return (
           <li key={b.id} className={cx('card-surface flex items-center gap-4 p-5', !b.earned && 'opacity-70')}>
-            <span className={cx('grid size-14 shrink-0 place-items-center rounded-2xl', b.earned ? 'bg-gradient-to-br from-brand-500 to-brand-800 text-white' : 'bg-base-200 text-slate-400')}>
+            <span className={cx('grid size-14 shrink-0 place-items-center rounded-2xl', b.earned ? 'bg-gradient-to-br from-brand-500 to-brand-800 text-white' : 'bg-base-200 text-slate-500')}>
               {b.earned ? <Icon className="size-7" aria-hidden="true" /> : <Lock className="size-6" aria-hidden="true" />}
             </span>
             <div className="min-w-0 flex-1">
               <p className="font-bold text-ink-900">{b.label}</p>
               <p className="text-xs text-slate-500">{b.description}</p>
               <progress className="progress progress-primary mt-2 h-1.5 w-full" value={b.current} max={b.target} aria-label={`Progression ${b.label}`} />
-              <p className={cx('text-xs font-semibold', b.earned ? 'text-success' : 'text-slate-400')}>{b.earned ? 'Obtenu' : `${b.current} / ${b.target}`}</p>
+              <p className={cx('text-xs font-semibold', b.earned ? 'text-success' : 'text-slate-500')}>{b.earned ? 'Obtenu' : `${b.current} / ${b.target}`}</p>
             </div>
           </li>
         );

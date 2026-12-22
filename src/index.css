@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
 
 @plugin "daisyui" {
   themes: skillswap --default;
@@ -28,9 +29,9 @@
 
   --color-info: #2563eb;
   --color-info-content: #ffffff;
-  --color-success: #059669;
+  --color-success: #047857;
   --color-success-content: #ffffff;
-  --color-warning: #d97706;
+  --color-warning: #b45309;
   --color-warning-content: #ffffff;
   --color-error: #dc2626;
   --color-error-content: #ffffff;
@@ -46,7 +47,7 @@
 }
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --color-brand-50: #f5f3ff;
   --color-brand-100: #ede9fe;
   --color-brand-200: #ddd6fe;
@@ -56,8 +57,7 @@
   --color-brand-800: #4c1d95;
   --color-ink-900: #0f172a;
   --color-ink-950: #1e1b4b;
-  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.04);
-  --shadow-lift: 0 10px 30px -12px rgb(91 33 182 / 0.25);
+  --shadow-lift: 0 8px 24px -8px rgb(15 23 42 / 0.2);
 }
 
 @layer base {
@@ -66,6 +66,10 @@
   }
   body {
     @apply bg-base-200 text-base-content;
+    font-variant-numeric: tabular-nums;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
   }
   :focus-visible {
     outline: 2px solid var(--color-brand-500);
@@ -75,16 +79,20 @@
 
 @layer components {
   .card-surface {
-    @apply rounded-xl border border-base-300 bg-base-100 shadow-card;
+    @apply rounded-xl border border-base-300 bg-base-100;
   }
-  .sidebar-gradient {
-    background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
+}
+
+/* Sous 640 px ou au doigt : cibles de 44 px, et champs à 16 px pour éviter le zoom automatique d'iOS. */
+@media (max-width: 639px), (pointer: coarse) {
+  .btn, .input, .select, [role="tab"] {
+    min-height: 2.75rem;
   }
-  .hero-gradient {
-    background:
-      radial-gradient(60% 60% at 85% 20%, rgb(124 58 237 / 0.12) 0%, transparent 70%),
-      radial-gradient(40% 40% at 10% 90%, rgb(91 33 182 / 0.08) 0%, transparent 70%),
-      #ffffff;
+  .btn-square, .btn-circle {
+    min-width: 2.75rem;
+  }
+  .input, .input input, .select, .textarea {
+    font-size: 1rem;
   }
 }
 

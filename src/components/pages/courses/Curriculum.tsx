@@ -25,7 +25,7 @@ export const Curriculum = ({ course, completed = [], activeId, onSelect }: Curri
             const Icon = done ? CheckCircle2 : PlayCircle;
             const row = (
               <>
-                <Icon className={cx('size-4 shrink-0', done ? 'text-success' : 'text-slate-400')} aria-hidden="true" />
+                <Icon className={cx('size-4 shrink-0', done ? 'text-success' : 'text-slate-500')} aria-hidden="true" />
                 <span className="min-w-0 flex-1 text-sm">{l.title}</span>
                 {l.preview && !onSelect && <span className="badge badge-sm border-0 bg-brand-50 text-brand-700">Aperçu</span>}
                 <span className="shrink-0 text-xs text-slate-500">{durationLabel(l.seconds)}</span>

@@ -89,7 +89,7 @@ export const DashboardPage = ({ navigate }: { navigate: (route: AppRoute) => voi
         <h2 id="quick-actions-title" className="mb-4 text-lg font-bold text-ink-900">Actions rapides</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
           {actions.map(({ label, description, icon: Icon, tone, onClick }) => (
-            <button key={label} type="button" onClick={onClick} className="card-surface group flex items-center gap-4 p-4 text-left transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lift">
+            <button key={label} type="button" onClick={onClick} className="card-surface group flex items-center gap-4 p-4 text-left transition hover:border-brand-200">
               <span className={`grid size-12 shrink-0 place-items-center rounded-xl ${tone}`}>
                 <Icon className="size-6" aria-hidden="true" />
               </span>

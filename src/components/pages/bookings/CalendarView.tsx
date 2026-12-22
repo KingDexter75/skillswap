@@ -29,7 +29,7 @@ export const CalendarView = ({ sessions, onDetails }: { sessions: SessionItem[];
           <button type="button" className="btn btn-ghost btn-sm btn-square" onClick={() => shift(1)} aria-label="Mois suivant"><ChevronRight className="size-4" /></button>
         </div>
         <div className="grid grid-cols-7 gap-1 text-center text-xs">
-          {DAYS.map((d) => <span key={d} className="py-1 font-semibold text-slate-400">{d}</span>)}
+          {DAYS.map((d) => <span key={d} className="py-1 font-semibold text-slate-500">{d}</span>)}
           {Array.from({ length: offset }, (_, i) => <span key={`e${i}`} />)}
           {Array.from({ length: count }, (_, i) => {
             const date = iso(month.y, month.m, i + 1);

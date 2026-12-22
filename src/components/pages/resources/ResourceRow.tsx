@@ -59,7 +59,7 @@ export const ResourceRow = (props: Props) => {
   const style = FILE_STYLE[r.fileType];
   const Icon = style.icon;
   return (
-    <li className="card-surface flex flex-col gap-4 p-4 transition hover:border-brand-200 hover:shadow-lift sm:flex-row sm:items-center">
+    <li className="card-surface flex flex-col gap-4 p-4 transition hover:border-brand-200 sm:flex-row sm:items-center">
       <span className={cx('grid size-14 shrink-0 place-items-center rounded-xl', style.tone)}>
         <Icon className="size-7" aria-hidden="true" />
       </span>

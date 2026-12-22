@@ -14,7 +14,7 @@ interface AuthSplitLayoutProps {
 
 export const AuthSplitLayout = ({ navigate, heading, text, bullets, children }: AuthSplitLayoutProps) => (
   <div className="grid min-h-screen bg-base-200 lg:grid-cols-[1.05fr_1fr]">
-    <aside className="sidebar-gradient relative hidden overflow-hidden px-12 py-10 text-white lg:flex lg:flex-col">
+    <aside className="bg-ink-950 hidden px-12 py-10 text-white lg:flex lg:flex-col">
       <Logo variant="light" onClick={() => navigate('landing')} />
       <div className="mt-14 max-w-md">
         <h2 className="text-3xl font-extrabold leading-tight xl:text-4xl">{heading}</h2>
@@ -31,7 +31,6 @@ export const AuthSplitLayout = ({ navigate, heading, text, bullets, children }: 
       <div className="mt-auto max-w-md pt-10">
         <StudentIllustration variant="dark" />
       </div>
-      <div className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-brand-600/20 blur-3xl" aria-hidden="true" />
     </aside>
 
     <main className="flex flex-col px-4 py-8 sm:px-8">

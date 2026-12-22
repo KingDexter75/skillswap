@@ -35,7 +35,7 @@ export const CoursesPage = ({ navigate }: { navigate: Navigate }) => {
       />
       <div className="card-surface flex flex-col gap-3 p-4 sm:flex-row">
         <label className="input w-full">
-          <Search className="size-4 text-slate-400" aria-hidden="true" />
+          <Search className="size-4 text-slate-500" aria-hidden="true" />
           <input type="search" placeholder="Rechercher une formation, un formateur…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Rechercher une formation" />
         </label>
         <select className={sel(Boolean(topic))} value={topic} onChange={(e) => setTopic(e.target.value)} aria-label="Domaine">

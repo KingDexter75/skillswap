@@ -16,7 +16,7 @@ export const ProfileHeader = ({ onEdit }: { onEdit: () => void }) => {
   ];
   return (
     <section className="card-surface overflow-hidden">
-      <div className="sidebar-gradient h-28 sm:h-32" aria-hidden="true" />
+      <div className="bg-ink-950 h-28 sm:h-32" aria-hidden="true" />
       <div className="flex flex-col gap-5 px-5 pb-6 sm:flex-row sm:items-end sm:px-8">
         <Avatar initials={profile.initials} src={profile.photoUrl} size="xl" className="-mt-12 ring-4 ring-white" label={`Photo de ${profile.fullName}`} />
         <div className="min-w-0 flex-1">

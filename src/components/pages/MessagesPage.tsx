@@ -46,7 +46,7 @@ export const MessagesPage = () => {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-ink-900">{c.name}</span>
-                      <span className="text-[11px] text-slate-400">{relativeTime(c.minutesAgo)}</span>
+                      <span className="text-xs text-slate-500">{relativeTime(c.minutesAgo)}</span>
                     </span>
                     <span className="block truncate text-xs text-slate-500">{c.lastMessage}</span>
                   </span>

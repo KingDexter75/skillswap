@@ -44,7 +44,7 @@ export const RegisterProfileStep = ({ form, errors, update, photoUrl, initials, 
     <label className="block">
       <span className="mb-1.5 block text-sm font-semibold text-ink-900">Présentation</span>
       <textarea className="textarea h-20 w-full" maxLength={300} value={form.bio} onChange={(e) => update('bio', e.target.value)} placeholder="Ce que vous aimez enseigner, ce que vous voulez apprendre…" aria-label="Présentation" />
-      <span className="block text-right text-xs text-slate-400">{form.bio.length}/300</span>
+      <span className="block text-right text-xs text-slate-500">{form.bio.length}/300</span>
     </label>
     <div>
       <label className="flex cursor-pointer items-start gap-2.5 text-sm text-slate-600">

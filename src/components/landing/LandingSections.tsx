@@ -42,7 +42,7 @@ export const LandingSections = ({ navigate }: Props) => (
         </div>
         <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map(({ icon: Icon, title, text }, index) => (
-            <li key={title} className="card-surface relative p-6 transition hover:-translate-y-1 hover:shadow-lift">
+            <li key={title} className="card-surface relative p-6 transition">
               <span className="absolute right-5 top-5 text-4xl font-extrabold text-brand-100" aria-hidden="true">0{index + 1}</span>
               <span className="grid size-12 place-items-center rounded-xl bg-brand-700 text-white">
                 <Icon className="size-6" aria-hidden="true" />
@@ -100,7 +100,7 @@ export const LandingSections = ({ navigate }: Props) => (
             ))}
           </ul>
         </div>
-        <div className="sidebar-gradient rounded-3xl p-8 text-white sm:p-10">
+        <div className="bg-ink-950 rounded-3xl p-8 text-white sm:p-10">
           <h3 className="text-2xl font-extrabold">Prêt à rejoindre la communauté ?</h3>
           <p className="mt-2 text-slate-300">60 SkillCoins offerts à l’inscription : enseignez, partagez vos ressources et vos formations, et apprenez ce qui vous manque.</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">

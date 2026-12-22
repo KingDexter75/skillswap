@@ -59,7 +59,7 @@ export const LoginView = ({ navigate, onLogin }: LoginViewProps) => {
         <div>
           <label htmlFor="login-email" className="mb-1.5 block text-sm font-semibold text-ink-900">Email universitaire</label>
           <label className={cx('input w-full', errors.email && 'input-error')}>
-            <Mail className="size-4 text-slate-400" aria-hidden="true" />
+            <Mail className="size-4 text-slate-500" aria-hidden="true" />
             <input
               id="login-email"
               type="email"
@@ -91,7 +91,7 @@ export const LoginView = ({ navigate, onLogin }: LoginViewProps) => {
         </button>
       </form>
 
-      <div className="divider my-6 text-xs text-slate-400">ou continuer avec</div>
+      <div className="divider my-6 text-xs text-slate-500">ou continuer avec</div>
 
       <div className="grid grid-cols-2 gap-3">
         <button type="button" className="btn btn-outline border-base-300 font-semibold hover:bg-base-200 hover:text-ink-900" onClick={() => sso('Google')}>

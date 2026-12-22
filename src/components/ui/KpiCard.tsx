@@ -19,7 +19,7 @@ const TONES = {
 } as const;
 
 export const KpiCard = ({ icon: Icon, value, label, tone = 'violet', trend, hint }: KpiCardProps) => (
-  <div className="card-surface flex items-start gap-4 p-5 transition hover:-translate-y-0.5 hover:shadow-lift">
+  <div className="card-surface flex items-start gap-4 p-5 transition">
     <span className={cx('grid size-12 shrink-0 place-items-center rounded-xl', TONES[tone])}>
       <Icon className="size-6" aria-hidden="true" />
     </span>
@@ -30,10 +30,10 @@ export const KpiCard = ({ icon: Icon, value, label, tone = 'violet', trend, hint
         <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-success">
           <TrendingUp className="size-3.5" aria-hidden="true" />
           {trend}
-          {hint && <span className="font-normal text-slate-400">{hint}</span>}
+          {hint && <span className="font-normal text-slate-500">{hint}</span>}
         </p>
       )}
-      {!trend && hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
+      {!trend && hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
     </div>
   </div>
 );

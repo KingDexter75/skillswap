@@ -72,7 +72,7 @@ export const MatchingPage = () => {
 
       <div className="card-surface p-4">
         <label className="input w-full">
-          <Search className="size-4 text-slate-400" aria-hidden="true" />
+          <Search className="size-4 text-slate-500" aria-hidden="true" />
           <input type="search" placeholder="Rechercher une matière, une compétence, un étudiant…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Rechercher un partenaire" />
         </label>
         <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">

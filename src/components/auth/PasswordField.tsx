@@ -19,7 +19,7 @@ export const PasswordField = ({ label, value, onChange, error, autoComplete, pla
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-ink-900">{label}</label>
       <label className={cx('input w-full', error && 'input-error')}>
-        <Lock className="size-4 text-slate-400" aria-hidden="true" />
+        <Lock className="size-4 text-slate-500" aria-hidden="true" />
         <input
           id={id}
           type={visible ? 'text' : 'password'}

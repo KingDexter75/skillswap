@@ -88,7 +88,7 @@ export const ProfilePage = () => {
             <label className="sm:col-span-2">
               <span className="mb-1.5 block text-sm font-semibold">Présentation</span>
               <textarea className="textarea h-32 w-full" value={draft.bio} maxLength={400} onChange={(e) => setDraft({ ...draft, bio: e.target.value })} />
-              <span className="mt-1 block text-right text-xs text-slate-400">{draft.bio.length}/400</span>
+              <span className="mt-1 block text-right text-xs text-slate-500">{draft.bio.length}/400</span>
             </label>
           </form>
         )}

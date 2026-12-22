@@ -63,8 +63,8 @@ export const RegisterView = ({ navigate, onRegister }: RegisterViewProps) => {
       <form className="mt-6 space-y-4" onSubmit={submit} noValidate>
         {step === 1 ? (
           <>
-            <TextField label="Nom complet" value={account.fullName} onChange={(v) => setA('fullName', v)} error={errors.fullName} icon={<User className="size-4 text-slate-400" aria-hidden="true" />} placeholder="Ex. Sarah Nkoa" autoComplete="name" />
-            <TextField label="Email universitaire" type="email" value={account.email} onChange={(v) => setA('email', v)} error={errors.email} hint="Exemple : nom@univ-xxx.cm" icon={<Mail className="size-4 text-slate-400" aria-hidden="true" />} placeholder="nom@univ-xxx.cm" autoComplete="email" />
+            <TextField label="Nom complet" value={account.fullName} onChange={(v) => setA('fullName', v)} error={errors.fullName} icon={<User className="size-4 text-slate-500" aria-hidden="true" />} placeholder="Ex. Sarah Nkoa" autoComplete="name" />
+            <TextField label="Email universitaire" type="email" value={account.email} onChange={(v) => setA('email', v)} error={errors.email} hint="Exemple : nom@univ-xxx.cm" icon={<Mail className="size-4 text-slate-500" aria-hidden="true" />} placeholder="nom@univ-xxx.cm" autoComplete="email" />
             <div>
               <PasswordField label="Mot de passe" value={account.password} onChange={(v) => setA('password', v)} error={errors.password} autoComplete="new-password" />
               {account.password && (

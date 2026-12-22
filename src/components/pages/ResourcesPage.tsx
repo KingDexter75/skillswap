@@ -84,7 +84,7 @@ export const ResourcesPage = () => {
       <div className="card-surface p-4">
         <div className="flex flex-col gap-3 2xl:flex-row">
           <label className="input w-full 2xl:max-w-md">
-            <Search className="size-4 text-slate-400" aria-hidden="true" />
+            <Search className="size-4 text-slate-500" aria-hidden="true" />
             <input type="search" placeholder="Rechercher un cours, une fiche, un auteur…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Rechercher une ressource" />
           </label>
           <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4">

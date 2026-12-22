@@ -37,7 +37,7 @@ export const AdminUsersPage = () => {
       <div className="card-surface overflow-hidden">
         <div className="flex flex-col gap-3 border-b border-base-300 p-4 sm:flex-row">
           <label className="input input-sm w-full sm:max-w-xs">
-            <Search className="size-4 text-slate-400" aria-hidden="true" />
+            <Search className="size-4 text-slate-500" aria-hidden="true" />
             <input type="search" placeholder="Nom, email, université…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Rechercher un utilisateur" />
           </label>
           <select className="select select-sm w-full sm:w-48" value={status} onChange={(e) => setStatus(e.target.value as '' | AdminUserRow['status'])} aria-label="Statut">

@@ -35,7 +35,7 @@ export const MessageBubble = ({ message }: { message: ChatMessage }) => {
           text
         )}
       </div>
-      <div className="chat-footer mt-0.5 text-[11px] text-slate-400">{message.time}</div>
+      <div className="chat-footer mt-0.5 text-xs text-slate-500">{message.time}</div>
     </div>
   );
 };

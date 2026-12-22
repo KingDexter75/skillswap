@@ -118,7 +118,7 @@ export const AdminDashboardPage = ({ navigate }: { navigate: (route: AppRoute) =
                       <p className="text-sm font-semibold text-ink-900">{a.message}</p>
                       <p className="truncate text-xs text-slate-500">{a.actor}</p>
                     </div>
-                    <time className="shrink-0 text-[11px] text-slate-400">{relativeTime(a.minutesAgo)}</time>
+                    <time className="shrink-0 text-xs text-slate-500">{relativeTime(a.minutesAgo)}</time>
                   </li>
                 );
               })}

@@ -19,6 +19,22 @@ describe('menu hamburger', () => {
     expect(drawer.checked).toBe(false);
   });
 
+  it('la barre basse navigue et son bouton Menu ouvre le tiroir', () => {
+    const navigate = vi.fn();
+    renderWithProviders(
+      <AppShell route="dashboard" role="student" navigate={navigate} onRoleChange={vi.fn()} onLogout={vi.fn()}>
+        contenu
+      </AppShell>,
+    );
+    const bar = within(screen.getByRole('navigation', { name: 'Navigation rapide' }));
+    expect(bar.getAllByRole('button')).toHaveLength(5);
+    expect(bar.getByRole('button', { name: 'Accueil' })).toHaveAttribute('aria-current', 'page');
+    fireEvent.click(bar.getByRole('button', { name: 'Séances' }));
+    expect(navigate).toHaveBeenCalledWith('sessions');
+    fireEvent.click(bar.getByRole('button', { name: 'Menu' }));
+    expect(screen.getByLabelText<HTMLInputElement>('Ouvrir le menu de navigation').checked).toBe(true);
+  });
+
   it("le menu mobile de l'accueil est rendu hors de l'en-tête", () => {
     renderWithProviders(<LandingNavbar navigate={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le menu' }));

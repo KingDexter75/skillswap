@@ -10,7 +10,7 @@ interface LogoProps {
 export const Logo = ({ variant = 'dark', className, onClick }: LogoProps) => {
   const content = (
     <>
-      <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-lift">
+      <span className="grid size-9 place-items-center rounded-xl bg-brand-700 text-white">
         <GraduationCap className="size-5" aria-hidden="true" />
       </span>
       <span className={cx('text-lg font-extrabold tracking-tight', variant === 'light' ? 'text-white' : 'text-ink-900')}>
