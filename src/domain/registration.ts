@@ -1,4 +1,5 @@
 import type { Profile } from '@/types/skillswap';
+import { todayIso } from '@/lib/format';
 
 export interface AccountForm { fullName: string; email: string; password: string; confirm: string }
 export interface ProfileForm { university: string; faculty: string; field: string; level: string; city: string; bio: string; terms: boolean }
@@ -32,7 +33,7 @@ export const validateProfile = (f: ProfileForm, photo?: { type: string; size: nu
   return e;
 };
 
-export const toProfile = (a: AccountForm, p: ProfileForm, photoUrl?: string): Profile => {
+export const toProfile = (a: AccountForm, p: ProfileForm): Profile => {
   const parts = a.fullName.trim().split(/\s+/);
   const first = parts[0] ?? '';
   const last = parts[parts.length - 1] ?? '';
@@ -47,6 +48,7 @@ export const toProfile = (a: AccountForm, p: ProfileForm, photoUrl?: string): Pr
     level: p.level,
     city: p.city.trim(),
     bio: p.bio.trim(),
-    photoUrl,
+    slots: [],
+    joinedAt: todayIso(),
   };
 };

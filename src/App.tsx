@@ -1,15 +1,14 @@
-import { Suspense, useEffect, useState } from 'react';
-import type { AppRoute, UserRole } from '@/types/skillswap';
+import { Suspense, useEffect } from 'react';
+import type { AppRoute } from '@/types/skillswap';
 import { isAdminRoute, isPublicRoute, useHashRoute } from '@/hooks/useHashRoute';
 import { AppShell } from '@/components/layout/AppShell';
 import { LandingPage } from '@/components/landing/LandingPage';
-import { LoginView } from '@/components/auth/LoginView';
-import { RegisterView } from '@/components/auth/RegisterView';
+import { ConnectionBanner } from '@/components/ui/ConnectionBanner';
 import { ListSkeleton } from '@/components/ui/Skeleton';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import * as Pages from '@/components/pages/lazyPages';
-import { DemoSwitcher } from '@/components/layout/DemoSwitcher';
-import { initialState, useAppData } from '@/context/AppData';
+import { useAppData } from '@/context/AppData';
+import { login, logout, register } from '@/lib/api';
 
 const PAGE_TITLES: Record<AppRoute, string> = {
   landing: 'Accueil',
@@ -38,18 +37,20 @@ const PAGE_TITLES: Record<AppRoute, string> = {
 
 export const App = () => {
   const [route, navigate, param] = useHashRoute();
-  const { dispatch } = useAppData();
-  const [role, setRole] = useState<UserRole>(isAdminRoute(route) ? 'admin' : 'student');
+  const { status, online, role, refresh } = useAppData();
+  const home = role === 'admin' ? 'admin' : 'dashboard';
+  // Chaque écran n'est ouvert qu'à son public ; le serveur contrôle de toute façon chaque demande.
+  const redirect: AppRoute | null =
+    status === 'guest' && !isPublicRoute(route) ? 'login'
+    : status !== 'ready' || route === 'landing' ? null
+    : route === 'register' && role === 'student' ? 'profile'
+    : isPublicRoute(route) || isAdminRoute(route) !== (role === 'admin') ? home
+    : null;
 
   useEffect(() => {
-    document.title = `${PAGE_TITLES[route]} — SkillSwap`;
-    if (!isPublicRoute(route)) setRole(isAdminRoute(route) ? 'admin' : 'student');
-  }, [route]);
-
-  const changeRole = (next: UserRole) => {
-    setRole(next);
-    navigate(next === 'admin' ? 'admin' : 'dashboard');
-  };
+    if (redirect) navigate(redirect);
+    else document.title = `${PAGE_TITLES[route]} — SkillSwap`;
+  }, [route, redirect, navigate]);
 
   const renderPage = () => {
     switch (route) {
@@ -80,29 +81,18 @@ export const App = () => {
     }
   };
 
-  let content;
-  if (route === 'landing') content = <LandingPage navigate={navigate} />;
-  else if (route === 'login') content = <LoginView navigate={navigate} onLogin={(r) => {
-    dispatch({ type: 'account/demo', state: initialState });
-    navigate(r === 'admin' ? 'admin' : 'dashboard');
-  }} />;
-  else if (route === 'register') content = <RegisterView navigate={navigate} onRegister={(profile) => {
-    dispatch({ type: 'account/register', profile });
-    navigate('profile');
-  }} />;
-  else
-    content = (
-      <AppShell route={route} role={role} navigate={navigate} onRoleChange={changeRole} onLogout={() => navigate('login')}>
-        <ErrorBoundary key={route}>
-          <Suspense fallback={<ListSkeleton />}>{renderPage()}</Suspense>
-        </ErrorBoundary>
-      </AppShell>
-    );
-
+  if (route === 'landing') return <LandingPage />;
+  const banner = online ? null : <ConnectionBanner />;
+  const waiting = <main className="mx-auto max-w-3xl p-6">{banner}<ListSkeleton /></main>;
+  if (redirect || status === 'loading') return waiting;
+  if (route === 'login') return <ErrorBoundary><Suspense fallback={waiting}><Pages.LoginView navigate={navigate} onLogin={(email, password) => login(email, password).then(refresh)} /></Suspense></ErrorBoundary>;
+  if (route === 'register') return <ErrorBoundary><Suspense fallback={waiting}><Pages.RegisterView navigate={navigate} onRegister={(...form) => register(...form).then(refresh)} /></Suspense></ErrorBoundary>;
   return (
-    <>
-      {content}
-      <DemoSwitcher route={route} navigate={navigate} />
-    </>
+    <AppShell route={route} role={role} navigate={navigate} onLogout={() => void logout().then(refresh)}>
+      {banner}
+      <ErrorBoundary key={route}>
+        <Suspense fallback={<ListSkeleton />}>{renderPage()}</Suspense>
+      </ErrorBoundary>
+    </AppShell>
   );
 };

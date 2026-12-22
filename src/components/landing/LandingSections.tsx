@@ -1,7 +1,6 @@
 import { ArrowRight, CalendarCheck, CheckCircle2, Coins, Search, Star, UserPlus, type LucideIcon } from 'lucide-react';
-import type { AppRoute } from '@/types/skillswap';
 import { Logo } from '@/components/ui/Logo';
-import { resources } from '@/data/mockData';
+import { resources } from '@/data/resources';
 import { decimalFr, integerFr } from '@/lib/format';
 
 const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
@@ -11,11 +10,7 @@ const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: Coins, title: 'Échangez vos SkillCoins', text: 'Chaque heure enseignée vous rapporte 60 SkillCoins, que vous dépensez pour apprendre à votre tour. Ce n’est pas de l’argent réel.' },
 ];
 
-interface Props {
-  navigate: (route: AppRoute) => void;
-}
-
-export const LandingSections = ({ navigate }: Props) => (
+export const LandingSections = () => (
   <>
     <section className="border-y border-base-300 bg-base-200/60" aria-label="Chiffres clés">
       <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-10 sm:px-6 md:grid-cols-4 lg:px-8">
@@ -62,9 +57,9 @@ export const LandingSections = ({ navigate }: Props) => (
             <p className="text-sm font-bold text-brand-700">Ressources</p>
             <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-ink-900">Les supports les mieux notés</h2>
           </div>
-          <button type="button" className="btn btn-outline border-base-300 bg-base-100" onClick={() => navigate('register')}>
+          <a href="#/register" className="btn btn-outline border-base-300 bg-base-100">
             Accéder à la bibliothèque <ArrowRight className="size-4" aria-hidden="true" />
-          </button>
+          </a>
         </div>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {resources.slice(0, 3).map((r) => (
@@ -104,8 +99,8 @@ export const LandingSections = ({ navigate }: Props) => (
           <h3 className="text-2xl font-extrabold">Prêt à rejoindre la communauté ?</h3>
           <p className="mt-2 text-slate-300">60 SkillCoins offerts à l’inscription : enseignez, partagez vos ressources et vos formations, et apprenez ce qui vous manque.</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <button type="button" className="btn btn-primary" onClick={() => navigate('register')}>Créer mon compte</button>
-            <button type="button" className="btn border-white/20 bg-white/10 text-white hover:bg-white/20" onClick={() => navigate('login')}>J'ai déjà un compte</button>
+            <a href="#/register" className="btn btn-primary">Créer mon compte</a>
+            <a href="#/login" className="btn border-white/20 bg-white/10 text-white hover:bg-white/20">J'ai déjà un compte</a>
           </div>
         </div>
       </div>
@@ -114,7 +109,7 @@ export const LandingSections = ({ navigate }: Props) => (
     <footer className="border-t border-base-300 bg-base-100">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-slate-500 sm:flex-row sm:px-6 lg:px-8">
         <Logo />
-        <p>© 2026 SkillSwap. Fait avec passion par des étudiants, pour des étudiants.</p>
+        <p>© {new Date().getFullYear()} SkillSwap. Fait avec passion par des étudiants, pour des étudiants.</p>
       </div>
     </footer>
   </>

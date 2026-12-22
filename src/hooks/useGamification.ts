@@ -1,14 +1,18 @@
-import { leaderboardSeed, ME } from '@/data/mockData';
+import { ME } from '@/lib/me';
+import { addDays, parseIsoDate, todayIso } from '@/lib/format';
 import { computeBadges } from '@/domain/badges';
 import { inPeriod, rankActive, rankTutors, weeklyChallenges } from '@/domain/gamification';
 import { useAppData } from '@/context/AppData';
 import { useProfileStats } from './useProfileStats';
 
-const WEEK = { from: '2026-12-14', to: '2026-12-20' };
-const MONTH = { from: '2026-12-01', to: '2026-12-31' };
+const currentWeek = () => {
+  const from = addDays(todayIso(), -((parseIsoDate(todayIso()).getDay() + 6) % 7));
+  return { from, to: addDays(from, 6) };
+};
+const currentMonth = () => ({ from: `${todayIso().slice(0, 7)}-01`, to: `${todayIso().slice(0, 7)}-31` });
 
 export const useGamification = () => {
-  const { sessions, offers, engagement, disabledBadges, goals, profile } = useAppData();
+  const { sessions, offers, engagement, disabledBadges, goals, profile, leaderboard } = useAppData();
   const stats = useProfileStats();
   const done = sessions.filter((s) => s.status === 'completed');
   const badges = computeBadges(
@@ -22,12 +26,12 @@ export const useGamification = () => {
     },
     disabledBadges,
   );
-  const month = done.filter((s) => inPeriod(s, MONTH.from, MONTH.to));
+  const month = done.filter((s) => inPeriod(s, currentMonth().from, currentMonth().to));
   const me = { id: ME, name: `${profile.shortName} (vous)`, initials: profile.initials, hoursTaught: stats.hoursTaught, sessions: done.length, rating: stats.rating };
-  const rows = [...leaderboardSeed, me];
+  const rows = [...leaderboard.filter((r) => r.id !== ME), me];
   return {
     badges,
-    challenges: weeklyChallenges(sessions, ME, WEEK),
+    challenges: weeklyChallenges(sessions, ME, currentWeek()),
     tutors: rankTutors(rows),
     active: rankActive(rows),
     goals,

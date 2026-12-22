@@ -137,12 +137,3 @@ export const resources: ResourceItem[] = [
     description: '300 termes techniques classés par thème avec leur traduction et un exemple.',
   },
 ];
-
-export const subjectsList = [
-  'Informatique',
-  'Mathématiques',
-  'Langues',
-  'Design',
-  'Finance',
-  'Physique',
-] as const;

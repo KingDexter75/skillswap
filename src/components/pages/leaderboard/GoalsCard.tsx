@@ -17,9 +17,8 @@ export const GoalsCard = ({ goals, progress }: { goals: Goals; progress: Goals }
   const save = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!draft) return;
-    dispatch({ type: 'goals/set', goals: draft });
     setDraft(null);
-    notify('Objectifs mis à jour.');
+    void dispatch({ type: 'goals/set', goals: draft }).then((ok) => { if (ok) notify('Objectifs mis à jour.'); else setDraft(draft); });
   };
 
   return (

@@ -1,6 +1,6 @@
 import { Check, Clock3, Coins, Download, FileSpreadsheet, FileText, FileType2, Presentation, Star, User, XCircle } from 'lucide-react';
 import type { ResourceFileType, ResourceItem } from '@/types/skillswap';
-import { ME } from '@/data/mockData';
+import { ME } from '@/lib/me';
 import { hasBought, resourcePrice } from '@/domain/rewards';
 import { useAppData } from '@/context/AppData';
 import { useWallet } from '@/hooks/useWallet';
@@ -27,22 +27,21 @@ interface Props {
 
 const Action = ({ resource: r, downloading, downloaded, onDownload }: Props) => {
   const { ledger, dispatch } = useAppData();
-  const { balance } = useWallet();
+  const { available } = useWallet();
   const { notify } = useToast();
   if (r.status === 'pending') return <span className="badge gap-1 border-0 bg-amber-50 font-semibold text-amber-700"><Clock3 className="size-3.5" aria-hidden="true" /> En attente de validation</span>;
   if (r.status === 'rejected') return <span className="badge gap-1 border-0 bg-red-50 font-semibold text-red-700"><XCircle className="size-3.5" aria-hidden="true" /> Refusée</span>;
   const price = resourcePrice(r.pages);
   if (r.authorId !== ME && !hasBought(ledger, r.id, ME)) {
-    const short = balance < price;
+    const short = available < price;
     return (
       <span className="flex flex-col items-stretch gap-1 sm:items-end">
-        <button type="button" className="btn btn-primary btn-sm" disabled={short} onClick={() => {
-          dispatch({ type: 'resource/buy', id: r.id });
-          notify(`« ${r.title} » obtenue : ${price} SkillCoins versés à ${r.author}.`);
-        }} aria-label={`Obtenir ${r.title} pour ${price} SkillCoins`}>
-          <Coins className="size-4" aria-hidden="true" /> Obtenir · {price} SkillCoins
+        <button type="button" className="btn btn-primary btn-sm" disabled={short} onClick={async () => {
+          if (await dispatch({ type: 'resource/buy', id: r.id })) notify(`« ${r.title} » obtenue : ${price} SkillCoins versés à ${r.author}.`);
+        }}>
+          <Coins className="size-4" aria-hidden="true" /> Obtenir <span className="sr-only">{r.title}</span> pour {price} SkillCoins
         </button>
-        {short && <span className="text-xs text-error">Solde insuffisant ({balance})</span>}
+        {short && <span className="text-xs text-error">Solde insuffisant ({available})</span>}
       </span>
     );
   }

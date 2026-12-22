@@ -9,8 +9,9 @@ export const ModerationQueue = () => {
   const pending = resources.filter((r) => r.status === 'pending');
 
   const review = (id: string, title: string, approve: boolean, reward: number) => {
-    dispatch({ type: 'resource/review', id, approve });
-    notify(approve ? `« ${title} » validée : ${reward} SkillCoins versés à l'auteur.` : `« ${title} » refusée : aucun point versé.`, approve ? 'success' : 'info');
+    void dispatch({ type: 'resource/review', id, approve }).then((ok) => {
+      if (ok) notify(approve ? `« ${title} » validée : ${reward} SkillCoins versés à l'auteur.` : `« ${title} » refusée : aucun point versé.`, approve ? 'success' : 'info');
+    });
   };
 
   return (

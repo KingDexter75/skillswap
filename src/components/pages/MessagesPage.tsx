@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Flag, MessageSquare } from 'lucide-react';
-import type { Attachment } from '@/types/skillswap';
+import type { Attachment, ChatMessage } from '@/types/skillswap';
+import { MESSAGE_PAGE } from '@/domain/attachments';
+import { fetchMessagesBefore } from '@/lib/api';
 import { uid, useAppData } from '@/context/AppData';
-import { usePartner } from '@/hooks/usePartner';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Avatar } from '@/components/ui/Avatar';
+import { useToast } from '@/components/ui/Toast';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ReportModal } from '@/components/modals/ReportModal';
 import { cx, relativeTime } from '@/lib/format';
@@ -13,23 +15,38 @@ import { Composer } from './messages/Composer';
 
 export const MessagesPage = () => {
   const { conversations, dispatch } = useAppData();
-  const partner = usePartner();
   const [activeId, setActiveId] = useState<string | null>(conversations[0]?.id ?? null);
   const [mobileThread, setMobileThread] = useState(false);
   const [reporting, setReporting] = useState(false);
+  const [history, setHistory] = useState<{ id: string; messages: ChatMessage[]; complete: boolean }>();
+  const { notify } = useToast();
   const endRef = useRef<HTMLDivElement>(null);
-  const active = conversations.find((c) => c.id === activeId) ?? null;
+  const active = conversations.find((c) => c.id === activeId) ?? conversations[0] ?? null;
+  const latest = active?.messages ?? [];
+  const lastId = latest.at(-1)?.id;
+  // L'historique chargé s'arrête là où commencent les derniers messages ; s'ils ne se touchent plus, il est ignoré.
+  const joint = history && history.id === active?.id ? history.messages.findIndex((m) => m.id === latest[0]?.id) : -1;
+  const messages = joint < 0 ? latest : [...history!.messages.slice(0, joint), ...latest];
+  const hasOlder = joint < 0 ? latest.length >= MESSAGE_PAGE : !history!.complete;
+
+  const loadOlder = async () => {
+    try {
+      const older = await fetchMessagesBefore(active!.id, messages[0]!.id);
+      setHistory({ id: active!.id, messages: [...older, ...messages], complete: older.length < MESSAGE_PAGE });
+    } catch (e) {
+      notify((e as Error).message, 'error');
+    }
+  };
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: 'end' });
-    if (active?.unread) dispatch({ type: 'conversation/read', id: active.id });
-  }, [active?.messages.length, active?.unread, active?.id, dispatch]);
+    if (active?.unread) void dispatch({ type: 'conversation/read', id: active.id });
+  }, [lastId, active?.unread, active?.id, dispatch]);
 
-  const send = (text: string, attachment?: Attachment) => {
-    if (!active) return;
+  const send = async (text: string, attachment?: Attachment): Promise<boolean> => {
+    if (!active) return false;
     const time = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-    dispatch({ type: 'message/send', conversationId: active.id, message: { id: uid('m'), fromMe: true, text, time, attachment } });
-    partner.reply(active.id, active.name);
+    return dispatch({ type: 'message/send', conversationId: active.id, message: { id: uid('ms'), fromMe: true, text, time, attachment } });
   };
 
   return (
@@ -41,7 +58,7 @@ export const MessagesPage = () => {
           <ul className="divide-y divide-base-300">
             {conversations.map((c) => (
               <li key={c.id}>
-                <button type="button" onClick={() => { setActiveId(c.id); setMobileThread(true); }} className={cx('flex w-full items-center gap-3 p-4 text-left transition hover:bg-base-200', c.id === activeId && 'bg-brand-50')} aria-current={c.id === activeId ? 'true' : undefined}>
+                <button type="button" onClick={() => { setActiveId(c.id); setMobileThread(true); }} className={cx('flex w-full items-center gap-3 p-4 text-left transition hover:bg-base-200', c.id === active?.id && 'bg-brand-50')} aria-current={c.id === activeId ? 'true' : undefined}>
                   <Avatar initials={c.initials} size="sm" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
@@ -64,17 +81,18 @@ export const MessagesPage = () => {
                 <button type="button" className="btn btn-ghost btn-sm btn-square md:hidden" onClick={() => setMobileThread(false)} aria-label="Retour aux conversations">
                   <ArrowLeft className="size-4" />
                 </button>
-                <Avatar initials={active.initials} size="sm" online />
+                <Avatar initials={active.initials} size="sm" />
                 <p className="flex-1 font-semibold text-ink-900">{active.name}</p>
                 <button type="button" className="btn btn-ghost btn-xs text-slate-500" onClick={() => setReporting(true)}>
                   <Flag className="size-3.5" aria-hidden="true" /> Signaler
                 </button>
               </header>
               <div className="flex-1 space-y-3 overflow-y-auto bg-base-200/50 p-4">
-                {active.messages.map((m) => <MessageBubble key={m.id} message={m} />)}
+                {hasOlder && <p className="text-center"><button type="button" className="btn btn-ghost btn-xs" onClick={() => void loadOlder()}>Afficher les messages précédents</button></p>}
+                {messages.map((m) => <MessageBubble key={m.id} message={m} />)}
                 <div ref={endRef} />
               </div>
-              <Composer conversationId={active.id} onSend={send} />
+              <Composer key={active.id} conversationId={active.id} onSend={send} />
             </>
           ) : (
             <div className="grid flex-1 place-items-center p-6">

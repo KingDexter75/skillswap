@@ -3,13 +3,11 @@ import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, PartyPopper } from 
 import type { Navigate } from '@/hooks/useHashRoute';
 import { lessonsOf, nextLesson, progressPercent, resumeLesson } from '@/domain/courses';
 import { useAppData } from '@/context/AppData';
-import { useToast } from '@/components/ui/Toast';
-import { rewardView, viewReward } from '@/domain/rewards';
-import { TODAY } from '@/context/rewardsReducer';
-import { ME } from '@/data/mockData';
+import { rewardView } from '@/domain/rewards';
+import { ME } from '@/lib/me';
 import { Tabs } from '@/components/ui/Tabs';
 import { Avatar } from '@/components/ui/Avatar';
-import { durationLabel } from '@/lib/format';
+import { durationLabel, todayIso } from '@/lib/format';
 import { Curriculum } from './Curriculum';
 
 // Sauvegarder la position à chaque timeupdate (4 fois par seconde) surchargerait l'état pour rien.
@@ -17,7 +15,6 @@ const SAVE_EVERY_SECONDS = 5;
 
 export const CoursePlayerPage = ({ courseId, navigate }: { courseId: string; navigate: Navigate }) => {
   const { courses, progress, ledger, dispatch } = useAppData();
-  const { notify } = useToast();
   const course = courses.find((c) => c.id === courseId);
   const p = progress[courseId];
   const [activeId, setActiveId] = useState(() => (course ? resumeLesson(course, p)?.id : undefined));
@@ -37,7 +34,7 @@ export const CoursePlayerPage = ({ courseId, navigate }: { courseId: string; nav
     setAutoPlay(play);
   };
   const complete = () => {
-    dispatch({ type: 'lesson/complete', courseId, lessonId: lesson.id });
+    void dispatch({ type: 'lesson/complete', courseId, lessonId: lesson.id });
     const next = nextLesson(course, lesson.id);
     if (next) select(next.id);
   };
@@ -76,12 +73,13 @@ export const CoursePlayerPage = ({ courseId, navigate }: { courseId: string; nav
                 watched.current.last = t;
                 if (Math.abs(t - lastSaved.current) < SAVE_EVERY_SECONDS) return;
                 lastSaved.current = t;
-                dispatch({ type: 'lesson/position', courseId, lessonId: lesson.id, seconds: t });
+                void dispatch({ type: 'lesson/position', courseId, lessonId: lesson.id, seconds: t });
               }}
               onEnded={() => {
                 const played = watched.current.lessonId === lesson.id ? watched.current.seconds : 0;
-                if (rewardView(ledger, lesson, course.authorId, ME, played, TODAY).ok) notify(`Vue complète : ${viewReward(lesson.seconds)} SkillCoins versés à ${course.authorName}.`, 'info');
-                dispatch({ type: 'lesson/viewed', courseId, lessonId: lesson.id, played });
+                if (rewardView(ledger, lesson, course.authorId, ME, played, todayIso()).ok) {
+                  void dispatch({ type: 'lesson/viewed', courseId, lessonId: lesson.id, played });
+                }
                 complete();
               }}
             />

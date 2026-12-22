@@ -1,4 +1,4 @@
-import { ME } from '@/data/mockData';
+import { ME } from '@/lib/me';
 import { overallRating } from '@/domain/rating';
 import { useAppData } from '@/context/AppData';
 import { useWallet } from './useWallet';

@@ -1,5 +1,6 @@
 import { CircleHelp, Coins, ShieldCheck, X } from 'lucide-react';
 import type { AppRoute, UserRole } from '@/types/skillswap';
+import { preload } from '@/components/pages/lazyPages';
 import { useWallet } from '@/hooks/useWallet';
 import { Logo } from '@/components/ui/Logo';
 import { cx, integerFr } from '@/lib/format';
@@ -22,8 +23,8 @@ interface NavLinkProps {
 
 const ROW = 'flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors max-lg:min-h-11';
 
-const NavLink = ({ item: { label, icon: Icon }, active, badge = 0, onClick }: NavLinkProps) => (
-  <button type="button" onClick={onClick} aria-current={active ? 'page' : undefined} className={cx(ROW, active ? 'bg-brand-700 text-white' : 'hover:bg-white/10 hover:text-white')}>
+const NavLink = ({ item: { route, label, icon: Icon }, active, badge = 0, onClick }: NavLinkProps) => (
+  <button type="button" onClick={onClick} onPointerEnter={() => preload(route)} aria-current={active ? 'page' : undefined} className={cx(ROW, active ? 'bg-brand-700 text-white' : 'hover:bg-white/10 hover:text-white')}>
     <Icon className="size-5" aria-hidden="true" />
     <span className="flex-1 text-left">{label}</span>
     {badge > 0 && (

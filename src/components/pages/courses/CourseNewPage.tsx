@@ -3,11 +3,11 @@ import type { CourseSection } from '@/types/courses';
 import type { SkillLevel } from '@/types/skillswap';
 import type { Navigate } from '@/hooks/useHashRoute';
 import { courseSeconds, lessonsOf, validateCourse, validateCourseInfo } from '@/domain/courses';
-import { ME } from '@/data/mockData';
+import { ME } from '@/lib/me';
 import { uid, useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useToast } from '@/components/ui/Toast';
-import { cx, durationLabel } from '@/lib/format';
+import { cx, durationLabel, todayIso } from '@/lib/format';
 import { CurriculumEditor } from './CurriculumEditor';
 import { Curriculum } from './Curriculum';
 import { CourseCover } from './CourseCover';
@@ -27,7 +27,7 @@ export const CourseNewPage = ({ navigate }: { navigate: Navigate }) => {
 
   const draft = {
     id, ...info, objectives: info.objectives.split('\n').map((o) => o.trim()).filter(Boolean),
-    authorId: ME, authorName: profile.shortName, authorInitials: profile.initials, rating: 0, learners: 0, createdAt: '2026-12-22', sections,
+    authorId: ME, authorName: profile.shortName, authorInitials: profile.initials, rating: 0, learners: 0, createdAt: todayIso(), sections,
   };
 
   const next = () => {
@@ -36,10 +36,10 @@ export const CourseNewPage = ({ navigate }: { navigate: Navigate }) => {
     if (!problem) setStep(step + 1);
   };
 
-  const publish = () => {
+  const publish = async () => {
     const problem = validateCourse(draft);
     if (problem) return setError(problem);
-    dispatch({ type: 'course/publish', course: draft });
+    if (!(await dispatch({ type: 'course/publish', course: draft }))) return;
     notify('Formation publiée : elle est visible dans le catalogue.');
     navigate('courses', draft.id);
   };
@@ -75,7 +75,7 @@ export const CourseNewPage = ({ navigate }: { navigate: Navigate }) => {
       {error && <p className="mt-4 text-sm font-medium text-error" role="alert">{error}</p>}
       <div className="mt-6 flex justify-between gap-2">
         <button type="button" className="btn btn-ghost" onClick={() => (step ? setStep(step - 1) : navigate('courses'))}>{step ? 'Retour' : 'Annuler'}</button>
-        {step < 2 ? <button type="button" className="btn btn-primary" onClick={next}>Continuer</button> : <button type="button" className="btn btn-primary" onClick={publish}>Publier la formation</button>}
+        {step < 2 ? <button type="button" className="btn btn-primary" onClick={next}>Continuer</button> : <button type="button" className="btn btn-primary" onClick={() => void publish()}>Publier la formation</button>}
       </div>
     </>
   );

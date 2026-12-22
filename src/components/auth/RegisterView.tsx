@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { ArrowLeft, Mail, User } from 'lucide-react';
-import type { AppRoute, Profile } from '@/types/skillswap';
-import { toProfile, validateAccount, validateProfile, type AccountForm, type Errors, type ProfileForm } from '@/domain/registration';
+import type { AppRoute } from '@/types/skillswap';
+import { validateAccount, validateProfile, type AccountForm, type Errors, type ProfileForm } from '@/domain/registration';
 import { useToast } from '@/components/ui/Toast';
 import { cx } from '@/lib/format';
 import { AuthSplitLayout } from './AuthSplitLayout';
@@ -11,7 +11,7 @@ import { RegisterProfileStep } from './RegisterProfileStep';
 
 interface RegisterViewProps {
   navigate: (route: AppRoute) => void;
-  onRegister: (profile: Profile) => void;
+  onRegister: (account: AccountForm, profile: ProfileForm, photo?: File) => Promise<void>;
 }
 
 const passwordStrength = (pwd: string): { score: number; label: string; tone: string } => {
@@ -35,18 +35,20 @@ export const RegisterView = ({ navigate, onRegister }: RegisterViewProps) => {
   const photoUrl = useMemo(() => (photo && photo.type.startsWith('image/') ? URL.createObjectURL(photo) : undefined), [photo]);
   const initials = account.fullName.trim().split(/\s+/).map((p) => p.charAt(0)).join('').slice(0, 2).toUpperCase();
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const next = step === 1 ? validateAccount(account) : validateProfile(details, photo);
     setErrors(next);
     if (Object.keys(next).length > 0) return;
     if (step === 1) return setStep(2);
     setLoading(true);
-    window.setTimeout(() => {
-      setLoading(false);
+    try {
+      await onRegister(account, details, photo);
       notify('Compte créé ! 60 SkillCoins de bienvenue vous ont été offerts.');
-      onRegister(toProfile(account, details, photoUrl));
-    }, 800);
+    } catch (e) {
+      notify((e as Error).message, 'error');
+      setLoading(false);
+    }
   };
 
   return (
@@ -60,7 +62,7 @@ export const RegisterView = ({ navigate, onRegister }: RegisterViewProps) => {
       <h1 className="mt-1 text-2xl font-extrabold text-ink-900">Créer un compte étudiant</h1>
       <progress className="progress progress-primary mt-3 h-1.5 w-full" value={step} max={2} aria-label={`Étape ${step} sur 2`} />
 
-      <form className="mt-6 space-y-4" onSubmit={submit} noValidate>
+      <form className="mt-6 space-y-4" onSubmit={(e) => void submit(e)} noValidate>
         {step === 1 ? (
           <>
             <TextField label="Nom complet" value={account.fullName} onChange={(v) => setA('fullName', v)} error={errors.fullName} icon={<User className="size-4 text-slate-500" aria-hidden="true" />} placeholder="Ex. Sarah Nkoa" autoComplete="name" />

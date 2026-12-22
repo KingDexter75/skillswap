@@ -8,7 +8,7 @@ const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const iso = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
 export const CalendarView = ({ sessions, onDetails }: { sessions: SessionItem[]; onDetails: (s: SessionItem) => void }) => {
-  const [month, setMonth] = useState({ y: 2026, m: 11 });
+  const [month, setMonth] = useState(() => ({ y: new Date().getFullYear(), m: new Date().getMonth() }));
   const [day, setDay] = useState<string | null>(null);
   const first = new Date(month.y, month.m, 1);
   const offset = (first.getDay() + 6) % 7;

@@ -1,9 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { validateBooking } from '@/domain/booking';
 import { BookingModal } from '@/components/modals/BookingModal';
 import { SessionsPage } from '@/components/pages/SessionsPage';
-import { tutoringOffers } from '@/data/mockData';
+import { useAppData } from '@/context/AppData';
+import { ME, tutoringOffers } from '@/data/mockData';
 import { renderWithProviders } from './render';
 
 describe('règles de réservation', () => {
@@ -16,14 +17,21 @@ describe('règles de réservation', () => {
   });
 });
 
+// Joue la réponse du partenaire, qui vient normalement du serveur.
+const PartnerAccepts = () => {
+  const { sessions, dispatch } = useAppData();
+  const sent = sessions.find((s) => s.status === 'pending' && s.requestedBy === ME)!;
+  return <button type="button" onClick={() => void dispatch({ type: 'session/status', id: sent.id, status: 'accepted' })}>Le partenaire accepte</button>;
+};
+
 describe('parcours de réservation', () => {
   it("offre, profil, disponibilités, date, demande, acceptation puis confirmation", async () => {
-    vi.useFakeTimers();
     const marie = tutoringOffers.find((o) => o.id === 'of-1')!;
     renderWithProviders(
       <>
         <BookingModal offer={marie} onClose={() => {}} />
         <SessionsPage />
+        <PartnerAccepts />
       </>,
     );
     const dialog = screen.getAllByRole('dialog')[0]!;
@@ -36,17 +44,13 @@ describe('parcours de réservation', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Continuer' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Envoyer la demande' }));
 
-    await act(() => vi.advanceTimersByTimeAsync(400));
-    expect(screen.getByRole('tab', { name: /Demandes envoyées/ })).toHaveTextContent('2');
-    await act(() => vi.advanceTimersByTimeAsync(1600));
-    fireEvent.click(screen.getByRole('tab', { name: /Demandes envoyées/ }));
-    await act(() => vi.advanceTimersByTimeAsync(400));
+    fireEvent.click(await screen.findByRole('tab', { name: /Demandes envoyées 2/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Le partenaire accepte' }));
     expect(screen.getAllByText('Acceptée')).toHaveLength(2);
     const calendarBefore = screen.getByRole('tab', { name: /Calendrier/ }).textContent;
     fireEvent.click(screen.getByRole('button', { name: /Détails de la session Mathématiques appliquées du 26/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirmer la réservation' }));
     expect(screen.getByRole('tab', { name: /Demandes envoyées/ })).toHaveTextContent('1');
     expect(screen.getByRole('tab', { name: /Calendrier/ }).textContent).not.toBe(calendarBefore);
-    vi.useRealTimers();
   });
 });

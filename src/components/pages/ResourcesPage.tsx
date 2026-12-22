@@ -1,30 +1,29 @@
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { Plus, Search, SearchX } from 'lucide-react';
 import type { ResourceFileType, ResourceItem } from '@/types/skillswap';
-import { subjectsList } from '@/data/mockData';
+import { subjectsList } from '@/data/catalog';
 import { useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { ShowMore, useShown } from '@/components/ui/ShowMore';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { ListSkeleton } from '@/components/ui/Skeleton';
 import { AddResourceModal } from '@/components/modals/AddResourceModal';
 import { useToast } from '@/components/ui/Toast';
-import { useSimulatedLoading } from '@/hooks/useSimulatedLoading';
+import { downloadResource } from '@/lib/api';
 import { cx, parseIsoDate } from '@/lib/format';
-import { ME } from '@/data/mockData';
+import { ME } from '@/lib/me';
 import { ResourceRow } from './resources/ResourceRow';
 
 type DateFilter = '' | '7' | '30' | '90';
 type RatingFilter = '' | '4.5' | '4';
 type SortKey = 'recent' | 'rating' | 'downloads';
 
-const TODAY = new Date(2026, 11, 22);
-
-const daysSince = (iso: string) => Math.round((TODAY.getTime() - parseIsoDate(iso).getTime()) / 86_400_000);
+const daysSince = (iso: string) => Math.round((Date.now() - parseIsoDate(iso).getTime()) / 86_400_000);
 
 export const ResourcesPage = () => {
   const { resources, dispatch } = useAppData();
   const { notify } = useToast();
   const [query, setQuery] = useState('');
+  const search = useDeferredValue(query);
   const [subject, setSubject] = useState('');
   const [fileType, setFileType] = useState<'' | ResourceFileType>('');
   const [dateFilter, setDateFilter] = useState<DateFilter>('');
@@ -33,10 +32,9 @@ export const ResourcesPage = () => {
   const [addOpen, setAddOpen] = useState(false);
   const [downloading, setDownloading] = useState<string | null>(null);
   const [downloaded, setDownloaded] = useState<Set<string>>(new Set());
-  const loading = useSimulatedLoading('resources');
 
   const list = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = search.trim().toLowerCase();
     return resources
       .filter((r) => r.status === 'approved' || r.authorId === ME)
       .filter((r) => !q || `${r.title} ${r.description} ${r.author}`.toLowerCase().includes(q))
@@ -45,26 +43,27 @@ export const ResourcesPage = () => {
       .filter((r) => !dateFilter || daysSince(r.uploadedAt) <= Number(dateFilter))
       .filter((r) => !ratingFilter || r.rating >= Number(ratingFilter))
       .sort((a, b) => (sort === 'rating' ? b.rating - a.rating : sort === 'downloads' ? b.downloads - a.downloads : b.uploadedAt.localeCompare(a.uploadedAt)));
-  }, [resources, query, subject, fileType, dateFilter, ratingFilter, sort]);
+  }, [resources, search, subject, fileType, dateFilter, ratingFilter, sort]);
+
+  const { shown, ...remaining } = useShown(list);
 
   const reset = () => { setQuery(''); setSubject(''); setFileType(''); setDateFilter(''); setRatingFilter(''); };
   const hasFilters = Boolean(query || subject || fileType || dateFilter || ratingFilter);
 
-  const download = (r: ResourceItem) => {
+  const download = async (r: ResourceItem) => {
     setDownloading(r.id);
-    window.setTimeout(() => {
-      const content = `${r.title}\n\nAuteur : ${r.author}\nMatière : ${r.subject}\n\n${r.description}\n\n(Fichier de démonstration SkillSwap)`;
-      const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${r.title.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}.txt`;
-      a.click();
+    try {
+      const { blob, name } = await downloadResource(r.id);
+      const url = URL.createObjectURL(blob);
+      Object.assign(document.createElement('a'), { href: url, download: name }).click();
       URL.revokeObjectURL(url);
-      dispatch({ type: 'resource/download', id: r.id });
+      void dispatch({ type: 'resource/download', id: r.id });
       setDownloaded((s) => new Set(s).add(r.id));
-      setDownloading(null);
       notify(`« ${r.title} » téléchargé.`);
-    }, 600);
+    } catch (e) {
+      notify((e as Error).message, 'error');
+    }
+    setDownloading(null);
   };
 
   const sel = (active: boolean) => cx('select select-sm w-full', active && 'border-brand-600 bg-brand-50 font-semibold text-brand-700');
@@ -129,15 +128,14 @@ export const ResourcesPage = () => {
       </div>
 
       <div className="mt-3" aria-live="polite">
-        {loading ? (
-          <ListSkeleton count={4} lines={1} />
-        ) : list.length === 0 ? (
+        {list.length === 0 ? (
           <EmptyState icon={SearchX} title="Aucune ressource trouvée" description="Modifiez vos filtres ou partagez la première ressource sur ce sujet." action={<button type="button" className="btn btn-primary btn-sm" onClick={() => setAddOpen(true)}>Ajouter une ressource</button>} />
         ) : (
           <ul className="space-y-3">
-            {list.map((r) => <ResourceRow key={r.id} resource={r} downloading={downloading === r.id} downloaded={downloaded.has(r.id)} onDownload={() => download(r)} />)}
+            {shown.map((r) => <ResourceRow key={r.id} resource={r} downloading={downloading === r.id} downloaded={downloaded.has(r.id)} onDownload={() => void download(r)} />)}
           </ul>
         )}
+        <ShowMore {...remaining} />
       </div>
 
       <AddResourceModal open={addOpen} onClose={() => setAddOpen(false)} />

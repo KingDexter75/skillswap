@@ -16,8 +16,7 @@ export const AdminReportsPage = () => {
   const { notify } = useToast();
   const { reports, dispatch } = useAppData();
   const resolve = (id: string, action: string) => {
-    dispatch({ type: 'report/resolve', id });
-    notify(action);
+    void dispatch({ type: 'report/resolve', id }).then((ok) => { if (ok) notify(action); });
   };
   return (
     <>

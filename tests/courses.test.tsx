@@ -8,6 +8,7 @@ import { CoursesPage } from '@/components/pages/courses/CoursesPage';
 import { renderWithProviders } from './render';
 
 vi.mock('@/lib/video', () => ({ readVideoDuration: (f: File) => Promise.resolve(f.name.startsWith('long') ? 601 : 120) }));
+vi.mock('@/lib/api', () => ({ uploadFile: (_: string, f: File) => Promise.resolve({ id: f.name, url: `/api/files/${f.name}` }) }));
 
 const py = courses.find((c) => c.id === 'py-101')!;
 
@@ -63,7 +64,7 @@ describe('publication', () => {
     const input = screen.getByLabelText('Ajouter des vidéos à la section 1');
     fireEvent.change(input, { target: { files: [new File(['x'], 'long-cours.mp4', { type: 'video/mp4' }), new File(['x'], 'formules.mp4', { type: 'video/mp4' })] } });
     expect(await screen.findByRole('alert')).toHaveTextContent('long-cours.mp4');
-    expect(screen.getByLabelText('Titre de la vidéo 1')).toHaveValue('formules');
+    expect(await screen.findByLabelText('Titre de la vidéo 1')).toHaveValue('formules');
     fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
     fireEvent.click(screen.getByRole('button', { name: 'Publier la formation' }));
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('courses', expect.stringMatching(/^cr-/)));

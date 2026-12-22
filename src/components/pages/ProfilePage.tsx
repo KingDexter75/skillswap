@@ -31,9 +31,10 @@ export const ProfilePage = () => {
   const save = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!draft) return;
-    dispatch({ type: 'profile/update', profile: Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, v.trim()]).filter(([k, v]) => v || k === 'bio')) });
     setDraft(null);
-    notify('Profil mis à jour.');
+    void dispatch({ type: 'profile/update', profile: Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, v.trim()]).filter(([k, v]) => v || k === 'bio')) })
+      // Après un échec, le formulaire se rouvre avec ce qui avait été saisi.
+      .then((ok) => { if (ok) notify('Profil mis à jour.'); else setDraft(draft); });
   };
 
   return (

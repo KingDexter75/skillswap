@@ -4,8 +4,10 @@ import type { ResourceFileType } from '@/types/skillswap';
 import { Modal } from '@/components/ui/Modal';
 import { uid, useAppData } from '@/context/AppData';
 import { useToast } from '@/components/ui/Toast';
-import { subjectsList } from '@/data/mockData';
+import { subjectsList } from '@/data/catalog';
 import { publishReward } from '@/domain/rewards';
+import { uploadFile } from '@/lib/api';
+import { todayIso } from '@/lib/format';
 
 const ACCEPTED: Record<string, ResourceFileType> = { pdf: 'PDF', doc: 'DOC', docx: 'DOCX', txt: 'TXT', pptx: 'PPTX', xlsx: 'XLSX' };
 const PAGE_UNIT: Partial<Record<ResourceFileType, string>> = { PPTX: 'diapositives', XLSX: 'feuilles' };
@@ -21,6 +23,7 @@ export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: ()
   const [pages, setPages] = useState(1);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
 
   const fileType = file ? ACCEPTED[file.name.split('.').pop()?.toLowerCase() ?? ''] : undefined;
   const unit = (fileType && PAGE_UNIT[fileType]) ?? 'pages';
@@ -55,7 +58,7 @@ export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: ()
     setError('');
   };
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!file) {
       setError('Veuillez sélectionner un fichier.');
@@ -66,8 +69,13 @@ export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: ()
       return;
     }
     const ext = file.name.split('.').pop()?.toLowerCase() ?? 'pdf';
+    setSending(true);
+    const stored = await uploadFile('document', file).catch((e: Error) => setError(e.message));
+    setSending(false);
+    if (!stored) return;
     const sizeMb = Math.max(0.1, Math.round((file.size / (1024 * 1024)) * 10) / 10);
-    dispatch({ type: 'resource/add', resource: {
+    const added = await dispatch({ type: 'resource/add', resource: {
+      fileId: stored.id,
       id: uid('rs'),
       title: title.trim() || file.name,
       subject,
@@ -79,9 +87,10 @@ export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: ()
       sizeMb,
       rating: 0,
       downloads: 0,
-      uploadedAt: '2026-12-22',
+      uploadedAt: todayIso(),
       description: description.trim() || 'Ressource partagée par la communauté SkillSwap.',
     } });
+    if (!added) return;
     notify(`Ressource envoyée : vous recevrez ${publishReward(pages)} SkillCoins après validation par un modérateur.`);
     reset();
     onClose();
@@ -96,11 +105,11 @@ export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: ()
       footer={
         <>
           <button type="button" className="btn btn-ghost" onClick={() => { reset(); onClose(); }}>Annuler</button>
-          <button type="submit" form="add-resource-form" className="btn btn-primary">Publier</button>
+          <button type="submit" form="add-resource-form" className="btn btn-primary" disabled={sending}>{sending ? 'Envoi en cours…' : 'Publier'}</button>
         </>
       }
     >
-      <form id="add-resource-form" className="space-y-4" onSubmit={submit}>
+      <form id="add-resource-form" className="space-y-4" onSubmit={(e) => void submit(e)}>
         <input ref={inputRef} type="file" accept=".pdf,.doc,.docx,.txt,.pptx,.xlsx" className="hidden" onChange={(e) => pick(e.target.files?.[0])} aria-label="Choisir un fichier" />
         {file ? (
           <div className="flex items-center gap-3 rounded-xl border border-base-300 p-3">

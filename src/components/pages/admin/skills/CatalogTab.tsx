@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Plus } from 'lucide-react';
 import type { SubjectIcon as IconKey } from '@/types/skillswap';
-import { peers } from '@/data/mockData';
 import { useAppData } from '@/context/AppData';
 import { SubjectIcon } from '@/components/ui/SubjectIcon';
 import { useToast } from '@/components/ui/Toast';
@@ -11,19 +10,18 @@ const ICONS: IconKey[] = ['code', 'math', 'database', 'language', 'physics', 'de
 const slug = (label: string) => label.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export const CatalogTab = () => {
-  const { topics, offers, wants, dispatch } = useAppData();
+  const { topics, peers, dispatch } = useAppData();
   const { notify } = useToast();
   const [label, setLabel] = useState('');
   const [icon, setIcon] = useState<IconKey>('code');
-  const all = [...peers.map((p) => ({ offers: p.offers, wants: p.wants })), { offers, wants }];
-  const count = (topic: string, key: 'offers' | 'wants') => all.filter((s) => s[key].some((k) => k.topic === topic)).length;
+  const count = (topic: string, key: 'offers' | 'wants') => peers.filter((s) => s[key].some((k) => k.topic === topic)).length;
 
   const add = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const id = slug(label);
     if (!id || topics.some((t) => t.id === id)) return notify('Cette compétence existe déjà ou son nom est invalide.', 'info');
-    dispatch({ type: 'topic/add', topic: { id, label: label.trim(), icon } });
-    notify(`Compétence « ${label.trim()} » ajoutée au catalogue.`);
+    void dispatch({ type: 'topic/add', topic: { id, label: label.trim(), icon } })
+      .then((ok) => { if (ok) notify(`Compétence « ${label.trim()} » ajoutée au catalogue.`); });
     setLabel('');
   };
 

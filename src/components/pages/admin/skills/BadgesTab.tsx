@@ -13,7 +13,7 @@ export const BadgesTab = () => {
               <td className="font-semibold text-ink-900">{b.label}</td>
               <td className="text-sm text-slate-600">{b.description}</td>
               <td data-label="Actif" className="text-right">
-                <input type="checkbox" className="toggle toggle-primary" checked={!disabledBadges.includes(b.id)} onChange={() => dispatch({ type: 'badge/toggle', id: b.id })} aria-label={`Activer le badge ${b.label}`} />
+                <input type="checkbox" className="toggle toggle-primary" checked={!disabledBadges.includes(b.id)} onChange={() => void dispatch({ type: 'badge/toggle', id: b.id, enabled: disabledBadges.includes(b.id) })} aria-label={`Activer le badge ${b.label}`} />
               </td>
             </tr>
           ))}

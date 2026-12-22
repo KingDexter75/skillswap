@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ChevronDown, Coins, LayoutDashboard, LogOut, Menu, Search, ShieldCheck, User, X } from 'lucide-react';
+import { ChevronDown, Coins, LayoutDashboard, LogOut, Menu, Search, User, X } from 'lucide-react';
 import type { AppRoute, UserRole } from '@/types/skillswap';
 import { useWallet } from '@/hooks/useWallet';
 import { useAppData } from '@/context/AppData';
 import { Avatar } from '@/components/ui/Avatar';
-import { coins, cx } from '@/lib/format';
+import { coins } from '@/lib/format';
 import { Logo } from '@/components/ui/Logo';
 import { BottomNav } from './BottomNav';
 import { Sidebar } from './Sidebar';
@@ -16,17 +16,11 @@ interface AppShellProps {
   route: AppRoute;
   role: UserRole;
   navigate: (route: AppRoute) => void;
-  onRoleChange: (role: UserRole) => void;
   onLogout: () => void;
   children: ReactNode;
 }
 
-const ROLES = [
-  { id: 'student', label: 'Étudiant', icon: User },
-  { id: 'admin', label: 'Admin', icon: ShieldCheck },
-] as const;
-
-export const AppShell = ({ route, role, navigate, onRoleChange, onLogout, children }: AppShellProps) => {
+export const AppShell = ({ route, role, navigate, onLogout, children }: AppShellProps) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const admin = role === 'admin';
@@ -81,14 +75,6 @@ export const AppShell = ({ route, role, navigate, onRoleChange, onLogout, childr
           </label>
 
           <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
-            <div className="join hidden sm:flex" role="group" aria-label="Changer de vue">
-              {ROLES.map(({ id, label, icon: Icon }) => (
-                <button key={id} type="button" className={cx('btn join-item btn-sm', role === id ? 'btn-primary' : 'btn-ghost border-base-300')} onClick={() => onRoleChange(id)} aria-pressed={role === id}>
-                  <Icon className="size-4" aria-hidden="true" /> {label}
-                </button>
-              ))}
-            </div>
-
             {!admin && (
               <span className="hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700 xl:inline-flex">
                 <Coins className="size-4" aria-hidden="true" /> {coins(wallet.balance)}
@@ -98,10 +84,11 @@ export const AppShell = ({ route, role, navigate, onRoleChange, onLogout, childr
             <NotificationsMenu />
 
             <div className="dropdown dropdown-end">
-              <button type="button" tabIndex={0} className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition hover:bg-base-200" aria-label="Menu du compte">
-                <Avatar initials={admin ? 'AS' : profile.initials} src={admin ? undefined : profile.photoUrl} size="sm" online />
+              <button type="button" tabIndex={0} className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition hover:bg-base-200">
+                <span className="sr-only">Menu du compte</span>
+                <Avatar initials={profile.initials} src={profile.photoUrl} size="sm" online />
                 <span className="hidden whitespace-nowrap text-left leading-tight md:block">
-                  <span className="block text-sm font-semibold text-ink-900">{admin ? 'Admin SkillSwap' : profile.fullName}</span>
+                  <span className="block text-sm font-semibold text-ink-900">{profile.fullName}</span>
                   <span className="block text-xs text-slate-500">{admin ? 'Administrateur' : profile.university}</span>
                 </span>
                 <ChevronDown className="hidden size-4 text-slate-500 md:block" aria-hidden="true" />
@@ -110,11 +97,6 @@ export const AppShell = ({ route, role, navigate, onRoleChange, onLogout, childr
                 {!admin && (
                   <li><button type="button" onClick={() => go('profile')}><User className="size-4" aria-hidden="true" /> Mon profil</button></li>
                 )}
-                <li className="sm:hidden">
-                  <button type="button" onClick={() => onRoleChange(admin ? 'student' : 'admin')}>
-                    <ShieldCheck className="size-4" aria-hidden="true" /> {admin ? 'Vue étudiant' : 'Vue administrateur'}
-                  </button>
-                </li>
                 <li><button type="button" onClick={() => go('landing')}><LayoutDashboard className="size-4" aria-hidden="true" /> Page d'accueil</button></li>
                 <li><button type="button" className="text-error" onClick={onLogout}><LogOut className="size-4" aria-hidden="true" /> Se déconnecter</button></li>
               </ul>
@@ -127,7 +109,7 @@ export const AppShell = ({ route, role, navigate, onRoleChange, onLogout, childr
       </div>
 
       <div id="app-drawer-side" className="drawer-side !z-[110]">
-        <label htmlFor="app-drawer" className="drawer-overlay" aria-label="Fermer le menu" />
+        <label htmlFor="app-drawer" className="drawer-overlay"><span className="sr-only">Fermer le menu</span></label>
         <Sidebar route={route} role={role} go={go} onHelp={() => setHelpOpen(true)} onClose={() => setDrawerOpen(false)} />
       </div>
 

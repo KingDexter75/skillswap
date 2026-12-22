@@ -1,5 +1,5 @@
 import { History } from 'lucide-react';
-import { ME } from '@/data/mockData';
+import { ME } from '@/lib/me';
 import { sessionCost } from '@/domain/wallet';
 import { useProfileStats } from '@/hooks/useProfileStats';
 import { EmptyState } from '@/components/ui/EmptyState';

@@ -16,8 +16,9 @@ export const SkillTestModal = ({ skill, onClose }: { skill: Skill; onClose: () =
     e.preventDefault();
     const graded = gradeTest(skill.topic, answers);
     setResult(graded);
-    dispatch({ type: 'skill/evaluate', id: skill.id, answers });
-    notify(graded.passed ? `Compétence « ${skill.name} » évaluée.` : 'Test non réussi : vous pourrez le repasser.', graded.passed ? 'success' : 'info');
+    void dispatch({ type: 'skill/evaluate', id: skill.id, answers }).then((ok) => {
+      if (ok) notify(graded.passed ? `Compétence « ${skill.name} » évaluée.` : 'Test non réussi : vous pourrez le repasser.', graded.passed ? 'success' : 'info');
+    });
   };
 
   return (

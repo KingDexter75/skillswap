@@ -1,6 +1,7 @@
 import type { ResourceItem } from '@/types/skillswap';
-import { ME } from '@/data/mockData';
+import { ME } from '@/lib/me';
 import { buyResource, grantPublish, rewardView } from '@/domain/rewards';
+import { todayIso } from '@/lib/format';
 import { lessonsOf } from '@/domain/courses';
 import type { SettleResult } from '@/domain/wallet';
 import type { AppState } from './reducer';
@@ -10,8 +11,6 @@ export type RewardsAction =
   | { type: 'resource/review'; id: string; approve: boolean }
   | { type: 'resource/buy'; id: string }
   | { type: 'lesson/viewed'; courseId: string; lessonId: string; played: number };
-
-export const TODAY = '2026-12-22';
 
 const apply = (state: AppState, result: SettleResult, change: Partial<AppState> = {}): AppState =>
   result.ok ? { ...state, ...change, ledger: result.ledger } : state;
@@ -24,16 +23,16 @@ export const rewardsReducer = (state: AppState, action: RewardsAction): AppState
       const r = state.resources.find((x) => x.id === action.id);
       if (r?.status !== 'pending') return state;
       const resources = state.resources.map((x) => (x.id === r.id ? { ...x, status: action.approve ? ('approved' as const) : ('rejected' as const) } : x));
-      return action.approve ? apply(state, grantPublish(state.ledger, r, TODAY), { resources }) : { ...state, resources };
+      return action.approve ? apply(state, grantPublish(state.ledger, r, todayIso()), { resources }) : { ...state, resources };
     }
     case 'resource/buy': {
       const r = state.resources.find((x) => x.id === action.id && x.status === 'approved');
-      return r ? apply(state, buyResource(state.ledger, r, ME, TODAY)) : state;
+      return r ? apply(state, buyResource(state.ledger, r, ME, todayIso())) : state;
     }
     case 'lesson/viewed': {
       const course = state.courses.find((c) => c.id === action.courseId);
       const lesson = course && lessonsOf(course).find((l) => l.id === action.lessonId);
-      return course && lesson ? apply(state, rewardView(state.ledger, lesson, course.authorId, ME, action.played, TODAY)) : state;
+      return course && lesson ? apply(state, rewardView(state.ledger, lesson, course.authorId, ME, action.played, todayIso())) : state;
     }
   }
 };

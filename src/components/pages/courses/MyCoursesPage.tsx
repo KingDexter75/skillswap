@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { GraduationCap, Plus } from 'lucide-react';
 import type { Navigate } from '@/hooks/useHashRoute';
-import { ME } from '@/data/mockData';
+import { ME } from '@/lib/me';
 import { useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Tabs } from '@/components/ui/Tabs';

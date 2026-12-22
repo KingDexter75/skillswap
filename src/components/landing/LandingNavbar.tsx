@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import type { AppRoute } from '@/types/skillswap';
 import { Logo } from '@/components/ui/Logo';
 import { useLockBodyScroll } from '@/hooks/useLockBodyScroll';
 
@@ -11,11 +10,7 @@ const NAV_LINKS = [
   { href: '#a-propos', label: 'À propos' },
 ] as const;
 
-interface Props {
-  navigate: (route: AppRoute) => void;
-}
-
-export const LandingNavbar = ({ navigate }: Props) => {
+export const LandingNavbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   useLockBodyScroll(menuOpen, '(max-width: 1023px)');
   return (
@@ -33,8 +28,8 @@ export const LandingNavbar = ({ navigate }: Props) => {
           ))}
         </ul>
         <div className="ml-auto hidden items-center gap-2 lg:flex">
-          <button type="button" className="btn btn-ghost" onClick={() => navigate('login')}>Se connecter</button>
-          <button type="button" className="btn btn-primary" onClick={() => navigate('register')}>S'inscrire</button>
+          <a href="#/login" className="btn btn-ghost">Se connecter</a>
+          <a href="#/register" className="btn btn-primary">S'inscrire</a>
         </div>
         <button
           type="button"
@@ -66,8 +61,8 @@ export const LandingNavbar = ({ navigate }: Props) => {
             ))}
           </ul>
           <div className="mt-2 grid grid-cols-2 gap-2">
-            <button type="button" className="btn btn-outline" onClick={() => navigate('login')}>Se connecter</button>
-            <button type="button" className="btn btn-primary" onClick={() => navigate('register')}>S'inscrire</button>
+            <a href="#/login" className="btn btn-outline">Se connecter</a>
+            <a href="#/register" className="btn btn-primary">S'inscrire</a>
           </div>
         </div>
       )}

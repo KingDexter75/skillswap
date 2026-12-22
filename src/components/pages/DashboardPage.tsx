@@ -21,12 +21,10 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { SessionCard } from '@/components/ui/SessionCard';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { ListSkeleton } from '@/components/ui/Skeleton';
 import { Avatar } from '@/components/ui/Avatar';
 import { SessionDetailsModal } from '@/components/modals/SessionDetailsModal';
 import { OfferModal } from '@/components/modals/OfferModal';
 import { AddResourceModal } from '@/components/modals/AddResourceModal';
-import { useSimulatedLoading } from '@/hooks/useSimulatedLoading';
 import { decimalFr, integerFr, shortDate } from '@/lib/format';
 import { NextSession } from './dashboard/NextSession';
 import { QuickActions, type QuickAction } from './dashboard/QuickActions';
@@ -36,7 +34,6 @@ export const DashboardPage = ({ navigate }: { navigate: (route: AppRoute) => voi
   const stats = useProfileStats();
   const wallet = useWallet();
   const { matches } = useMatching();
-  const loading = useSimulatedLoading('dashboard');
   const [selected, setSelected] = useState<string | null>(null);
   const [quickKind, setQuickKind] = useState<'offer' | 'request' | null>(null);
   const [resourceOpen, setResourceOpen] = useState(false);
@@ -83,9 +80,7 @@ export const DashboardPage = ({ navigate }: { navigate: (route: AppRoute) => voi
               Voir tout <ArrowRight className="size-4" aria-hidden="true" />
             </button>
           </div>
-          {loading ? (
-            <ListSkeleton count={3} lines={1} />
-          ) : upcoming.length === 0 ? (
+          {upcoming.length === 0 ? (
             <EmptyState icon={CalendarDays} title="Aucune session prévue" description="Planifiez votre première session pour commencer à échanger." action={<button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('matching')}>Trouver un partenaire</button>} />
           ) : later.length === 0 ? (
             <p className="card-surface p-4 text-sm text-slate-500">Aucune autre séance prévue.</p>

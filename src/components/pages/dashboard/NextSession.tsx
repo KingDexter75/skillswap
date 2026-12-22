@@ -1,6 +1,6 @@
 import { CalendarDays, Clock3, MapPin, Video } from 'lucide-react';
 import type { SessionItem } from '@/types/skillswap';
-import { ME } from '@/data/mockData';
+import { ME } from '@/lib/me';
 import { shortDate } from '@/lib/format';
 
 export const NextSession = ({ session, onDetails }: { session: SessionItem; onDetails: () => void }) => {

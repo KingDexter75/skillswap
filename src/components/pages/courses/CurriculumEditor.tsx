@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Plus, Trash2, Upload } from 'lucide-react';
 import type { CourseSection, Lesson } from '@/types/courses';
 import { checkDuration, checkVideoFile } from '@/domain/courses';
 import { uid } from '@/context/AppData';
+import { uploadFile } from '@/lib/api';
 import { readVideoDuration } from '@/lib/video';
 import { durationLabel } from '@/lib/format';
 
@@ -20,6 +21,7 @@ const move = <T,>(list: T[], from: number, to: number): T[] => {
 
 export const CurriculumEditor = ({ sections, onChange }: Props) => {
   const [errors, setErrors] = useState<string[]>([]);
+  const [sending, setSending] = useState('');
   const update = (i: number, change: Partial<CourseSection>) => onChange(sections.map((s, k) => (k === i ? { ...s, ...change } : s)));
   const setLesson = (i: number, j: number, change: Partial<Lesson>) => update(i, { lessons: sections[i]!.lessons.map((l, k) => (k === j ? { ...l, ...change } : l)) });
 
@@ -30,9 +32,15 @@ export const CurriculumEditor = ({ sections, onChange }: Props) => {
       const badFile = checkVideoFile(file.name, file.size);
       const seconds = badFile ? Number.NaN : await readVideoDuration(file);
       const bad = badFile ?? checkDuration(seconds);
-      if (bad) problems.push(`${file.name} : ${bad}`);
-      else added.push({ id: uid('ls'), title: file.name.replace(/\.[^.]+$/, ''), seconds: Math.round(seconds), src: URL.createObjectURL(file), preview: false });
+      if (bad) {
+        problems.push(`${file.name} : ${bad}`);
+        continue;
+      }
+      setSending(file.name);
+      const stored = await uploadFile('video', file).catch((e: Error) => { problems.push(`${file.name} : ${e.message}`); });
+      if (stored) added.push({ id: uid('ls'), title: file.name.replace(/\.[^.]+$/, ''), seconds: Math.max(1, Math.round(seconds)), src: stored.url, preview: false });
     }
+    setSending('');
     setErrors(problems);
     if (added.length) update(i, { lessons: [...sections[i]!.lessons, ...added] });
   };
@@ -42,6 +50,7 @@ export const CurriculumEditor = ({ sections, onChange }: Props) => {
       {errors.length > 0 && (
         <ul className="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">{errors.map((e) => <li key={e}>{e}</li>)}</ul>
       )}
+      {sending && <p className="flex items-center gap-2 text-sm text-slate-600" role="status"><span className="loading loading-spinner loading-sm" aria-hidden="true" /> Envoi de {sending}…</p>}
       {sections.map((s, i) => (
         <section key={s.id} className="card-surface p-4" aria-label={`Section ${i + 1}`}>
           <div className="flex items-center gap-2">

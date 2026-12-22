@@ -1,7 +1,8 @@
 import { Award, BookOpen, Building2, CalendarDays, Flame, GraduationCap, Lock, Mail, Shield, Star, Users, type LucideIcon } from 'lucide-react';
 import type { Badge } from '@/types/skillswap';
 import { useGamification } from '@/hooks/useGamification';
-import { currentStudent as student } from '@/data/mockData';
+import { SLOTS } from '@/data/catalog';
+import { SLOT_START } from '@/domain/booking';
 import { useWallet } from '@/hooks/useWallet';
 import { useAppData } from '@/context/AppData';
 import { cx, integerFr, shortDate } from '@/lib/format';
@@ -21,7 +22,7 @@ export const AboutPanel = () => {
           { icon: Mail, label: 'Email universitaire', value: profile.email },
           { icon: Building2, label: 'Établissement', value: `${profile.university} · ${profile.faculty}` },
           { icon: GraduationCap, label: 'Filière', value: `${profile.field} — ${profile.level}` },
-          { icon: CalendarDays, label: 'Membre depuis', value: shortDate(student.joinedAt) },
+          { icon: CalendarDays, label: 'Membre depuis', value: shortDate(profile.joinedAt) },
         ].map(({ icon: Icon, label, value }) => (
           <div key={label} className="flex gap-3">
             <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-base-200 text-slate-500"><Icon className="size-4" aria-hidden="true" /></span>
@@ -46,26 +47,30 @@ export const AboutPanel = () => {
   );
 };
 
-export const AvailabilityPanel = () => (
-  <section className="card-surface p-6">
-    <h3 className="font-bold text-ink-900">Disponibilités hebdomadaires</h3>
-    <p className="text-sm text-slate-500">Vos partenaires voient ces créneaux lors d'une demande d'échange.</p>
-    <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
-      {student.schedule.map((d) => (
-        <li key={d.day} className={cx('rounded-xl border p-3', d.slots.length ? 'border-brand-200 bg-brand-50/50' : 'border-base-300')}>
-          <p className="text-sm font-bold text-ink-900">{d.day}</p>
-          {d.slots.length === 0 ? (
-            <p className="mt-2 text-xs text-slate-500">Indisponible</p>
-          ) : (
-            <ul className="mt-2 space-y-1.5">
-              {d.slots.map((s) => <li key={s} className="rounded-md bg-brand-700 px-2 py-1 text-center text-xs font-semibold text-white">{s}</li>)}
-            </ul>
-          )}
-        </li>
-      ))}
-    </ul>
-  </section>
-);
+export const AvailabilityPanel = () => {
+  const { profile, dispatch } = useAppData();
+  const toggle = (slot: string) => {
+    const slots = SLOTS.filter((s) => (s === slot ? !profile.slots.includes(s) : profile.slots.includes(s)));
+    if (slots.length) void dispatch({ type: 'profile/update', profile: { slots } });
+  };
+  return (
+    <section className="card-surface p-6">
+      <h3 className="font-bold text-ink-900">Mes disponibilités</h3>
+      <p className="text-sm text-slate-500">Vos partenaires choisissent parmi ces créneaux. Gardez-en au moins un.</p>
+      <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {SLOTS.map((s) => {
+          const on = profile.slots.includes(s);
+          return (
+            <button key={s} type="button" aria-pressed={on} onClick={() => toggle(s)} className={cx('min-h-11 rounded-xl border p-3 text-left', on ? 'border-brand-600 bg-brand-50' : 'border-base-300')}>
+              <span className="block font-bold text-ink-900">{s}</span>
+              <span className="text-xs text-slate-600">{on ? `Disponible dès ${SLOT_START[s]}` : 'Indisponible'}</span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+};
 
 export const BadgesPanel = () => {
   const { badges } = useGamification();
