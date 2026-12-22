@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Download, FileText, FileType2, Presentation, Plus, Search, SearchX, Star, Check, User } from 'lucide-react';
+import { Plus, Search, SearchX } from 'lucide-react';
 import type { ResourceFileType, ResourceItem } from '@/types/skillswap';
 import { subjectsList } from '@/data/mockData';
 import { useAppData } from '@/context/AppData';
@@ -9,19 +9,15 @@ import { ListSkeleton } from '@/components/ui/Skeleton';
 import { AddResourceModal } from '@/components/modals/AddResourceModal';
 import { useToast } from '@/components/ui/Toast';
 import { useSimulatedLoading } from '@/hooks/useSimulatedLoading';
-import { cx, decimalFr, integerFr, parseIsoDate, shortDate } from '@/lib/format';
+import { cx, parseIsoDate } from '@/lib/format';
+import { ME } from '@/data/mockData';
+import { ResourceRow } from './resources/ResourceRow';
 
 type DateFilter = '' | '7' | '30' | '90';
 type RatingFilter = '' | '4.5' | '4';
 type SortKey = 'recent' | 'rating' | 'downloads';
 
-const TODAY = new Date(2026, 11, 20);
-
-const FILE_STYLE: Record<ResourceFileType, { icon: typeof FileText; tone: string; label: string }> = {
-  PDF: { icon: FileText, tone: 'bg-red-50 text-red-600', label: 'PDF' },
-  DOCX: { icon: FileType2, tone: 'bg-sky-50 text-sky-600', label: 'DOCX / Word' },
-  PPTX: { icon: Presentation, tone: 'bg-orange-50 text-orange-600', label: 'PPTX' },
-};
+const TODAY = new Date(2026, 11, 22);
 
 const daysSince = (iso: string) => Math.round((TODAY.getTime() - parseIsoDate(iso).getTime()) / 86_400_000);
 
@@ -42,6 +38,7 @@ export const ResourcesPage = () => {
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
     return resources
+      .filter((r) => r.status === 'approved' || r.authorId === ME)
       .filter((r) => !q || `${r.title} ${r.description} ${r.author}`.toLowerCase().includes(q))
       .filter((r) => !subject || r.subject === subject)
       .filter((r) => !fileType || r.fileType === fileType)
@@ -98,8 +95,11 @@ export const ResourcesPage = () => {
             <select className={sel(Boolean(fileType))} value={fileType} onChange={(e) => setFileType(e.target.value as '' | ResourceFileType)} aria-label="Type de fichier">
               <option value="">Type de fichier</option>
               <option value="PDF">PDF</option>
+              <option value="DOC">DOC / Word</option>
               <option value="DOCX">DOCX / Word</option>
+              <option value="TXT">TXT</option>
               <option value="PPTX">PPTX</option>
+              <option value="XLSX">XLSX / Excel</option>
             </select>
             <select className={sel(Boolean(dateFilter))} value={dateFilter} onChange={(e) => setDateFilter(e.target.value as DateFilter)} aria-label="Date">
               <option value="">Date</option>
@@ -135,41 +135,7 @@ export const ResourcesPage = () => {
           <EmptyState icon={SearchX} title="Aucune ressource trouvée" description="Modifiez vos filtres ou partagez la première ressource sur ce sujet." action={<button type="button" className="btn btn-primary btn-sm" onClick={() => setAddOpen(true)}>Ajouter une ressource</button>} />
         ) : (
           <ul className="space-y-3">
-            {list.map((r) => {
-              const style = FILE_STYLE[r.fileType];
-              const Icon = style.icon;
-              const isDl = downloading === r.id;
-              const done = downloaded.has(r.id);
-              return (
-                <li key={r.id} className="card-surface flex flex-col gap-4 p-4 transition hover:border-brand-200 hover:shadow-lift sm:flex-row sm:items-center">
-                  <span className={cx('grid size-14 shrink-0 place-items-center rounded-xl', style.tone)}>
-                    <Icon className="size-7" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className={cx('badge badge-sm border-0 font-bold', style.tone)}>{style.label}</span>
-                      <span className="badge badge-sm border border-base-300 bg-base-100 text-slate-600">{r.subject}</span>
-                    </div>
-                    <h3 className="mt-1.5 font-bold text-ink-900">{r.title}</h3>
-                    <p className="line-clamp-1 text-sm text-slate-500">{r.description}</p>
-                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
-                      <span className="inline-flex items-center gap-1"><User className="size-3.5" aria-hidden="true" />{r.author}</span>
-                      <span>{r.pages} pages · {decimalFr(r.sizeMb)} Mo</span>
-                      <span className="inline-flex items-center gap-1">
-                        <Star className="size-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
-                        {r.rating > 0 ? decimalFr(r.rating) : 'Nouveau'}
-                      </span>
-                      <span className="inline-flex items-center gap-1"><Download className="size-3.5" aria-hidden="true" />{integerFr(r.downloads)}</span>
-                      <span>{shortDate(r.uploadedAt)}</span>
-                    </div>
-                  </div>
-                  <button type="button" className={cx('btn btn-sm', done ? 'btn-outline border-success text-success' : 'btn-primary')} onClick={() => download(r)} disabled={isDl} aria-label={`Télécharger ${r.title}`}>
-                    {isDl ? <span className="loading loading-spinner loading-xs" /> : done ? <Check className="size-4" aria-hidden="true" /> : <Download className="size-4" aria-hidden="true" />}
-                    {done ? 'Téléchargé' : 'Télécharger'}
-                  </button>
-                </li>
-              );
-            })}
+            {list.map((r) => <ResourceRow key={r.id} resource={r} downloading={downloading === r.id} downloaded={downloaded.has(r.id)} onDownload={() => download(r)} />)}
           </ul>
         )}
       </div>

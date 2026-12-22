@@ -4,6 +4,9 @@ import { isCompleteRating } from '@/domain/rating';
 import { socialReducer, type SocialAction, type SocialState } from './socialReducer';
 import { adminReducer, type AdminAction, type AdminState } from './adminReducer';
 import { coursesReducer, type CoursesAction, type CoursesState } from './coursesReducer';
+import { rewardsReducer, TODAY, type RewardsAction } from './rewardsReducer';
+import { grantWelcome } from '@/domain/rewards';
+import { ME } from '@/data/mockData';
 import { canTransition } from '@/domain/sessionFlow';
 import { settleSession, type Ledger } from '@/domain/wallet';
 import { validateWeights, type Weights } from '@/domain/matching';
@@ -25,12 +28,12 @@ export type Action =
   | SocialAction
   | AdminAction
   | CoursesAction
+  | RewardsAction
   | { type: 'session/rate'; id: string; criteria: Record<RatingCriterion, number> }
   | { type: 'review/receive'; review: Review; sessionId: string }
   | { type: 'session/add'; session: SessionItem }
   | { type: 'session/status'; id: string; status: SessionStatus }
   | { type: 'session/validate'; id: string; by: 'tutor' | 'learner' }
-  | { type: 'resource/add'; resource: ResourceItem }
   | { type: 'resource/download'; id: string }
   | { type: 'skill/add'; list: SkillList; skill: Skill }
   | { type: 'skill/remove'; list: SkillList; id: string }
@@ -46,6 +49,11 @@ const mapSkill = (state: AppState, id: string, change: (s: Skill) => Skill): App
   ...state,
   offers: state.offers.map((s) => (s.id === id ? change(s) : s)),
 });
+
+const welcomeLedger = () => {
+  const r = grantWelcome(Object.freeze([]), ME, TODAY);
+  return r.ok ? r.ledger : Object.freeze([]);
+};
 
 const settleOne = (state: AppState, id: string): AppState => {
   const session = state.sessions.find((s) => s.id === id);
@@ -70,7 +78,10 @@ export const reducer = (state: AppState, action: Action): AppState => {
     case 'session/validate':
       return updateSession(state, action.id, (s) => (s.status === 'completed' ? { ...s, validatedBy: { ...s.validatedBy, [action.by]: true } } : null));
     case 'resource/add':
-      return { ...state, resources: [action.resource, ...state.resources] };
+    case 'resource/review':
+    case 'resource/buy':
+    case 'lesson/viewed':
+      return rewardsReducer(state, action);
     case 'resource/download':
       return { ...state, resources: state.resources.map((r) => (r.id === action.id ? { ...r, downloads: r.downloads + 1 } : r)) };
     case 'skill/add':
@@ -82,7 +93,7 @@ export const reducer = (state: AppState, action: Action): AppState => {
     case 'profile/update':
       return { ...state, profile: { ...state.profile, ...action.profile } };
     case 'account/register':
-      return { ...state, profile: action.profile, reviews: [], sessions: [], ledger: Object.freeze([]), offers: [], wants: [], conversations: [], notifications: [], progress: {}, engagement: { referrals: 0, streakDays: 1 }, goals: { teachHours: 2, learnHours: 2 } };
+      return { ...state, profile: action.profile, reviews: [], sessions: [], ledger: welcomeLedger(), offers: [], wants: [], conversations: [], notifications: [], progress: {}, engagement: { referrals: 0, streakDays: 1 }, goals: { teachHours: 2, learnHours: 2 } };
     case 'account/demo':
       return action.state;
     case 'skill/update':

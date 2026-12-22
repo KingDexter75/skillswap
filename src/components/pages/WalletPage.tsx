@@ -1,10 +1,20 @@
-import { ArrowDownLeft, ArrowUpRight, Coins, Info, Wallet } from 'lucide-react';
-import { COINS_PER_HOUR } from '@/domain/wallet';
+import { ArrowDownLeft, ArrowUpRight, Coins, FileUp, Gift, Info, MonitorPlay, Users, Wallet } from 'lucide-react';
+import { MAX_PUBLISH_POINTS, POINTS_PER_PAGE, WELCOME_BONUS } from '@/domain/rewards';
+import { COINS_PER_HOUR, type TransactionKind } from '@/domain/wallet';
 import { useWallet } from '@/hooks/useWallet';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { coins, cx, integerFr, shortDate } from '@/lib/format';
+
+const EARN = [
+  { icon: Gift, title: 'Inscription', text: `${WELCOME_BONUS} SkillCoins offerts à la création du compte.` },
+  { icon: FileUp, title: 'Publier une ressource', text: `${POINTS_PER_PAGE} par page, ${MAX_PUBLISH_POINTS} maximum, après validation par un modérateur.` },
+  { icon: MonitorPlay, title: 'Publier une formation', text: '1 par minute de vidéo, à chaque premier visionnage complet par un étudiant.' },
+  { icon: Users, title: 'Échanger des compétences', text: `${COINS_PER_HOUR} par heure enseignée, après validation des deux participants.` },
+];
+
+const SOURCE: Record<TransactionKind, string> = { session: 'Séance', welcome: 'Bienvenue', publish: 'Publication', purchase: 'Ressource', view: 'Vidéo vue' };
 
 export const WalletPage = () => {
   const { balance, earned, spent, history } = useWallet();
@@ -20,8 +30,21 @@ export const WalletPage = () => {
 
       <p className="mt-4 flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50 p-3 text-sm text-brand-800">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        Les SkillCoins ne sont pas de l'argent réel. Ils ne sont transférés qu'après validation de la séance par les deux participants, une seule fois par séance, et l'historique ne peut pas être modifié.
+        Les SkillCoins ne sont pas de l'argent réel. Chaque opération (séance validée, ressource validée ou achetée, vidéo vue) n'est payée qu'une seule fois, et l'historique ne peut pas être modifié.
       </p>
+
+      <section className="mt-6" aria-labelledby="earn-title">
+        <h2 id="earn-title" className="mb-3 text-lg font-bold text-ink-900">Comment gagner des SkillCoins</h2>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {EARN.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="card-surface p-4">
+              <Icon className="size-5 text-brand-700" aria-hidden="true" />
+              <p className="mt-2 font-semibold text-ink-900">{title}</p>
+              <p className="text-sm text-slate-500">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section className="card-surface mt-6 overflow-hidden" aria-labelledby="history-title">
         <h2 id="history-title" className="border-b border-base-300 px-5 py-4 text-lg font-bold text-ink-900">Historique des transactions</h2>
@@ -31,14 +54,14 @@ export const WalletPage = () => {
           <div className="overflow-x-auto">
             <table className="table">
               <thead>
-                <tr className="text-slate-500"><th>Date</th><th>Opération</th><th className="hidden sm:table-cell">Séance</th><th className="text-right">Montant</th></tr>
+                <tr className="text-slate-500"><th>Date</th><th>Opération</th><th className="hidden sm:table-cell">Source</th><th className="text-right">Montant</th></tr>
               </thead>
               <tbody>
                 {[...history].sort((a, b) => b.date.localeCompare(a.date)).map((t) => (
                   <tr key={t.id}>
                     <td className="whitespace-nowrap text-sm">{shortDate(t.date)}</td>
                     <td className="font-medium text-ink-900">{t.label}</td>
-                    <td className="hidden text-xs text-slate-500 sm:table-cell">{t.sessionId}</td>
+                    <td className="hidden sm:table-cell"><span className="badge badge-sm border-0 bg-base-200 text-slate-600">{SOURCE[t.kind]}</span></td>
                     <td className={cx('text-right font-bold', t.amount > 0 ? 'text-success' : 'text-error')}>
                       {t.amount > 0 ? '+' : ''}{coins(t.amount)}
                     </td>

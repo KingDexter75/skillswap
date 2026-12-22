@@ -44,7 +44,7 @@ export const RegisterView = ({ navigate, onRegister }: RegisterViewProps) => {
     setLoading(true);
     window.setTimeout(() => {
       setLoading(false);
-      notify('Compte créé ! Ajoutez vos compétences pour trouver vos premiers partenaires.');
+      notify('Compte créé ! 60 SkillCoins de bienvenue vous ont été offerts.');
       onRegister(toProfile(account, details, photoUrl));
     }, 800);
   };
@@ -54,7 +54,7 @@ export const RegisterView = ({ navigate, onRegister }: RegisterViewProps) => {
       navigate={navigate}
       heading="Rejoignez la communauté d'entraide étudiante"
       text="Construisez votre identité académique : ce que vous savez enseigner, ce que vous voulez apprendre."
-      bullets={['1 heure enseignée = 60 SkillCoins', 'Profil vérifié par votre université', 'Gratuit, sans publicité']}
+      bullets={['60 SkillCoins offerts à l’inscription', '1 heure enseignée = 60 SkillCoins', 'Profil vérifié par votre université', 'Gratuit, sans publicité']}
     >
       <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">Étape {step} sur 2 · {step === 1 ? 'Compte' : 'Profil étudiant'}</p>
       <h1 className="mt-1 text-2xl font-extrabold text-ink-900">Créer un compte étudiant</h1>

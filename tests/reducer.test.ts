@@ -24,10 +24,11 @@ describe('reducer', () => {
 });
 
 describe('inscription', () => {
-  it('un nouvel inscrit démarre à 0 SkillCoins, sans compétences ni historique', () => {
+  it('T1 : un nouvel inscrit reçoit 60 SkillCoins de bienvenue, sans compétences ni séances', () => {
     const profile = { ...initialState.profile, fullName: 'Sarah Nkoa' };
     const state = reducer(initialState, { type: 'account/register', profile });
-    expect(balance(state.ledger, ME)).toBe(0);
+    expect(balance(state.ledger, ME)).toBe(60);
+    expect(state.ledger.filter((t) => t.kind === 'welcome')).toHaveLength(1);
     expect([state.offers, state.wants, state.sessions, state.reviews].map((l) => l.length)).toEqual([0, 0, 0, 0]);
     expect(state.profile.fullName).toBe('Sarah Nkoa');
   });

@@ -5,25 +5,31 @@ import { Modal } from '@/components/ui/Modal';
 import { uid, useAppData } from '@/context/AppData';
 import { useToast } from '@/components/ui/Toast';
 import { subjectsList } from '@/data/mockData';
+import { publishReward } from '@/domain/rewards';
 
-const ACCEPTED: Record<string, ResourceFileType> = { pdf: 'PDF', docx: 'DOCX', doc: 'DOCX', pptx: 'PPTX' };
+const ACCEPTED: Record<string, ResourceFileType> = { pdf: 'PDF', doc: 'DOC', docx: 'DOCX', txt: 'TXT', pptx: 'PPTX', xlsx: 'XLSX' };
+const PAGE_UNIT: Partial<Record<ResourceFileType, string>> = { PPTX: 'diapositives', XLSX: 'feuilles' };
 
 export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
-  const { dispatch } = useAppData();
+  const { dispatch, profile } = useAppData();
   const { notify } = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState('');
   const [subject, setSubject] = useState<string>(subjectsList[0]);
   const [description, setDescription] = useState('');
+  const [pages, setPages] = useState(1);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState('');
+
+  const fileType = file ? ACCEPTED[file.name.split('.').pop()?.toLowerCase() ?? ''] : undefined;
+  const unit = (fileType && PAGE_UNIT[fileType]) ?? 'pages';
 
   const pick = (f: File | undefined) => {
     if (!f) return;
     const ext = f.name.split('.').pop()?.toLowerCase() ?? '';
     if (!ACCEPTED[ext]) {
-      setError('Format non pris en charge. Utilisez PDF, DOCX ou PPTX.');
+      setError('Format non pris en charge. Utilisez PDF, DOC, DOCX, TXT, PPTX ou XLSX.');
       return;
     }
     if (f.size > 20 * 1024 * 1024) {
@@ -45,6 +51,7 @@ export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: ()
     setFile(null);
     setTitle('');
     setDescription('');
+    setPages(1);
     setError('');
   };
 
@@ -54,22 +61,28 @@ export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: ()
       setError('Veuillez sélectionner un fichier.');
       return;
     }
+    if (!Number.isInteger(pages) || pages < 1 || pages > 500) {
+      setError('Indiquez un nombre de pages entre 1 et 500.');
+      return;
+    }
     const ext = file.name.split('.').pop()?.toLowerCase() ?? 'pdf';
     const sizeMb = Math.max(0.1, Math.round((file.size / (1024 * 1024)) * 10) / 10);
     dispatch({ type: 'resource/add', resource: {
       id: uid('rs'),
       title: title.trim() || file.name,
       subject,
-      author: 'Dexter D.',
+      author: profile.shortName,
+      authorId: '',
+      status: 'pending',
       fileType: ACCEPTED[ext] ?? 'PDF',
-      pages: Math.max(1, Math.round(sizeMb * 25)),
+      pages,
       sizeMb,
       rating: 0,
       downloads: 0,
-      uploadedAt: '2026-12-20',
+      uploadedAt: '2026-12-22',
       description: description.trim() || 'Ressource partagée par la communauté SkillSwap.',
     } });
-    notify('Ressource publiée. Merci pour votre contribution !');
+    notify(`Ressource envoyée : vous recevrez ${publishReward(pages)} SkillCoins après validation par un modérateur.`);
     reset();
     onClose();
   };
@@ -88,7 +101,7 @@ export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: ()
       }
     >
       <form id="add-resource-form" className="space-y-4" onSubmit={submit}>
-        <input ref={inputRef} type="file" accept=".pdf,.doc,.docx,.pptx" className="hidden" onChange={(e) => pick(e.target.files?.[0])} aria-label="Choisir un fichier" />
+        <input ref={inputRef} type="file" accept=".pdf,.doc,.docx,.txt,.pptx,.xlsx" className="hidden" onChange={(e) => pick(e.target.files?.[0])} aria-label="Choisir un fichier" />
         {file ? (
           <div className="flex items-center gap-3 rounded-xl border border-base-300 p-3">
             <span className="grid size-10 place-items-center rounded-lg bg-brand-100 text-brand-700"><FileText className="size-5" aria-hidden="true" /></span>
@@ -109,7 +122,7 @@ export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: ()
           >
             <FileUp className="size-8 text-brand-600" aria-hidden="true" />
             <span className="mt-2 text-sm font-semibold text-ink-900">Glissez-déposez votre fichier ou cliquez pour parcourir</span>
-            <span className="mt-1 text-xs text-slate-500">PDF, DOCX ou PPTX — 20 Mo maximum</span>
+            <span className="mt-1 text-xs text-slate-500">PDF, DOC, DOCX, TXT, PPTX ou XLSX — 20 Mo maximum</span>
           </button>
         )}
         <label className="block">
@@ -125,6 +138,11 @@ export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: ()
         <label className="block">
           <span className="mb-1.5 block text-sm font-semibold">Description</span>
           <textarea className="textarea h-20 w-full" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Contenu, niveau, chapitres couverts…" />
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-semibold">Nombre de {unit}</span>
+          <input type="number" min={1} max={500} className="input w-full" value={pages} onChange={(e) => setPages(Number(e.target.value))} aria-label="Nombre de pages" />
+          <span className="mt-1 block text-xs text-slate-500">Vérifié par un modérateur. Gain prévu : {publishReward(pages)} SkillCoins (2 par page, 60 maximum).</span>
         </label>
         {error && <p className="text-sm font-medium text-error" role="alert">{error}</p>}
       </form>

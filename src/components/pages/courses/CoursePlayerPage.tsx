@@ -3,6 +3,10 @@ import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, PartyPopper } from 
 import type { Navigate } from '@/hooks/useHashRoute';
 import { lessonsOf, nextLesson, progressPercent, resumeLesson } from '@/domain/courses';
 import { useAppData } from '@/context/AppData';
+import { useToast } from '@/components/ui/Toast';
+import { rewardView, viewReward } from '@/domain/rewards';
+import { TODAY } from '@/context/rewardsReducer';
+import { ME } from '@/data/mockData';
 import { Tabs } from '@/components/ui/Tabs';
 import { Avatar } from '@/components/ui/Avatar';
 import { durationLabel } from '@/lib/format';
@@ -12,13 +16,15 @@ import { Curriculum } from './Curriculum';
 const SAVE_EVERY_SECONDS = 5;
 
 export const CoursePlayerPage = ({ courseId, navigate }: { courseId: string; navigate: Navigate }) => {
-  const { courses, progress, dispatch } = useAppData();
+  const { courses, progress, ledger, dispatch } = useAppData();
+  const { notify } = useToast();
   const course = courses.find((c) => c.id === courseId);
   const p = progress[courseId];
   const [activeId, setActiveId] = useState(() => (course ? resumeLesson(course, p)?.id : undefined));
   const [autoPlay, setAutoPlay] = useState(false);
   const [tab, setTab] = useState<'overview' | 'author'>('overview');
   const lastSaved = useRef(0);
+  const watched = useRef({ lessonId: '', seconds: 0, last: 0 });
   if (!course) return <p className="card-surface p-6 text-center text-slate-500">Cette formation n'existe pas ou a été retirée.</p>;
 
   const all = lessonsOf(course);
@@ -63,11 +69,21 @@ export const CoursePlayerPage = ({ courseId, navigate }: { courseId: string; nav
               }}
               onTimeUpdate={(e) => {
                 const t = e.currentTarget.currentTime;
+                const w = watched.current;
+                if (w.lessonId !== lesson.id) watched.current = { lessonId: lesson.id, seconds: 0, last: t };
+                // Un écart de plus d'une seconde et demie vient d'un saut dans la vidéo : il ne compte pas comme temps regardé.
+                else if (t - w.last > 0 && t - w.last < 1.5) w.seconds += t - w.last;
+                watched.current.last = t;
                 if (Math.abs(t - lastSaved.current) < SAVE_EVERY_SECONDS) return;
                 lastSaved.current = t;
                 dispatch({ type: 'lesson/position', courseId, lessonId: lesson.id, seconds: t });
               }}
-              onEnded={complete}
+              onEnded={() => {
+                const played = watched.current.lessonId === lesson.id ? watched.current.seconds : 0;
+                if (rewardView(ledger, lesson, course.authorId, ME, played, TODAY).ok) notify(`Vue complète : ${viewReward(lesson.seconds)} SkillCoins versés à ${course.authorName}.`, 'info');
+                dispatch({ type: 'lesson/viewed', courseId, lessonId: lesson.id, played });
+                complete();
+              }}
             />
           </div>
           <div className="mt-4 flex flex-wrap items-start justify-between gap-3">

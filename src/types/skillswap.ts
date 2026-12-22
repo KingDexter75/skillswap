@@ -3,7 +3,7 @@ export type SessionMode = 'Distanciel' | 'Présentiel';
 export type SessionStatus = 'pending' | 'accepted' | 'declined' | 'confirmed' | 'ongoing' | 'completed' | 'cancelled' | 'disputed';
 export type LearningMode = 'En ligne' | 'Présentiel' | 'Les deux';
 export type UserRole = 'student' | 'admin';
-export type ResourceFileType = 'PDF' | 'DOCX' | 'PPTX';
+export type ResourceFileType = 'PDF' | 'DOC' | 'DOCX' | 'TXT' | 'PPTX' | 'XLSX';
 export type SubjectIcon = 'code' | 'math' | 'database' | 'language' | 'physics' | 'design' | 'network' | 'finance';
 
 export type SkillValidation = 'declared' | 'evaluated' | 'certified';
@@ -117,6 +117,8 @@ export interface ResourceItem {
   title: string;
   subject: string;
   author: string;
+  authorId: string;
+  status: 'pending' | 'approved' | 'rejected';
   fileType: ResourceFileType;
   pages: number;
   sizeMb: number;

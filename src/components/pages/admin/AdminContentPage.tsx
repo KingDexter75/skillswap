@@ -4,15 +4,17 @@ import { useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useToast } from '@/components/ui/Toast';
 import { integerFr } from '@/lib/format';
+import { ModerationQueue } from './ModerationQueue';
 
 export const AdminContentPage = () => {
   const { resources } = useAppData();
   const { notify } = useToast();
   const [hidden, setHidden] = useState<Set<string>>(new Set());
-  const visible = resources.filter((r) => !hidden.has(r.id));
+  const visible = resources.filter((r) => r.status === 'approved' && !hidden.has(r.id));
   return (
     <>
       <PageHeader title="Contenus & Ressources" subtitle={`${visible.length} ressources publiées.`} />
+      <ModerationQueue />
       <div className="card-surface overflow-x-auto">
         <table className="table">
           <thead>

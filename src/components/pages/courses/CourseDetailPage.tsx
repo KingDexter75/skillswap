@@ -38,7 +38,7 @@ export const CourseDetailPage = ({ courseId, navigate }: { courseId: string; nav
             <div className="p-4">
               {p && <><p className="text-sm font-semibold">{percent} % terminé</p><progress className="progress progress-primary mt-1 h-1.5 w-full" value={percent} max={100} aria-label={`Progression ${percent} %`} /></>}
               <button type="button" className="btn btn-primary mt-3 w-full" onClick={learn}>{p ? 'Reprendre la formation' : 'Commencer la formation'}</button>
-              <p className="mt-2 text-center text-xs text-slate-500">Accès gratuit · vidéos de 10 min maximum</p>
+              <p className="mt-2 text-center text-xs text-slate-500">Accès gratuit · l’auteur reçoit 1 SkillCoin par minute à chaque premier visionnage complet</p>
             </div>
           </div>
         </div>

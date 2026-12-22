@@ -102,7 +102,7 @@ export const LandingSections = ({ navigate }: Props) => (
         </div>
         <div className="sidebar-gradient rounded-3xl p-8 text-white sm:p-10">
           <h3 className="text-2xl font-extrabold">Prêt à rejoindre la communauté ?</h3>
-          <p className="mt-2 text-slate-300">Enseignez ce que vous savez, gagnez des SkillCoins, apprenez ce qui vous manque.</p>
+          <p className="mt-2 text-slate-300">60 SkillCoins offerts à l’inscription : enseignez, partagez vos ressources et vos formations, et apprenez ce qui vous manque.</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <button type="button" className="btn btn-primary" onClick={() => navigate('register')}>Créer mon compte</button>
             <button type="button" className="btn border-white/20 bg-white/10 text-white hover:bg-white/20" onClick={() => navigate('login')}>J'ai déjà un compte</button>
