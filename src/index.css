@@ -89,6 +89,17 @@ html {
   scroll-padding: 5rem 0 6rem;
 }
 
+/* L'animation de daisyUI redessine un dégradé à chaque image, ce qui retarde l'écran attendu ; l'opacité est gérée par la carte graphique. */
+.skeleton {
+  background-image: none;
+  animation: skeleton-pulse 1.6s ease-in-out infinite alternate;
+}
+@keyframes skeleton-pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
 /* Premier affichage, avant React : voir src/prerender.tsx. */
 .static-app, .app .static-landing {
   display: none;
