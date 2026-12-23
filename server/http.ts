@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
+import type { AskQuestions } from './questions';
 
 export interface Account { id: string; role: 'student' | 'admin'; shortName: string }
 
-export interface Context { app: FastifyInstance; pool: pg.Pool; filesDir: string }
+export interface Context { app: FastifyInstance; pool: pg.Pool; filesDir: string; askQuestions?: AskQuestions }
 
 export const fail = (statusCode: number, message: string) => Object.assign(new Error(message), { statusCode });
 

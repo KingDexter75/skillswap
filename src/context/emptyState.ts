@@ -9,7 +9,7 @@ export const emptyState: AppState = {
   engagement: { referrals: 0, streakDays: 0 },
   weights: DEFAULT_WEIGHTS,
   reviews: [], sessions: [], ledger: [], resources: [], offers: [], wants: [], peers: [], listings: [], conversations: [], notifications: [], reports: [],
-  topics: [], institutions: [], peerValidations: [], disabledBadges: [], courses: [], leaderboard: [],
-  progress: {},
+  topics: [], institutions: [], disabledBadges: [], courses: [], leaderboard: [],
+  progress: {}, votes: {},
   stats: null,
 };

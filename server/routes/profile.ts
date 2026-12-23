@@ -1,5 +1,5 @@
 import { SLOTS } from '@/data/catalog';
-import { gradeTest } from '@/domain/skillTest';
+import { COINS_PER_HOUR } from '@/domain/wallet';
 import type { Skill } from '@/types/skillswap';
 import { one, rows, type Db } from '../db';
 import { account, body, fail, integer, newId, oneOf, param, text, type Context } from '../http';
@@ -8,7 +8,7 @@ import { ownFile } from './files';
 export const LEVEL = oneOf('Débutant', 'Intermédiaire', 'Avancé');
 
 const SKILL = {
-  name: text(80), topic: text(60), level: LEVEL, experience: text(40, 0), availability: oneOf(...SLOTS), mode: oneOf('En ligne', 'Présentiel', 'Les deux'), rate: integer(1, 600),
+  name: text(80), topic: text(60), level: LEVEL, experience: text(40, 0), availability: oneOf(...SLOTS), mode: oneOf('En ligne', 'Présentiel', 'Les deux'),
 };
 
 const requireTopic = async (db: Db, topic: string) => {
@@ -28,34 +28,23 @@ const skillRoutes = ({ app, pool }: Context) => {
     await requireTopic(pool, s.topic);
     await pool.query(
       `INSERT INTO skills (id, user_id, list, name, topic, level, experience, availability, mode, rate) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-      [s.id, account(request).id, s.list, s.name, s.topic, s.level, s.experience, s.availability, s.mode, s.rate],
+      [s.id, account(request).id, s.list, s.name, s.topic, s.level, s.experience, s.availability, s.mode, COINS_PER_HOUR],
     );
     return { ok: true };
   });
 
-  // Changer de domaine annule la validation : le test réussi portait sur l'ancien.
+  // Le test réussi portait sur ce nom, ce domaine et ce niveau : en changer annule la validation.
   app.put<{ Body: Skill }>('/api/skills/:id', body(SKILL), async (request) => {
     const s = request.body;
     await requireTopic(pool, s.topic);
     return changed(await rows(pool, `
-      UPDATE skills SET name = $3, level = $5, experience = $6, availability = $7, mode = $8, rate = $9, topic = $4,
-        validation = CASE WHEN topic = $4 THEN validation ELSE 'declared' END,
-        certification_requested = certification_requested AND topic = $4
-      WHERE id = $1 AND user_id = $2 RETURNING id`, [param(request), account(request).id, s.name, s.topic, s.level, s.experience, s.availability, s.mode, s.rate]), 'Compétence introuvable.');
+      UPDATE skills SET name = $3, level = $5, experience = $6, availability = $7, mode = $8, topic = $4,
+        validation = CASE WHEN name = $3 AND topic = $4 AND level = $5 THEN validation ELSE 'declared' END
+      WHERE id = $1 AND user_id = $2 RETURNING id`, [param(request), account(request).id, s.name, s.topic, s.level, s.experience, s.availability, s.mode]), 'Compétence introuvable.');
   });
 
   app.delete('/api/skills/:id', async (request) =>
     changed(await rows(pool, 'DELETE FROM skills WHERE id = $1 AND user_id = $2 RETURNING id', [param(request), account(request).id]), 'Compétence introuvable.'));
-
-  app.post<{ Body: { answers: Record<string, string> } }>('/api/skills/:id/test', body({ answers: { type: 'object', additionalProperties: text(200, 0) } }), async (request) => {
-    const skill = await one<{ topic: string }>(pool, 'SELECT topic FROM skills WHERE id = $1 AND user_id = $2', [param(request), account(request).id]);
-    if (!skill) throw fail(404, 'Compétence introuvable.');
-    if (gradeTest(skill.topic, request.body.answers).passed) await pool.query(`UPDATE skills SET validation = 'evaluated' WHERE id = $1 AND validation = 'declared'`, [param(request)]);
-    return { ok: true };
-  });
-
-  app.post('/api/skills/:id/certification-request', async (request) =>
-    changed(await rows(pool, `UPDATE skills SET certification_requested = true WHERE id = $1 AND user_id = $2 AND validation = 'evaluated' RETURNING id`, [param(request), account(request).id]), 'Réussissez d’abord le test de cette compétence.'));
 };
 
 export const profileRoutes = (context: Context) => {
@@ -81,10 +70,13 @@ export const profileRoutes = (context: Context) => {
   });
 
   app.post<{ Body: Record<string, string> & { hours: number } }>('/api/listings', body({
-    id: newId, kind: oneOf('offer', 'request'), subject: text(100, 3), level: LEVEL, mode: oneOf('Distanciel', 'Présentiel'), description: text(500, 10), hours: { type: 'number', minimum: 0.5, maximum: 8 },
-  }), async (request) => {
+    id: newId, kind: oneOf('offer', 'request'), subject: text(100, 3), level: LEVEL, mode: oneOf('Distanciel', 'Présentiel'), description: text(500, 10), hours: { type: 'number', minimum: 0.5, maximum: 8 }, skillId: text(40),
+  }, ['skillId']), async (request) => {
     const l = request.body;
-    await pool.query('INSERT INTO listings (id, user_id, kind, subject, level, mode, description, hours) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)', [l.id, account(request).id, l.kind, l.subject, l.level, l.mode, l.description, l.hours]);
+    const me = account(request).id;
+    const skill = l.kind === 'offer' ? await one<{ id: string }>(pool, `SELECT id FROM skills WHERE id = $1 AND user_id = $2 AND list = 'offers' AND validation = 'certified'`, [l.skillId, me]) : null;
+    if (skill === undefined) throw fail(403, 'Réussissez d’abord le test de cette compétence : seules les compétences certifiées peuvent être proposées en tutorat.');
+    await pool.query('INSERT INTO listings (id, user_id, kind, subject, level, mode, description, hours, skill_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)', [l.id, me, l.kind, l.subject, l.level, l.mode, l.description, l.hours, skill?.id]);
     return { ok: true };
   });
 };

@@ -23,5 +23,6 @@ export const vitalRoutes = ({ app, pool }: Context) => {
 export const purge = async (db: Db) => {
   await db.query('DELETE FROM web_vitals WHERE created_at < now() - make_interval(days => $1)', [KEPT_DAYS]);
   await db.query(`DELETE FROM idempotency_keys WHERE created_at < now() - interval '1 day'`);
+  await db.query(`DELETE FROM skill_tests WHERE created_at < now() - interval '30 days'`);
   await db.query('DELETE FROM auth_sessions WHERE expires_at < now()');
 };

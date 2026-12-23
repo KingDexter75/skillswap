@@ -30,9 +30,10 @@ const Action = ({ resource: r, downloading, downloaded, onDownload }: Props) => 
   const { available } = useWallet();
   const { notify } = useToast();
   if (r.status === 'pending') return <span className="badge gap-1 border-0 bg-amber-50 font-semibold text-amber-700"><Clock3 className="size-3.5" aria-hidden="true" /> En attente de validation</span>;
-  if (r.status === 'rejected') return <span className="badge gap-1 border-0 bg-red-50 font-semibold text-red-700"><XCircle className="size-3.5" aria-hidden="true" /> Refusée</span>;
+  const bought = hasBought(ledger, r.id, ME);
+  if (r.status === 'rejected' && !bought) return <span className="badge gap-1 border-0 bg-red-50 font-semibold text-red-700"><XCircle className="size-3.5" aria-hidden="true" /> Refusée</span>;
   const price = resourcePrice(r.pages);
-  if (r.authorId !== ME && !hasBought(ledger, r.id, ME)) {
+  if (r.authorId !== ME && !bought) {
     const short = available < price;
     return (
       <span className="flex flex-col items-stretch gap-1 sm:items-end">

@@ -1,6 +1,6 @@
 import type { ResourceItem } from '@/types/skillswap';
 import { ME } from '@/lib/me';
-import { buyResource, grantPublish, rewardView } from '@/domain/rewards';
+import { buyResource, grantPublish, revokePublish, rewardView } from '@/domain/rewards';
 import { todayIso } from '@/lib/format';
 import { lessonsOf } from '@/domain/courses';
 import type { SettleResult } from '@/domain/wallet';
@@ -9,6 +9,7 @@ import type { AppState } from './reducer';
 export type RewardsAction =
   | { type: 'resource/add'; resource: ResourceItem }
   | { type: 'resource/review'; id: string; approve: boolean }
+  | { type: 'resource/withdraw'; id: string }
   | { type: 'resource/buy'; id: string }
   | { type: 'lesson/viewed'; courseId: string; lessonId: string; played: number };
 
@@ -24,6 +25,10 @@ export const rewardsReducer = (state: AppState, action: RewardsAction): AppState
       if (r?.status !== 'pending') return state;
       const resources = state.resources.map((x) => (x.id === r.id ? { ...x, status: action.approve ? ('approved' as const) : ('rejected' as const) } : x));
       return action.approve ? apply(state, grantPublish(state.ledger, r, todayIso()), { resources }) : { ...state, resources };
+    }
+    case 'resource/withdraw': {
+      const r = state.resources.find((x) => x.id === action.id && x.status === 'approved');
+      return r ? apply(state, revokePublish(state.ledger, r, todayIso()), { resources: state.resources.map((x) => (x === r ? { ...x, status: 'rejected' } : x)) }) : state;
     }
     case 'resource/buy': {
       const r = state.resources.find((x) => x.id === action.id && x.status === 'approved');

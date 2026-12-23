@@ -10,7 +10,9 @@ import { uploadFile } from '@/lib/api';
 import { todayIso } from '@/lib/format';
 
 const ACCEPTED: Record<string, ResourceFileType> = { pdf: 'PDF', doc: 'DOC', docx: 'DOCX', txt: 'TXT', pptx: 'PPTX', xlsx: 'XLSX' };
-const PAGE_UNIT: Partial<Record<ResourceFileType, string>> = { PPTX: 'diapositives', XLSX: 'feuilles' };
+const PAGE_UNIT: Partial<Record<ResourceFileType, string>> = { PPTX: 'diapositive(s)', XLSX: 'feuille(s)' };
+
+interface Stored { id: string; pages: number; status: 'approved' | 'pending' }
 
 export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
   const { dispatch, profile } = useAppData();
@@ -20,13 +22,32 @@ export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: ()
   const [title, setTitle] = useState('');
   const [subject, setSubject] = useState<string>(subjectsList[0]);
   const [description, setDescription] = useState('');
-  const [pages, setPages] = useState(1);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState('');
-  const [sending, setSending] = useState(false);
+  const [stored, setStored] = useState<Stored | null>(null);
+  const picked = useRef<File | null>(null);
+  const sending = file !== null && !stored;
 
   const fileType = file ? ACCEPTED[file.name.split('.').pop()?.toLowerCase() ?? ''] : undefined;
-  const unit = (fileType && PAGE_UNIT[fileType]) ?? 'pages';
+  const unit = (fileType && PAGE_UNIT[fileType]) ?? 'page(s)';
+
+  const choose = (f: File | null) => {
+    picked.current = f;
+    setFile(f);
+    setStored(null);
+  };
+
+  // Envoyé dès le choix : le serveur compte les pages et cherche une copie, et l'étudiant voit la réponse avant de publier.
+  const send = async (f: File) => {
+    try {
+      const { id, pages = 1, status = 'pending' } = await uploadFile('document', f);
+      if (picked.current === f) setStored({ id, pages, status });
+    } catch (e) {
+      if (picked.current !== f) return;
+      choose(null);
+      setError((e as Error).message);
+    }
+  };
 
   const pick = (f: File | undefined) => {
     if (!f) return;
@@ -40,7 +61,8 @@ export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: ()
       return;
     }
     setError('');
-    setFile(f);
+    choose(f);
+    void send(f);
     if (!title) setTitle(f.name.replace(/\.[^.]+$/, ''));
   };
 
@@ -51,28 +73,19 @@ export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: ()
   };
 
   const reset = () => {
-    setFile(null);
+    choose(null);
     setTitle('');
     setDescription('');
-    setPages(1);
     setError('');
   };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!file) {
+    if (!file || !stored) {
       setError('Veuillez sélectionner un fichier.');
       return;
     }
-    if (!Number.isInteger(pages) || pages < 1 || pages > 500) {
-      setError('Indiquez un nombre de pages entre 1 et 500.');
-      return;
-    }
     const ext = file.name.split('.').pop()?.toLowerCase() ?? 'pdf';
-    setSending(true);
-    const stored = await uploadFile('document', file).catch((e: Error) => setError(e.message));
-    setSending(false);
-    if (!stored) return;
     const sizeMb = Math.max(0.1, Math.round((file.size / (1024 * 1024)) * 10) / 10);
     const added = await dispatch({ type: 'resource/add', resource: {
       fileId: stored.id,
@@ -83,7 +96,7 @@ export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: ()
       authorId: '',
       status: 'pending',
       fileType: ACCEPTED[ext] ?? 'PDF',
-      pages,
+      pages: stored.pages,
       sizeMb,
       rating: 0,
       downloads: 0,
@@ -91,7 +104,7 @@ export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: ()
       description: description.trim() || 'Ressource partagée par la communauté SkillSwap.',
     } });
     if (!added) return;
-    notify(`Ressource envoyée : vous recevrez ${publishReward(pages)} SkillCoins après validation par un modérateur.`);
+    notify(stored.status === 'approved' ? `Ressource publiée : +${publishReward(stored.pages)} SkillCoins.` : `Ressource envoyée : ${publishReward(stored.pages)} SkillCoins après l’accord d’un modérateur.`);
     reset();
     onClose();
   };
@@ -117,8 +130,10 @@ export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: ()
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{file.name}</p>
               <p className="text-xs text-slate-500">{(file.size / 1024).toFixed(0)} Ko</p>
+              <p className="mt-0.5 text-xs font-medium text-ink-900" role="status">{stored ? `${stored.pages} ${unit} · gain prévu : ${publishReward(stored.pages)} SkillCoins` : 'Envoi, comptage des pages et recherche de copies…'}</p>
+              {stored && <p className="mt-0.5 text-xs text-slate-600">{stored.status === 'approved' ? 'Document nouveau : il sera publié immédiatement.' : 'À vérifier : un modérateur le relira avant publication.'}</p>}
             </div>
-            <button type="button" className="btn btn-ghost btn-sm btn-square" onClick={() => setFile(null)} aria-label="Retirer le fichier"><X className="size-4" /></button>
+            <button type="button" className="btn btn-ghost btn-sm btn-square" onClick={() => choose(null)} aria-label="Retirer le fichier"><X className="size-4" /></button>
           </div>
         ) : (
           <button
@@ -148,11 +163,7 @@ export const AddResourceModal = ({ open, onClose }: { open: boolean; onClose: ()
           <span className="mb-1.5 block text-sm font-semibold">Description</span>
           <textarea className="textarea h-20 w-full" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Contenu, niveau, chapitres couverts…" />
         </label>
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold">Nombre de {unit}</span>
-          <input type="number" min={1} max={500} className="input w-full" value={pages} onChange={(e) => setPages(Number(e.target.value))} aria-label="Nombre de pages" />
-          <span className="mt-1 block text-xs text-slate-500">Vérifié par un modérateur. Gain prévu : {publishReward(pages)} SkillCoins (2 par page, 60 maximum).</span>
-        </label>
+        <p className="text-xs text-slate-600">Les pages sont comptées automatiquement. Gain : 2 SkillCoins par page, 60 maximum. Un document déjà présent sur la plateforme est refusé.</p>
         {error && <p className="text-sm font-medium text-error" role="alert">{error}</p>}
       </form>
     </Modal>

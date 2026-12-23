@@ -24,14 +24,14 @@ const seedPeople = async (db: Db, password: string) => {
     SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(id text, email text, hash text, "fullName" text, "shortName" text, initials text, university text, faculty text, field text, level text, city text, bio text, slots text[], "learningMode" text, "joinedAt" timestamptz)`,
     people.map((p) => ({ ...p, hash, joinedAt: shift(p.joinedAt) })));
   await insertAll(db, `
-    INSERT INTO skills (id, user_id, list, name, topic, level, experience, availability, mode, rate, validation, certification_requested)
-    SELECT id, "userId", list, name, topic, level, experience, availability, mode, rate, validation, asked
-    FROM jsonb_to_recordset($1::jsonb) AS x(id text, "userId" text, list text, name text, topic text, level text, experience text, availability text, mode text, rate int, validation text, asked boolean)`,
-    people.flatMap((p) => (['offers', 'wants'] as const).flatMap((list) => p[list].map((s) => ({ ...s, userId: p.id, list, asked: s.validation === 'evaluated' && p.id !== currentStudent.id })))));
+    INSERT INTO skills (id, user_id, list, name, topic, level, experience, availability, mode, rate, validation)
+    SELECT id, "userId", list, name, topic, level, experience, availability, mode, rate, validation
+    FROM jsonb_to_recordset($1::jsonb) AS x(id text, "userId" text, list text, name text, topic text, level text, experience text, availability text, mode text, rate int, validation text)`,
+    people.flatMap((p) => (['offers', 'wants'] as const).flatMap((list) => p[list].map((s) => ({ ...s, userId: p.id, list })))));
   await insertAll(db, `
-    INSERT INTO listings (id, user_id, kind, subject, level, mode, description, hours)
-    SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(id text, "userId" text, kind text, subject text, level text, mode text, description text, hours real)`,
-    tutoringOffers.map((o) => ({ ...o, userId: o.student.id })));
+    INSERT INTO listings (id, user_id, kind, subject, level, mode, description, hours, skill_id)
+    SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(id text, "userId" text, kind text, subject text, level text, mode text, description text, hours real, "skillId" text)`,
+    tutoringOffers.map((o) => ({ ...o, userId: o.student.id, skillId: o.kind === 'offer' ? o.student.offers.find((s) => s.name === o.subject)!.id : null })));
 };
 
 const seedExchanges = async (db: Db) => {
@@ -59,14 +59,15 @@ const seedContent = async (db: Db) => {
     SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(id text, "authorId" text, title text, subject text, description text, "fileType" text, pages int, "sizeMb" real, rating real, downloads int, status text, "uploadedAt" timestamptz)`,
     resources.map((r) => ({ ...r, uploadedAt: shift(r.uploadedAt) })));
   await insertAll(db, `
-    INSERT INTO courses (id, author_id, title, subtitle, description, objectives, topic, level, rating, created_at)
-    SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(id text, "authorId" text, title text, subtitle text, description text, objectives text[], topic text, level text, rating real, "createdAt" timestamptz)`,
+    INSERT INTO courses (id, author_id, title, subtitle, description, objectives, topic, level, created_at)
+    SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(id text, "authorId" text, title text, subtitle text, description text, objectives text[], topic text, level text, "createdAt" timestamptz)`,
     courses.map((c) => ({ ...c, createdAt: shift(c.createdAt) })));
   await insertAll(db, `
     INSERT INTO lessons (id, course_id, section, section_position, position, title, seconds, src, preview)
     SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(id text, "courseId" text, section text, i int, j int, title text, seconds int, src text, preview boolean)`,
     courses.flatMap((c) => c.sections.flatMap((s, i) => s.lessons.map((l, j) => ({ ...l, courseId: c.id, section: s.title, i, j })))));
   await db.query(`INSERT INTO lesson_progress (user_id, lesson_id, completed) SELECT split_part(ref, ':', 3), split_part(ref, ':', 2), true FROM transactions WHERE kind = 'view'`);
+  await db.query('INSERT INTO lesson_votes (user_id, lesson_id, liked) SELECT user_id, lesson_id, hashtext(user_id || lesson_id) % 5 <> 0 FROM lesson_progress');
 };
 
 const seedInbox = async (db: Db) => {

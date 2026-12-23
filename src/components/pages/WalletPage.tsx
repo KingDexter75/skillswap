@@ -10,12 +10,12 @@ import { coins, cx, integerFr, shortDate } from '@/lib/format';
 
 const EARN = [
   { icon: Gift, title: 'Inscription', text: `${WELCOME_BONUS} SkillCoins offerts à la création du compte.` },
-  { icon: FileUp, title: 'Publier une ressource', text: `${POINTS_PER_PAGE} par page, ${MAX_PUBLISH_POINTS} maximum, après validation par un modérateur.` },
+  { icon: FileUp, title: 'Publier une ressource', text: `${POINTS_PER_PAGE} par page, ${MAX_PUBLISH_POINTS} maximum, si le document n’existe pas déjà sur la plateforme.` },
   { icon: MonitorPlay, title: 'Publier une formation', text: '1 par minute de vidéo, à chaque premier visionnage complet par un étudiant.' },
   { icon: Users, title: 'Échanger des compétences', text: `${COINS_PER_HOUR} par heure enseignée, après validation des deux participants.` },
 ];
 
-const SOURCE: Record<TransactionKind, string> = { session: 'Séance', welcome: 'Bienvenue', publish: 'Publication', purchase: 'Ressource', view: 'Vidéo vue' };
+const SOURCE: Record<TransactionKind, string> = { session: 'Séance', welcome: 'Bienvenue', publish: 'Publication', purchase: 'Ressource', view: 'Vidéo vue', withdraw: 'Retrait' };
 
 export const WalletPage = () => {
   const { balance, earned, spent, history } = useWallet();

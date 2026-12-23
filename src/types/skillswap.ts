@@ -8,7 +8,7 @@ export type UserRole = 'student' | 'admin';
 export type ResourceFileType = 'PDF' | 'DOC' | 'DOCX' | 'TXT' | 'PPTX' | 'XLSX';
 export type SubjectIcon = 'code' | 'math' | 'database' | 'language' | 'physics' | 'design' | 'network' | 'finance';
 
-export type SkillValidation = 'declared' | 'evaluated' | 'certified';
+export type SkillValidation = 'declared' | 'certified';
 export type RatingCriterion = 'teaching' | 'punctuality' | 'clarity' | 'commitment' | 'mastery';
 
 export interface Skill {
@@ -22,7 +22,6 @@ export interface Skill {
   mode: LearningMode;
   rate: number;
   validation: SkillValidation;
-  certificationRequested?: boolean;
 }
 
 export interface Review {
@@ -82,6 +81,8 @@ export interface TutoringOffer {
   description: string;
   hours: number;
   rate: number;
+  /** Compétence certifiée proposée ; absente pour une demande d'aide. */
+  skillId?: string;
 }
 
 export interface SessionItem {
@@ -115,6 +116,8 @@ export interface ResourceItem {
   author: string;
   authorId: string;
   status: 'pending' | 'approved' | 'rejected';
+  /** Pourquoi la vérification automatique a laissé la décision au modérateur. */
+  note?: string;
   fileType: ResourceFileType;
   pages: number;
   sizeMb: number;
@@ -163,6 +166,7 @@ export interface AdminUserRow {
   id: string;
   name: string;
   initials: string;
+  photoUrl: string | null;
   email: string;
   university: string;
   status: 'Actif' | 'Suspendu';

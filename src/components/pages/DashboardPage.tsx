@@ -49,7 +49,7 @@ export const DashboardPage = ({ navigate }: { navigate: (route: AppRoute) => voi
     { label: 'Proposer du tutorat', description: 'Partagez une compétence', icon: Megaphone, tone: 'bg-brand-100 text-brand-700', onClick: () => setQuickKind('offer') },
     { label: "Demander de l'aide", description: 'Trouvez un tuteur', icon: HelpCircle, tone: 'bg-sky-100 text-sky-700', onClick: () => setQuickKind('request') },
     { label: 'Chercher un étudiant', description: 'Par matière ou niveau', icon: Search, tone: 'bg-emerald-100 text-emerald-700', onClick: () => navigate('matching') },
-    { label: 'Publier une formation', description: 'Vidéos de 10 min max', icon: MonitorPlay, tone: 'bg-rose-100 text-rose-700', onClick: () => navigate('course-new') },
+    { label: 'Publier une formation', description: 'Vidéos de 30 min max', icon: MonitorPlay, tone: 'bg-rose-100 text-rose-700', onClick: () => navigate('course-new') },
     { label: 'Déposer une ressource', description: 'PDF, DOCX, PPTX', icon: FileUp, tone: 'bg-amber-100 text-amber-700', onClick: () => setResourceOpen(true) },
   ];
 

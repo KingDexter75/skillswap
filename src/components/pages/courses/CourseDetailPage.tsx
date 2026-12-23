@@ -1,7 +1,10 @@
-import { ArrowLeft, Check, Clock3, PlayCircle, Star, Users } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft, Check, Clock3, Pencil, PlayCircle, Star, Trash2, Users } from 'lucide-react';
 import type { Navigate } from '@/hooks/useHashRoute';
-import { courseSeconds, lessonsOf, progressPercent } from '@/domain/courses';
+import { ME } from '@/lib/me';
+import { courseSeconds, lessonsOf, MAX_STARS, progressPercent, starsOf } from '@/domain/courses';
 import { useAppData } from '@/context/AppData';
+import { DeleteCourseModal } from '@/components/modals/DeleteCourseModal';
 import { Avatar } from '@/components/ui/Avatar';
 import { LevelBadge } from '@/components/ui/LevelBadge';
 import { decimalFr, durationLabel, integerFr, shortDate } from '@/lib/format';
@@ -10,15 +13,26 @@ import { Curriculum } from './Curriculum';
 
 export const CourseDetailPage = ({ courseId, navigate }: { courseId: string; navigate: Navigate }) => {
   const { courses, progress } = useAppData();
+  const [deleting, setDeleting] = useState(false);
   const course = courses.find((c) => c.id === courseId);
   if (!course) return <p className="card-surface p-6 text-center text-slate-500">Cette formation n'existe pas ou a été retirée.</p>;
   const p = progress[course.id];
   const percent = progressPercent(course, p);
+  const stars = starsOf(lessonsOf(course));
   const learn = () => navigate('courses', `${course.id}/learn`);
 
   return (
     <>
-      <button type="button" className="btn btn-ghost btn-sm mb-4" onClick={() => navigate('courses')}><ArrowLeft className="size-4" aria-hidden="true" /> Toutes les formations</button>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('courses')}><ArrowLeft className="size-4" aria-hidden="true" /> Toutes les formations</button>
+        {course.authorId === ME && (
+          <div className="flex gap-2">
+            <button type="button" className="btn btn-outline btn-sm border-base-300" onClick={() => navigate('courses', `${course.id}/edit`)}><Pencil className="size-4" aria-hidden="true" /> Modifier</button>
+            <button type="button" className="btn btn-ghost btn-sm text-error" onClick={() => setDeleting(true)}><Trash2 className="size-4" aria-hidden="true" /> Supprimer</button>
+          </div>
+        )}
+      </div>
+      {deleting && <DeleteCourseModal course={course} onClose={() => setDeleting(false)} onDeleted={() => navigate('my-courses')} />}
       <section className="bg-ink-950 overflow-hidden rounded-xl text-white">
         <div className="grid gap-6 p-6 sm:p-8 xl:grid-cols-[1fr_20rem] xl:items-center">
           <div>
@@ -26,7 +40,7 @@ export const CourseDetailPage = ({ courseId, navigate }: { courseId: string; nav
             <h1 className="mt-3 text-2xl font-extrabold leading-tight sm:text-3xl">{course.title}</h1>
             <p className="mt-2 text-slate-300">{course.subtitle}</p>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-300">
-              <span className="inline-flex items-center gap-1 font-semibold text-amber-300"><Star className="size-4 fill-amber-400 text-amber-400" aria-hidden="true" />{decimalFr(course.rating)}</span>
+              <span className="inline-flex items-center gap-1 font-semibold text-amber-300"><Star className="size-4 fill-amber-400 text-amber-400" aria-hidden="true" />{stars === null ? 'Aucun vote' : `${decimalFr(stars)} étoiles sur ${MAX_STARS}`}</span>
               <span className="inline-flex items-center gap-1"><Users className="size-4" aria-hidden="true" />{integerFr(course.learners)} étudiants</span>
               <span className="inline-flex items-center gap-1"><PlayCircle className="size-4" aria-hidden="true" />{lessonsOf(course).length} leçons</span>
               <span className="inline-flex items-center gap-1"><Clock3 className="size-4" aria-hidden="true" />{durationLabel(courseSeconds(course))}</span>

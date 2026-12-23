@@ -63,6 +63,7 @@ export const App = () => {
       case 'courses': {
         const [courseId, view] = param.split('/');
         if (!courseId) return <Pages.CoursesPage navigate={navigate} />;
+        if (view === 'edit') return <Pages.CourseNewPage key={courseId} courseId={courseId} navigate={navigate} />;
         return view === 'learn' ? <Pages.CoursePlayerPage key={courseId} courseId={courseId} navigate={navigate} /> : <Pages.CourseDetailPage courseId={courseId} navigate={navigate} />;
       }
       case 'course-new': return <Pages.CourseNewPage navigate={navigate} />;

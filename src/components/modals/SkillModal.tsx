@@ -3,6 +3,7 @@ import type { LearningMode, Skill, SkillLevel } from '@/types/skillswap';
 import { skill as makeSkill, SLOTS } from '@/data/catalog';
 import { uid, useAppData } from '@/context/AppData';
 import type { SkillList } from '@/context/reducer';
+import { COINS_PER_HOUR } from '@/domain/wallet';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
 
@@ -10,11 +11,12 @@ interface SkillModalProps {
   list: SkillList;
   skill?: Skill;
   onClose: () => void;
+  onAdded?: (skill: Skill) => void;
 }
 
 const field = 'mb-1.5 block text-sm font-semibold';
 
-export const SkillModal = ({ list, skill, onClose }: SkillModalProps) => {
+export const SkillModal = ({ list, skill, onClose, onAdded }: SkillModalProps) => {
   const { dispatch, topics } = useAppData();
   const { notify } = useToast();
   const [draft, setDraft] = useState<Skill>(skill ?? makeSkill(uid('sk'), '', topics[0]!.id, 'Intermédiaire'));
@@ -24,11 +26,14 @@ export const SkillModal = ({ list, skill, onClose }: SkillModalProps) => {
   const save = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!draft.name.trim()) return setError('Indiquez le nom de la compétence.');
-    if (!Number.isInteger(draft.rate) || draft.rate < 1 || draft.rate > 600) return setError('Le tarif doit être compris entre 1 et 600 SkillCoins par heure.');
     const icon = topics.find((t) => t.id === draft.topic)?.icon ?? 'code';
     const next = { ...draft, name: draft.name.trim(), icon };
     void dispatch(skill ? { type: 'skill/update', list, skill: next } : { type: 'skill/add', list, skill: next })
-      .then((ok) => { if (ok) notify(skill ? 'Compétence modifiée.' : `Compétence « ${next.name} » ajoutée.`); });
+      .then((ok) => {
+        if (!ok) return;
+        notify(skill ? 'Compétence modifiée.' : `Compétence « ${next.name} » ajoutée.`);
+        if (!skill) onAdded?.(next);
+      });
     onClose();
   };
 
@@ -81,10 +86,7 @@ export const SkillModal = ({ list, skill, onClose }: SkillModalProps) => {
             <option>Les deux</option>
           </select>
         </label>
-        <label>
-          <span className={field}>Tarif (SkillCoins par heure)</span>
-          <input type="number" min={1} max={600} className="input w-full" value={draft.rate} onChange={(e) => set('rate', Number(e.target.value))} />
-        </label>
+        <p className="self-end pb-2 text-sm text-slate-600">Tarif : <strong className="text-ink-900">{COINS_PER_HOUR} SkillCoins par heure</strong>, fixé par la plateforme.</p>
         {error && <p className="text-sm font-medium text-error sm:col-span-2" role="alert">{error}</p>}
       </form>
     </Modal>

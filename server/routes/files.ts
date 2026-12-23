@@ -5,14 +5,17 @@ import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import type { FastifyReply } from 'fastify';
 import { checkAttachment, MAX_ATTACHMENT_BYTES } from '@/domain/attachments';
-import { checkVideoFile, MAX_VIDEO_BYTES } from '@/domain/courses';
-import { one, type Db } from '../db';
+import { checkLessonFile, checkVideoFile, MAX_LESSON_FILE_BYTES, MAX_VIDEO_BYTES } from '@/domain/courses';
+import { one, rows, type Db } from '../db';
 import { account, fail, param, type Account, type Context } from '../http';
+import { examine, fingerprint } from '../duplicates';
+import { countPages } from '../pages';
 
 export interface StoredFile { id: string; name: string; mime: string; size: number }
 
 const MIMES: Record<string, string> = {
   pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', txt: 'text/plain; charset=utf-8',
+  zip: 'application/zip', rar: 'application/vnd.rar', '7z': 'application/x-7z-compressed',
   mp4: 'video/mp4', webm: 'video/webm', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 };
@@ -23,6 +26,7 @@ export const extension = (name: string): string => name.split('.').pop()?.toLowe
 const ZIP = /^504b0304/;
 const SIGNATURES: Record<string, RegExp> = {
   pdf: /^25504446/, png: /^89504e47/, jpg: /^ffd8ff/, jpeg: /^ffd8ff/, gif: /^47494638/, webp: /^52494646.{8}57454250/, doc: /^d0cf11e0/,
+  zip: ZIP, rar: /^526172211a07/, '7z': /^377abcaf271c/,
   docx: ZIP, pptx: ZIP, xlsx: ZIP, mp4: /^.{8}66747970/, webm: /^1a45dfa3/, txt: /^(?!(..)*00)/,
 };
 
@@ -40,8 +44,17 @@ export const ownFile = async (db: Db, id: string, userId: string): Promise<Store
   return file;
 };
 
+/** Fichiers d'une formation retirée ou modifiée : seuls ceux qui ne servent plus nulle part sont effacés. */
+export const releaseFiles = async (db: Db, ids: string[]): Promise<string[]> =>
+  (await rows<{ id: string }>(db, `
+    DELETE FROM files f WHERE f.id = ANY($1)
+      AND NOT EXISTS (SELECT 1 FROM lessons WHERE file_id = f.id) AND NOT EXISTS (SELECT 1 FROM lesson_files WHERE file_id = f.id) AND NOT EXISTS (SELECT 1 FROM courses WHERE cover_id = f.id)
+      AND NOT EXISTS (SELECT 1 FROM users WHERE photo_id = f.id) AND NOT EXISTS (SELECT 1 FROM messages WHERE file_id = f.id) AND NOT EXISTS (SELECT 1 FROM resources WHERE file_id = f.id)
+    RETURNING f.id`, [ids])).map((f) => f.id);
+
 const PURPOSES: Record<string, { max: number; check: (name: string) => string | null }> = {
   video: { max: MAX_VIDEO_BYTES, check: (name) => checkVideoFile(name, 0) },
+  lesson: { max: MAX_LESSON_FILE_BYTES, check: (name) => checkLessonFile(name, 0) },
   document: { max: MAX_DOCUMENT_BYTES, check: (name) => (['pdf', 'doc', 'docx', 'txt', 'pptx', 'xlsx'].includes(extension(name)) ? null : 'Format de document non pris en charge.') },
   attachment: { max: MAX_ATTACHMENT_BYTES, check: (name) => { const c = checkAttachment(name, 0); return 'error' in c ? c.error : null; } },
 };
@@ -61,6 +74,8 @@ const readable = (db: Db, id: string, me: Account): Promise<StoredFile | undefin
     SELECT f.id, f.name, f.mime, f.size::int FROM files f WHERE f.id = $1 AND (
       f.owner_id = $2
       OR EXISTS (SELECT 1 FROM lessons WHERE file_id = f.id)
+      OR EXISTS (SELECT 1 FROM lesson_files WHERE file_id = f.id)
+      OR EXISTS (SELECT 1 FROM courses WHERE cover_id = f.id)
       OR EXISTS (SELECT 1 FROM users WHERE photo_id = f.id)
       OR EXISTS (SELECT 1 FROM messages m JOIN conversations c ON c.id = m.conversation_id WHERE m.file_id = f.id AND $2 IN (c.user_a, c.user_b)))`, [id, me.id]);
 
@@ -79,12 +94,15 @@ export const fileRoutes = ({ app, pool, filesDir }: Context) => {
       await pipeline(part.file, createWriteStream(path));
       if (part.file.truncated) throw fail(413, 'Fichier trop volumineux.');
       await checkContent(path, part.filename);
+      const isDocument = param(request) === 'document';
+      const pages = isDocument ? await countPages(path, extension(part.filename)) : undefined;
+      const verdict = isDocument ? await examine(pool, await fingerprint(path, extension(part.filename))) : undefined;
       await pool.query('INSERT INTO files (id, owner_id, name, mime, size) VALUES ($1, $2, $3, $4, $5)', [id, me.id, part.filename.slice(0, 200), MIMES[extension(part.filename)], part.file.bytesRead]);
+      return { id, url: `/api/files/${id}`, pages, status: verdict?.status };
     } catch (error) {
       await rm(path, { force: true });
       throw error;
     }
-    return { id, url: `/api/files/${id}` };
   });
 
   app.get('/api/files/:id', async (request, reply) => {

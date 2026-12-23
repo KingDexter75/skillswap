@@ -1,7 +1,8 @@
 import type { Action, AppState } from '@/context/reducer';
 import type { AccountForm, ProfileForm } from '@/domain/registration';
+import type { OpenTest, TestResult } from '@/domain/skillTest';
 import type { ChatMessage, Page } from '@/types/skillswap';
-import { toAvatar } from './image';
+import { toAvatar, toCover } from './image';
 import { ME } from './me';
 import { mergeState, type Catalog, type Personal } from './state';
 
@@ -17,14 +18,16 @@ const UNREACHABLE = [0, 502, 503, 504];
 
 const send = async (method: string, path: string, body?: object | FormData, headers: Record<string, string> = {}): Promise<Response> => {
   const json = body && !(body instanceof FormData);
-  // Un fichier peut légitimement prendre plusieurs minutes sur un réseau lent.
-  const signal = body instanceof FormData || path.endsWith('/file') ? undefined : AbortSignal.timeout(TIMEOUT_MS);
+  // Un fichier sur un réseau lent et un test rédigé par l'IA peuvent légitimement dépasser cette limite.
+  const signal = body instanceof FormData || /\/(file|test)$/.test(path) ? undefined : AbortSignal.timeout(TIMEOUT_MS);
   const response = await fetch(`/api${path}`, { method, signal, body: json ? JSON.stringify(body) : (body as FormData | undefined), headers: json ? { ...headers, 'Content-Type': 'application/json' } : headers })
     .catch(() => { throw new ApiError('Serveur injoignable. Vérifiez votre connexion.', 0); });
   if (response.ok || response.status === 304) return response;
   const { message } = (await response.json().catch(() => ({}))) as { message?: string };
   throw new ApiError(message ?? (response.status === 429 ? 'Trop de demandes. Patientez une minute.' : 'Le serveur ne répond pas correctement. Réessayez dans un instant.'), response.status);
 };
+
+const operationKey = () => ({ 'Idempotency-Key': `op-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}` });
 
 // Seules les demandes sans risque de doublon sont renvoyées : les lectures, et les écritures qui portent une clé.
 const call: typeof send = async (method, path, body, headers = {}) => {
@@ -83,15 +86,26 @@ export const fetchPage = async <T>(path: string): Promise<Page<T>> => (await (aw
 export const fetchMessagesBefore = async (conversation: string, before: string): Promise<ChatMessage[]> =>
   (await (await call('GET', `/conversations/${conversation}/messages?before=${before}`)).json()) as ChatMessage[];
 
-export const uploadFile = async (purpose: 'video' | 'document' | 'attachment', file: File): Promise<{ id: string; url: string }> => {
+export const uploadFile = async (purpose: 'video' | 'lesson' | 'document' | 'attachment', file: File): Promise<{ id: string; url: string; pages?: number; status?: 'approved' | 'pending' }> => {
   const form = new FormData();
   form.append('file', file);
-  return (await (await call('POST', `/files/${purpose}`, form)).json()) as { id: string; url: string };
+  return (await (await call('POST', `/files/${purpose}`, form)).json()) as { id: string; url: string; pages?: number; status?: 'approved' | 'pending' };
 };
 
 export const uploadPhoto = async (photo: File) => uploadFile('attachment', await toAvatar(photo));
 
+export const uploadCover = async (image: File) => (await uploadFile('attachment', await toCover(image))).url;
+
+export const sendComment = (lessonId: string, id: string, text: string) => call('POST', `/lessons/${lessonId}/comments`, { id, text }, operationKey());
+
+export const deleteComment = (id: string) => call('DELETE', `/comments/${id}`, undefined, operationKey());
+
 export const changePassword = (current: string, password: string) => call('PUT', '/auth/password', { current, password });
+
+export const startTest = async (skillId: string): Promise<OpenTest> => (await (await call('POST', `/skills/${skillId}/test`, {})).json()) as OpenTest;
+
+export const submitTest = async (skillId: string, answers: number[]): Promise<TestResult> =>
+  (await (await call('POST', `/skills/${skillId}/test/answers`, { answers }, operationKey())).json()) as TestResult;
 
 export const register = async (account: AccountForm, profile: ProfileForm, photo?: File) => {
   await call('POST', '/auth/register', { account, profile });
@@ -106,6 +120,16 @@ export const downloadResource = async (id: string): Promise<{ blob: Blob; name: 
   return { blob: await response.blob(), name: decodeURIComponent(name ?? 'ressource') };
 };
 
+export const saveResource = async (id: string): Promise<void> => {
+  const { blob, name } = await downloadResource(id);
+  const url = URL.createObjectURL(blob);
+  Object.assign(document.createElement('a'), { href: url, download: name }).click();
+  URL.revokeObjectURL(url);
+};
+
+export const resourceText = async (id: string): Promise<string> =>
+  ((await (await call('GET', `/admin/resources/${id}/text`)).json()) as { text: string }).text;
+
 /** Traduit une action de l'interface en appel REST ; null si elle ne concerne que l'affichage. */
 const request = (a: Action): [string, string, object?] | null => {
   switch (a.type) {
@@ -117,9 +141,6 @@ const request = (a: Action): [string, string, object?] | null => {
     case 'skill/add': return ['POST', '/skills', { ...a.skill, list: a.list }];
     case 'skill/update': return ['PUT', `/skills/${a.skill.id}`, a.skill];
     case 'skill/remove': return ['DELETE', `/skills/${a.id}`];
-    case 'skill/evaluate': return ['POST', `/skills/${a.id}/test`, { answers: a.answers }];
-    case 'skill/request-certification': return ['POST', `/skills/${a.id}/certification-request`, {}];
-    case 'validation/resolve': return ['POST', `/admin/skills/${a.id}/certification`, { approve: a.approve }];
     case 'listing/add': return ['POST', '/listings', a.listing];
     case 'conversation/open': return ['POST', '/conversations', { id: a.conversation.id, partnerId: a.conversation.partnerId }];
     case 'conversation/read': return ['POST', `/conversations/${a.id}/read`, {}];
@@ -136,8 +157,12 @@ const request = (a: Action): [string, string, object?] | null => {
     case 'badge/toggle': return ['PUT', `/admin/badges/${a.id}`, { enabled: a.enabled }];
     case 'resource/add': return ['POST', '/resources', a.resource];
     case 'resource/review': return ['POST', `/admin/resources/${a.id}/review`, { approve: a.approve }];
+    case 'resource/withdraw': return ['POST', `/admin/resources/${a.id}/withdraw`, {}];
     case 'resource/buy': return ['POST', `/resources/${a.id}/purchase`, {}];
     case 'course/publish': return ['POST', '/courses', a.course];
+    case 'course/update': return ['PUT', `/courses/${a.course.id}`, a.course];
+    case 'course/remove': return ['DELETE', `/courses/${a.id}`];
+    case 'lesson/vote': return ['PUT', `/lessons/${a.lessonId}/vote`, { vote: a.liked === null ? 'none' : a.liked ? 'like' : 'dislike' }];
     case 'lesson/complete': return ['POST', `/lessons/${a.lessonId}/completion`, {}];
     case 'lesson/position': return ['PUT', `/lessons/${a.lessonId}/position`, { seconds: a.seconds }];
     case 'lesson/viewed': return ['POST', `/lessons/${a.lessonId}/view`, { played: a.played }];
@@ -148,5 +173,5 @@ const request = (a: Action): [string, string, object?] | null => {
 
 export const sendAction = async (action: Action): Promise<void> => {
   const r = request(action);
-  if (r) await call(r[0], r[1], r[2], { 'Idempotency-Key': `op-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}` });
+  if (r) await call(r[0], r[1], r[2], operationKey());
 };

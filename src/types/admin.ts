@@ -8,14 +8,6 @@ export interface Institution {
   status: 'Vérifié' | 'En attente' | 'Refusé';
 }
 
-export interface ValidationRequest {
-  id: string;
-  student: string;
-  skill: string;
-  topic: string;
-  proof: string;
-}
-
 export interface Topic {
   id: string;
   label: string;

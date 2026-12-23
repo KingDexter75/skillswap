@@ -8,9 +8,10 @@ import { Pager, usePager } from '@/components/ui/Pager';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { AddResourceModal } from '@/components/modals/AddResourceModal';
 import { useToast } from '@/components/ui/Toast';
-import { downloadResource } from '@/lib/api';
+import { saveResource } from '@/lib/api';
 import { cx, parseIsoDate } from '@/lib/format';
 import { ME } from '@/lib/me';
+import { hasBought } from '@/domain/rewards';
 import { ResourceRow } from './resources/ResourceRow';
 
 type DateFilter = '' | '7' | '30' | '90';
@@ -20,7 +21,7 @@ type SortKey = 'recent' | 'rating' | 'downloads';
 const daysSince = (iso: string) => Math.round((Date.now() - parseIsoDate(iso).getTime()) / 86_400_000);
 
 export const ResourcesPage = () => {
-  const { resources, dispatch } = useAppData();
+  const { resources, ledger, dispatch } = useAppData();
   const { notify } = useToast();
   const [query, setQuery] = useState('');
   const search = useDeferredValue(query);
@@ -36,14 +37,14 @@ export const ResourcesPage = () => {
   const list = useMemo(() => {
     const q = search.trim().toLowerCase();
     return resources
-      .filter((r) => r.status === 'approved' || r.authorId === ME)
+      .filter((r) => r.status === 'approved' || r.authorId === ME || hasBought(ledger, r.id, ME))
       .filter((r) => !q || `${r.title} ${r.description} ${r.author}`.toLowerCase().includes(q))
       .filter((r) => !subject || r.subject === subject)
       .filter((r) => !fileType || r.fileType === fileType)
       .filter((r) => !dateFilter || daysSince(r.uploadedAt) <= Number(dateFilter))
       .filter((r) => !ratingFilter || r.rating >= Number(ratingFilter))
       .sort((a, b) => (sort === 'rating' ? b.rating - a.rating : sort === 'downloads' ? b.downloads - a.downloads : b.uploadedAt.localeCompare(a.uploadedAt)));
-  }, [resources, search, subject, fileType, dateFilter, ratingFilter, sort]);
+  }, [resources, ledger, search, subject, fileType, dateFilter, ratingFilter, sort]);
 
   const { shown, ...pager } = usePager(list, 10, [search, subject, fileType, dateFilter, ratingFilter, sort].join('|'));
 
@@ -53,10 +54,7 @@ export const ResourcesPage = () => {
   const download = async (r: ResourceItem) => {
     setDownloading(r.id);
     try {
-      const { blob, name } = await downloadResource(r.id);
-      const url = URL.createObjectURL(blob);
-      Object.assign(document.createElement('a'), { href: url, download: name }).click();
-      URL.revokeObjectURL(url);
+      await saveResource(r.id);
       void dispatch({ type: 'resource/download', id: r.id });
       setDownloaded((s) => new Set(s).add(r.id));
       notify(`« ${r.title} » téléchargé.`);

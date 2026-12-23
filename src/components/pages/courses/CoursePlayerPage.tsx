@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, PartyPopper } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Download, PartyPopper } from 'lucide-react';
 import type { Navigate } from '@/hooks/useHashRoute';
 import { lessonsOf, nextLesson, progressPercent, resumeLesson } from '@/domain/courses';
 import { useAppData } from '@/context/AppData';
@@ -7,8 +7,10 @@ import { rewardView } from '@/domain/rewards';
 import { ME } from '@/lib/me';
 import { Tabs } from '@/components/ui/Tabs';
 import { Avatar } from '@/components/ui/Avatar';
-import { durationLabel, todayIso } from '@/lib/format';
+import { decimalFr, durationLabel, todayIso } from '@/lib/format';
 import { Curriculum } from './Curriculum';
+import { LessonComments } from './LessonComments';
+import { LessonVotes } from './LessonVotes';
 
 // Sauvegarder la position à chaque timeupdate (4 fois par seconde) surchargerait l'état pour rien.
 const SAVE_EVERY_SECONDS = 5;
@@ -19,7 +21,7 @@ export const CoursePlayerPage = ({ courseId, navigate }: { courseId: string; nav
   const p = progress[courseId];
   const [activeId, setActiveId] = useState(() => (course ? resumeLesson(course, p)?.id : undefined));
   const [autoPlay, setAutoPlay] = useState(false);
-  const [tab, setTab] = useState<'overview' | 'author'>('overview');
+  const [tab, setTab] = useState<'overview' | 'files' | 'comments' | 'author'>('overview');
   const lastSaved = useRef(0);
   const watched = useRef({ lessonId: '', seconds: 0, last: 0 });
   if (!course) return <p className="card-surface p-6 text-center text-slate-500">Cette formation n'existe pas ou a été retirée.</p>;
@@ -96,22 +98,34 @@ export const CoursePlayerPage = ({ courseId, navigate }: { courseId: string; nav
               </button>
             </div>
           </div>
+          <LessonVotes lesson={lesson} own={course.authorId === ME} />
           {finished && (
             <p className="mt-4 flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800" role="status">
               <PartyPopper className="size-5" aria-hidden="true" /> Formation terminée : bravo !
             </p>
           )}
           <div className="mt-6">
-            <Tabs ariaLabel="Informations du cours" active={tab} onChange={setTab} items={[{ id: 'overview', label: 'Aperçu' }, { id: 'author', label: 'Formateur' }]} />
+            <Tabs ariaLabel="Informations du cours" active={tab} onChange={setTab} items={[{ id: 'overview', label: 'Aperçu' }, { id: 'files', label: 'Ressources', count: lesson.files.length }, { id: 'comments', label: 'Commentaires' }, { id: 'author', label: 'Formateur' }]} />
             <div className="mt-4" role="tabpanel">
-              {tab === 'overview' ? (
+              {tab === 'comments' && <LessonComments key={lesson.id} lessonId={lesson.id} />}
+              {tab === 'files' && (lesson.files.length === 0 ? <p className="text-sm text-slate-600">Aucune ressource jointe à cette vidéo.</p> : (
+                <ul className="space-y-2">
+                  {lesson.files.map((f) => (
+                    <li key={f.id}><a href={`/api/files/${f.id}`} download={f.name} className="flex items-center gap-3 rounded-lg border border-base-300 p-3 text-sm hover:bg-base-200">
+                      <Download className="size-4 shrink-0 text-brand-700" aria-hidden="true" /><span className="min-w-0 flex-1 truncate font-medium text-ink-900">{f.name}</span><span className="shrink-0 text-xs text-slate-600">{decimalFr(Math.max(0.1, f.size / 1_048_576))} Mo</span>
+                    </a></li>
+                  ))}
+                </ul>
+              ))}
+              {tab === 'overview' && (
                 <>
                   <p className="leading-relaxed text-slate-600">{course.description}</p>
                   <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                     {course.objectives.map((o) => <li key={o} className="flex gap-2 text-sm text-slate-600"><CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden="true" />{o}</li>)}
                   </ul>
                 </>
-              ) : (
+              )}
+              {tab === 'author' && (
                 <p className="flex items-center gap-3 text-sm text-slate-600"><Avatar initials={course.authorInitials} size="sm" /> {course.authorName}, auteur de {courses.filter((c) => c.authorId === course.authorId).length} formation(s).</p>
               )}
             </div>

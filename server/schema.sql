@@ -64,10 +64,26 @@ CREATE TABLE IF NOT EXISTS skills (
   availability text NOT NULL,
   mode text NOT NULL,
   rate int NOT NULL CHECK (rate BETWEEN 1 AND 600),
-  validation text NOT NULL DEFAULT 'declared' CHECK (validation IN ('declared', 'evaluated', 'certified')),
-  certification_requested boolean NOT NULL DEFAULT false,
+  validation text NOT NULL DEFAULT 'declared' CHECK (validation IN ('declared', 'certified')),
   position serial
 );
+
+-- Les bonnes réponses ne quittent pas cette table. L'essai survit à la compétence pour que la limite par jour ne se contourne pas.
+CREATE TABLE IF NOT EXISTS skill_tests (
+  id serial PRIMARY KEY,
+  skill_id text REFERENCES skills (id) ON DELETE SET NULL,
+  user_id text NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  name text NOT NULL,
+  topic text NOT NULL,
+  level text NOT NULL,
+  questions jsonb,
+  score int,
+  started_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+-- Deux clics ne lancent pas deux générations.
+CREATE UNIQUE INDEX IF NOT EXISTS skill_tests_pending ON skill_tests (skill_id) WHERE started_at IS NULL;
+CREATE INDEX IF NOT EXISTS skill_tests_user ON skill_tests (user_id);
 
 CREATE TABLE IF NOT EXISTS listings (
   id text PRIMARY KEY,
@@ -78,6 +94,7 @@ CREATE TABLE IF NOT EXISTS listings (
   mode text NOT NULL,
   description text NOT NULL,
   hours real NOT NULL CHECK (hours > 0),
+  skill_id text REFERENCES skills (id) ON DELETE CASCADE,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
@@ -174,7 +191,7 @@ CREATE TABLE IF NOT EXISTS resources (
   subject text NOT NULL,
   description text NOT NULL,
   file_type text NOT NULL,
-  pages int NOT NULL CHECK (pages BETWEEN 1 AND 500),
+  pages int NOT NULL CHECK (pages >= 1),
   size_mb real NOT NULL,
   rating real NOT NULL DEFAULT 0,
   downloads int NOT NULL DEFAULT 0,
@@ -191,7 +208,7 @@ CREATE TABLE IF NOT EXISTS courses (
   objectives text[] NOT NULL,
   topic text NOT NULL REFERENCES topics (id),
   level text NOT NULL,
-  rating real NOT NULL DEFAULT 0,
+  cover_id text REFERENCES files (id),
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
@@ -202,7 +219,7 @@ CREATE TABLE IF NOT EXISTS lessons (
   section_position int NOT NULL,
   position int NOT NULL,
   title text NOT NULL,
-  seconds int NOT NULL CHECK (seconds BETWEEN 1 AND 600),
+  seconds int NOT NULL CHECK (seconds BETWEEN 1 AND 1800),
   src text NOT NULL,
   file_id text REFERENCES files (id),
   preview boolean NOT NULL DEFAULT false
@@ -216,6 +233,28 @@ CREATE TABLE IF NOT EXISTS lesson_progress (
   started_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (user_id, lesson_id)
+);
+
+CREATE TABLE IF NOT EXISTS lesson_files (
+  lesson_id text NOT NULL REFERENCES lessons (id) ON DELETE CASCADE,
+  file_id text NOT NULL REFERENCES files (id),
+  position int NOT NULL,
+  PRIMARY KEY (lesson_id, file_id)
+);
+
+CREATE TABLE IF NOT EXISTS lesson_votes (
+  lesson_id text NOT NULL REFERENCES lessons (id) ON DELETE CASCADE,
+  user_id text NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  liked boolean NOT NULL,
+  PRIMARY KEY (lesson_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS lesson_comments (
+  id text PRIMARY KEY,
+  lesson_id text NOT NULL REFERENCES lessons (id) ON DELETE CASCADE,
+  user_id text NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  body text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS reports (
@@ -244,6 +283,15 @@ CREATE TABLE IF NOT EXISTS web_vitals (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- Une base créée quand la limite était de 10 min garde sinon l'ancienne règle.
+ALTER TABLE listings ADD COLUMN IF NOT EXISTS skill_id text REFERENCES skills (id) ON DELETE CASCADE;
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS cover_id text REFERENCES files (id);
+ALTER TABLE resources ADD COLUMN IF NOT EXISTS digest text, ADD COLUMN IF NOT EXISTS prints int[] NOT NULL DEFAULT '{}', ADD COLUMN IF NOT EXISTS note text NOT NULL DEFAULT '';
+CREATE INDEX IF NOT EXISTS resources_digest ON resources (digest);
+CREATE INDEX IF NOT EXISTS resources_prints ON resources USING gin (prints);
+ALTER TABLE resources DROP CONSTRAINT IF EXISTS resources_pages_check, ADD CONSTRAINT resources_pages_check CHECK (pages >= 1);
+ALTER TABLE lessons DROP CONSTRAINT IF EXISTS lessons_seconds_check, ADD CONSTRAINT lessons_seconds_check CHECK (seconds BETWEEN 1 AND 1800);
+
 CREATE INDEX IF NOT EXISTS transactions_account ON transactions (account);
 CREATE INDEX IF NOT EXISTS sessions_tutor ON tutoring_sessions (tutor_id);
 CREATE INDEX IF NOT EXISTS sessions_learner ON tutoring_sessions (learner_id);
@@ -254,4 +302,11 @@ CREATE INDEX IF NOT EXISTS conversations_user_b ON conversations (user_b);
 CREATE INDEX IF NOT EXISTS lessons_course ON lessons (course_id);
 CREATE INDEX IF NOT EXISTS lessons_file ON lessons (file_id);
 CREATE INDEX IF NOT EXISTS lesson_progress_lesson ON lesson_progress (lesson_id);
+CREATE INDEX IF NOT EXISTS listings_skill ON listings (skill_id);
+CREATE INDEX IF NOT EXISTS courses_cover ON courses (cover_id);
+CREATE INDEX IF NOT EXISTS lesson_files_file ON lesson_files (file_id);
+CREATE INDEX IF NOT EXISTS lesson_votes_user ON lesson_votes (user_id);
+CREATE INDEX IF NOT EXISTS lesson_comments_lesson ON lesson_comments (lesson_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS lesson_comments_user ON lesson_comments (user_id);
+CREATE INDEX IF NOT EXISTS resources_file ON resources (file_id);
 CREATE INDEX IF NOT EXISTS users_photo ON users (photo_id);

@@ -31,7 +31,7 @@ describe('points dans l’interface', () => {
   });
 
   it("valider une ressource en attente verse les points de publication à l'auteur", () => {
-    renderWithProviders(<><ModerationQueue /><Balance account="stu-006" /></>);
+    renderWithProviders(<><ModerationQueue onPreview={() => undefined} /><Balance account="stu-006" /></>);
     const before = solde('stu-006');
     fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
     expect(solde('stu-006')).toBe(before + 12);

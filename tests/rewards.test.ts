@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buyResource, grantPublish, grantWelcome, publishReward, resourcePrice, rewardView, viewReward } from '@/domain/rewards';
+import { buyResource, grantPublish, grantWelcome, publishReward, resourcePrice, revokePublish, rewardView, viewReward } from '@/domain/rewards';
 import { balance, type Ledger, type SettleResult } from '@/domain/wallet';
 import { initialLedger, ME } from '@/data/mockData';
 
@@ -23,6 +23,13 @@ describe('sources de points', () => {
     const l = ok(grantPublish([], doc(10), '2026-12-22'));
     expect(balance(l, 'b')).toBe(20);
     expect(grantPublish(l, doc(10), '2026-12-22').ok).toBe(false);
+  });
+
+  it('retrait : reprend une seule fois le gain exact, même si le solde devient négatif', () => {
+    const l = ok(revokePublish(ok(grantPublish([], doc(10), '2026-12-22')), doc(10), '2026-12-23'));
+    expect(l.map((t) => t.amount)).toEqual([20, -20]);
+    expect(revokePublish(l, doc(10), '2026-12-23').ok).toBe(false);
+    expect(ok(revokePublish([], doc(10), '2026-12-23'))).toEqual([]);
   });
 
   it('T3 : achat à 1 point par page plafonné à 30, versé à l’auteur, une seule fois, solde suffisant exigé', () => {

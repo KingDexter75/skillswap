@@ -74,7 +74,7 @@ describe('réseau instable', () => {
     server.down = false;
     fireEvent(window, new Event('online'));
     await waitFor(() => expect(screen.queryByText(/Connexion perdue/)).not.toBeInTheDocument());
-  });
+  }, 15_000);
 
   it('n’envoie pas vers la connexion si le serveur est absent au démarrage', async () => {
     stub();

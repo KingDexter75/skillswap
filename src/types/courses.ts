@@ -1,11 +1,29 @@
 import type { SkillLevel } from './skillswap';
 
+export interface LessonFile {
+  id: string;
+  name: string;
+  size: number;
+}
+
+export interface LessonComment {
+  id: string;
+  authorId: string;
+  author: string;
+  authorInitials: string;
+  text: string;
+  date: string;
+}
+
 export interface Lesson {
   id: string;
   title: string;
   seconds: number;
   src: string;
   preview: boolean;
+  likes: number;
+  dislikes: number;
+  files: LessonFile[];
 }
 
 export interface CourseSection {
@@ -26,7 +44,6 @@ export interface Course {
   authorName: string;
   authorInitials: string;
   coverUrl?: string;
-  rating: number;
   learners: number;
   createdAt: string;
   sections: CourseSection[];

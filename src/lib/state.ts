@@ -10,7 +10,7 @@ export interface Catalog extends Pick<AppState, Shared | 'resources'> {
   listings: (Omit<TutoringOffer, 'student' | 'institution' | 'availabilityLabel' | 'rate'> & { userId: string })[];
 }
 
-/** Données propres au compte connecté. `resources` : les siennes, quel que soit leur statut. */
+/** Données propres au compte connecté. `resources` : les siennes, quel que soit leur statut, et celles payées puis retirées. */
 export type Personal = Omit<AppState, Shared | 'peers' | 'listings'>;
 
 const joinListings = ({ listings, students }: Catalog): TutoringOffer[] => {

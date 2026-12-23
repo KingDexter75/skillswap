@@ -1,4 +1,4 @@
-import { adminReports, adminStats, conversations, courses, currentStudent, demoProfile, initialLedger, institutions, leaderboardSeed, ME, notifications, peers, peerValidations, resources, sessions, TOPICS, tutoringOffers } from '@/data/mockData';
+import { adminReports, adminStats, conversations, courses, currentStudent, demoProfile, initialLedger, institutions, leaderboardSeed, ME, notifications, peers, resources, sessions, TOPICS, tutoringOffers } from '@/data/mockData';
 import { grantWelcome } from '@/domain/rewards';
 import { DEFAULT_WEIGHTS } from '@/domain/matching';
 import type { AppState } from '@/context/reducer';
@@ -6,8 +6,9 @@ import type { AppState } from '@/context/reducer';
 export const demoState: AppState = {
   userId: ME, role: 'student', profile: demoProfile, peers, leaderboard: leaderboardSeed, stats: adminStats,
   reviews: currentStudent.reviews, sessions, ledger: initialLedger, resources, offers: currentStudent.offers, wants: currentStudent.wants,
-  weights: DEFAULT_WEIGHTS, listings: tutoringOffers, conversations, notifications, reports: adminReports, topics: TOPICS, institutions, peerValidations,
+  weights: DEFAULT_WEIGHTS, listings: tutoringOffers, conversations, notifications, reports: adminReports, topics: TOPICS, institutions,
   disabledBadges: [], goals: { teachHours: 6, learnHours: 3 }, engagement: { referrals: 3, streakDays: 7 }, courses,
+  votes: {},
   progress: { 'maths-edo': { completed: ['maths-edo-1', 'maths-edo-2'], positions: { 'maths-edo-3': 42 }, lastLessonId: 'maths-edo-3' } },
 };
 

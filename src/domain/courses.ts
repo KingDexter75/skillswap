@@ -1,6 +1,6 @@
 import type { Course, CourseProgress, Lesson } from '@/types/courses';
 
-export const MAX_LESSON_SECONDS = 600;
+export const MAX_LESSON_SECONDS = 1800;
 export const MAX_VIDEO_BYTES = 500 * 1024 * 1024;
 export const VIDEO_EXTENSIONS = ['mp4', 'webm'] as const;
 
@@ -14,8 +14,27 @@ export const checkVideoFile = (name: string, size: number): string | null => {
 // duration vaut NaN sans métadonnées et Infinity pour une durée inconnue (MDN, HTMLMediaElement.duration).
 export const checkDuration = (seconds: number): string | null => {
   if (!Number.isFinite(seconds) || seconds <= 0) return 'Durée de la vidéo illisible.';
-  if (seconds > MAX_LESSON_SECONDS) return 'Chaque vidéo doit durer 10 minutes au maximum : découpez-la en plusieurs leçons.';
+  if (seconds > MAX_LESSON_SECONDS) return 'Chaque vidéo doit durer 30 minutes au maximum : découpez-la en plusieurs leçons.';
   return null;
+};
+
+export const MAX_LESSON_FILES = 10;
+export const MAX_LESSON_FILE_BYTES = 50 * 1024 * 1024;
+export const LESSON_FILE_EXTENSIONS = ['pdf', 'doc', 'docx', 'zip', 'rar', '7z'];
+
+export const checkLessonFile = (name: string, size: number): string | null => {
+  if (!LESSON_FILE_EXTENSIONS.includes(name.split('.').pop()?.toLowerCase() ?? '')) return 'Format non pris en charge : PDF, DOC, DOCX, ZIP, RAR ou 7Z.';
+  if (size > MAX_LESSON_FILE_BYTES) return 'Le fichier dépasse 50 Mo.';
+  return null;
+};
+
+export const MAX_STARS = 6;
+
+/** Part de votes positifs, ramenée sur 6 étoiles ; null tant que personne n'a voté. */
+export const starsOf = (lessons: Pick<Lesson, 'likes' | 'dislikes'>[]): number | null => {
+  const likes = lessons.reduce((sum, l) => sum + l.likes, 0);
+  const votes = lessons.reduce((sum, l) => sum + l.likes + l.dislikes, 0);
+  return votes ? (MAX_STARS * likes) / votes : null;
 };
 
 export const lessonsOf = (course: Course): Lesson[] => course.sections.flatMap((s) => s.lessons);

@@ -1,21 +1,24 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { checkDuration, checkVideoFile, courseSeconds, nextLesson, progressPercent, validateCourse } from '@/domain/courses';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { checkDuration, checkVideoFile, courseSeconds, nextLesson, progressPercent, starsOf, validateCourse } from '@/domain/courses';
 import { courses } from '@/data/mockData';
 import { CoursePlayerPage } from '@/components/pages/courses/CoursePlayerPage';
+import { CourseDetailPage } from '@/components/pages/courses/CourseDetailPage';
 import { CourseNewPage } from '@/components/pages/courses/CourseNewPage';
 import { CoursesPage } from '@/components/pages/courses/CoursesPage';
+import { OfferModal } from '@/components/modals/OfferModal';
+import { demoState } from './demoState';
 import { renderWithProviders } from './render';
 
-vi.mock('@/lib/video', () => ({ readVideoDuration: (f: File) => Promise.resolve(f.name.startsWith('long') ? 601 : 120) }));
-vi.mock('@/lib/api', () => ({ uploadFile: (_: string, f: File) => Promise.resolve({ id: f.name, url: `/api/files/${f.name}` }) }));
+vi.mock('@/lib/video', () => ({ readVideoDuration: (f: File) => Promise.resolve(f.name.startsWith('long') ? 1801 : 120) }));
+vi.mock('@/lib/api', () => ({ uploadCover: () => Promise.resolve('/api/files/couverture'), uploadFile: (_: string, f: File) => Promise.resolve({ id: f.name, url: `/api/files/${f.name}` }) }));
 
 const py = courses.find((c) => c.id === 'py-101')!;
 
 describe('règles des formations', () => {
-  it('T1 : 600 s acceptées ; 601 s, NaN et Infinity refusées', () => {
-    expect(checkDuration(600)).toBeNull();
-    expect(checkDuration(601)).toMatch(/10 minutes/);
+  it('T1 : 1800 s acceptées ; 1801 s, NaN et Infinity refusées', () => {
+    expect(checkDuration(1800)).toBeNull();
+    expect(checkDuration(1801)).toMatch(/30 minutes/);
     expect(checkDuration(Number.NaN)).toMatch(/illisible/);
     expect(checkDuration(Number.POSITIVE_INFINITY)).toMatch(/illisible/);
   });
@@ -44,6 +47,79 @@ describe('règles des formations', () => {
   });
 });
 
+describe('étoiles', () => {
+  it('ramènent la part de votes positifs sur 6, et rien sans vote', () => {
+    const l = (likes: number, dislikes: number) => ({ likes, dislikes });
+    expect([starsOf([]), starsOf([l(0, 0)]), starsOf([l(4, 0)]), starsOf([l(0, 3)]), starsOf([l(1, 1)]), starsOf([l(3, 0), l(0, 1)])]).toEqual([null, null, 6, 0, 3, 4.5]);
+  });
+
+  it('voter, changer d’avis puis retirer son vote', () => {
+    renderWithProviders(<CoursePlayerPage courseId="py-101" navigate={vi.fn()} />);
+    expect(screen.getByText('Aucun vote pour le moment')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'J’aime (0)' }));
+    expect(screen.getByLabelText('Note 6,0 sur 6')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Je n’aime pas (0)' }));
+    expect(screen.getByLabelText('Note 0,0 sur 6')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Je n’aime pas (1)' }));
+    expect(screen.getByText('Aucun vote pour le moment')).toBeInTheDocument();
+  });
+
+  it('l’auteur ne peut pas voter pour sa vidéo', () => {
+    renderWithProviders(<CoursePlayerPage courseId="react-ts" navigate={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'J’aime (0)' })).toBeDisabled();
+  });
+});
+
+describe('gestion par l’auteur', () => {
+  it('seul l’auteur voit Modifier et Supprimer ; la suppression est confirmée', async () => {
+    const other = renderWithProviders(<CourseDetailPage courseId="py-101" navigate={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Supprimer' })).not.toBeInTheDocument();
+    other.unmount();
+    const navigate = vi.fn();
+    renderWithProviders(<CourseDetailPage courseId="react-ts" navigate={navigate} />);
+    expect(screen.getByRole('button', { name: 'Modifier' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Supprimer' }));
+    expect(navigate).not.toHaveBeenCalled();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Supprimer' }));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('my-courses'));
+  });
+
+  it('modifier reprend la formation, sa couverture et ses ressources', async () => {
+    const navigate = vi.fn();
+    renderWithProviders(<><CourseNewPage courseId="react-ts" navigate={navigate} /><CourseDetailPage courseId="react-ts" navigate={vi.fn()} /></>);
+    fireEvent.change(screen.getByLabelText('Titre'), { target: { value: 'React en 2027' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+    fireEvent.change(screen.getByLabelText('Choisir l’image de couverture'), { target: { files: [new File(['x'], 'c.png', { type: 'image/png' })] } });
+    expect(await screen.findByText('Changer l’image')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Joindre des ressources à Créer un projet Vite'), { target: { files: [new File(['x'], 'exercices.zip'), new File(['x'], 'virus.exe')] } });
+    expect(await screen.findByRole('button', { name: 'Retirer exercices.zip' })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('virus.exe');
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('courses', 'react-ts'));
+    expect(screen.getByRole('heading', { level: 1, name: 'React en 2027' })).toBeInTheDocument();
+  });
+
+  it('la formation d’un autre ne s’ouvre pas en modification', () => {
+    renderWithProviders(<CourseNewPage courseId="py-101" navigate={vi.fn()} />);
+    expect(screen.getByText(/n'est pas la vôtre/)).toBeInTheDocument();
+  });
+});
+
+describe('offre de tutorat', () => {
+  it('ne propose que les compétences certifiées', () => {
+    renderWithProviders(<OfferModal kind="offer" onClose={vi.fn()} />);
+    const options = within(screen.getByLabelText('Compétence certifiée')).getAllByRole('option').map((o) => o.textContent);
+    expect(options).toEqual(['Développement Web (React, TypeScript) (Avancé)', 'Algorithmique & Structures de données (Avancé)']);
+  });
+
+  it('sans certification, explique quoi faire et ne publie pas', () => {
+    renderWithProviders(<OfferModal kind="offer" onClose={vi.fn()} />, { ...demoState, offers: [] });
+    expect(screen.getByRole('button', { name: 'Publier' })).toBeDisabled();
+    expect(screen.getByText(/pas encore de compétence certifiée/)).toBeInTheDocument();
+  });
+});
+
 describe('lecteur de cours', () => {
   it('T6 : la fin de la vidéo coche la leçon et passe à la suivante', () => {
     renderWithProviders(<CoursePlayerPage courseId="py-101" navigate={vi.fn()} />);
@@ -55,7 +131,7 @@ describe('lecteur de cours', () => {
 });
 
 describe('publication', () => {
-  it('refuse une vidéo de plus de 10 min puis publie la formation dans le catalogue', async () => {
+  it('refuse une vidéo de plus de 30 min puis publie la formation dans le catalogue', async () => {
     const navigate = vi.fn();
     renderWithProviders(<><CourseNewPage navigate={navigate} /><CoursesPage navigate={vi.fn()} /></>);
     fireEvent.change(screen.getByLabelText('Titre'), { target: { value: 'Excel pour les étudiants' } });

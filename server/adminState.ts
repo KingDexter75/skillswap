@@ -1,5 +1,4 @@
 import { overallRating } from '@/domain/rating';
-import type { ValidationRequest } from '@/types/admin';
 import type { AdminActivity, AdminStats, ReportItem, Review } from '@/types/skillswap';
 import { one, rows, type Db } from './db';
 import { today } from './ledger';
@@ -53,13 +52,11 @@ const stats = async (db: Db): Promise<AdminStats> => {
 };
 
 export const adminView = async (db: Db) => {
-  const [reports, peerValidations, figures] = await Promise.all([
+  const [reports, figures] = await Promise.all([
     rows<ReportItem>(db, `
       SELECT r.id, r.reason, r.target, u.short_name AS reporter, r.severity, floor(extract(epoch FROM now() - r.created_at) / 60)::int AS "minutesAgo"
       FROM reports r JOIN users u ON u.id = r.reporter_id WHERE NOT r.resolved ORDER BY r.created_at DESC`),
-    rows<ValidationRequest>(db, `
-      SELECT s.id, u.short_name AS student, s.name AS skill, s.topic, 'Test de la plateforme réussi' AS proof FROM skills s JOIN users u ON u.id = s.user_id WHERE s.certification_requested`),
     stats(db),
   ]);
-  return { reports, peerValidations, stats: figures };
+  return { reports, stats: figures };
 };

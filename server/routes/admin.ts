@@ -1,10 +1,13 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { BADGE_RULES } from '@/domain/badges';
 import { CRITERIA, validateWeights, type Weights } from '@/domain/matching';
-import { grantPublish, publishReward } from '@/domain/rewards';
+import { revokePublish } from '@/domain/rewards';
 import { sessionsPage, usersPage } from '../adminLists';
 import { one, rows, transaction, type Db } from '../db';
+import { textOf } from '../duplicates';
 import { account, body, fail, oneOf, param, text, type Context } from '../http';
-import { notifyUser, paySession, record, today } from '../ledger';
+import { notifyUser, payPublication, paySession, record, today } from '../ledger';
 import { lockSession } from '../sessions';
 
 const resolveDispute = async (db: Db, id: string, outcome: 'pay' | 'cancel') => {
@@ -20,8 +23,25 @@ const reviewResource = async (db: Db, id: string, approve: boolean) => {
   const r = await one<{ id: string; authorId: string; title: string; pages: number }>(db, `
     UPDATE resources SET status = $2 WHERE id = $1 AND status = 'pending' RETURNING id, author_id AS "authorId", title, pages`, [id, approve ? 'approved' : 'rejected']);
   if (!r) throw fail(409, 'Cette ressource a déjà été traitée.');
-  if (approve) await record(db, [r.authorId], (ledger) => grantPublish(ledger, r, today()));
-  await notifyUser(db, r.authorId, 'credit', approve ? `+${publishReward(r.pages)} SkillCoins` : 'Ressource refusée', approve ? `« ${r.title} » est publiée.` : `« ${r.title} » n’a pas été retenue.`);
+  if (approve) return payPublication(db, r);
+  await notifyUser(db, r.authorId, 'credit', 'Ressource refusée', `« ${r.title} » n’a pas été retenue.`);
+};
+
+const withdrawResource = async (db: Db, id: string) => {
+  const r = await one<{ id: string; authorId: string; title: string }>(db, `
+    UPDATE resources SET status = 'rejected' WHERE id = $1 AND status = 'approved' RETURNING id, author_id AS "authorId", title`, [id]);
+  if (!r) throw fail(409, 'Cette ressource n’est pas publiée.');
+  await record(db, [r.authorId], (ledger) => revokePublish(ledger, r, today()));
+  await notifyUser(db, r.authorId, 'credit', 'Ressource retirée', `« ${r.title} » a été retirée par un administrateur. Les SkillCoins de sa publication sont repris.`);
+};
+
+// Assez pour juger un document, sans envoyer un roman au navigateur.
+const PREVIEW_CHARS = 100_000;
+
+const previewText = async ({ pool, filesDir }: Context, id: string): Promise<string> => {
+  const r = await one<{ fileId: string | null; type: string }>(pool, 'SELECT file_id AS "fileId", lower(file_type) AS type FROM resources WHERE id = $1', [id]);
+  if (!r) throw fail(404, 'Ressource introuvable.');
+  return r.fileId ? (await textOf(await readFile(join(filesDir, r.fileId)), r.type)).trim().slice(0, PREVIEW_CHARS) : '';
 };
 
 const setUserStatus = async (db: Db, id: string, status: string) => {
@@ -99,12 +119,10 @@ export const adminRoutes = (context: Context) => {
     return { ok: true };
   });
 
-  app.post<{ Body: { approve: boolean } }>('/api/admin/skills/:id/certification', body({ approve: { type: 'boolean' } }), async (request) => {
-    const s = await one<{ userId: string; name: string }>(pool, `
-      UPDATE skills SET certification_requested = false, validation = CASE WHEN $2 THEN 'certified' ELSE validation END
-      WHERE id = $1 AND validation = 'evaluated' AND certification_requested RETURNING user_id AS "userId", name`, [param(request), request.body.approve]);
-    if (!s) throw fail(409, 'Cette demande a déjà été traitée.');
-    await notifyUser(pool, s.userId, 'system', request.body.approve ? 'Compétence certifiée' : 'Certification refusée', `« ${s.name} »`);
+  app.get('/api/admin/resources/:id/text', async (request) => ({ text: await previewText(context, param(request)) }));
+
+  app.post('/api/admin/resources/:id/withdraw', async (request) => {
+    await transaction(pool, (db) => withdrawResource(db, param(request)));
     return { ok: true };
   });
 };

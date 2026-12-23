@@ -1,11 +1,10 @@
-import type { Goals, Institution, Topic, ValidationRequest } from '@/types/admin';
+import type { Goals, Institution, Topic } from '@/types/admin';
 import type { AdminUserRow } from '@/types/skillswap';
 import type { AppState } from './reducer';
 
 export interface AdminState {
   topics: Topic[];
   institutions: Institution[];
-  peerValidations: ValidationRequest[];
   disabledBadges: string[];
   goals: Goals;
   engagement: { referrals: number; streakDays: number };
@@ -16,7 +15,6 @@ export type AdminAction =
   | { type: 'topic/add'; topic: Topic }
   | { type: 'institution/set'; id: string; status: Institution['status'] }
   | { type: 'user/status'; id: string; status: AdminUserRow['status'] }
-  | { type: 'validation/resolve'; id: string; approve: boolean }
   | { type: 'badge/toggle'; id: string; enabled: boolean }
   | { type: 'goals/set'; goals: Goals };
 
@@ -36,8 +34,6 @@ export const adminReducer = (state: AppState, action: AdminAction, settle: (s: A
       return { ...state, institutions: state.institutions.map((i) => (i.id === action.id ? { ...i, status: action.status } : i)) };
     case 'user/status':
       return state;
-    case 'validation/resolve':
-      return { ...state, peerValidations: state.peerValidations.filter((v) => v.id !== action.id) };
     case 'badge/toggle':
       return { ...state, disabledBadges: action.enabled ? state.disabledBadges.filter((b) => b !== action.id) : [...state.disabledBadges, action.id] };
     case 'goals/set':

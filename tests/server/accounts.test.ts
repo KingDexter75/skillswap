@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { AdminUserRow, Page } from '@/types/skillswap';
 import { ADMIN, coinsOf, PASSWORD, start, type Server } from './helpers';
 
 let server: Server;
@@ -65,6 +66,9 @@ describe('comptes', () => {
     const photo = (await lea.upload('attachment', 'photo.png', new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).json<{ id: string; url: string }>();
     expect(await lea.status('PATCH', '/profile', { ...change, photoId: photo.id })).toBe(200);
     expect((await lea.state()).profile).toMatchObject({ ...change, photoUrl: photo.url });
+    const admin = await server.login(ADMIN.email, ADMIN.password);
+    const listed = (await admin.call('GET', '/admin/users?page=1')).json<Page<AdminUserRow>>().items;
+    expect(listed.map((u) => [u.name, u.photoUrl])).toEqual(expect.arrayContaining([['Lea Manga', photo.url], ['Sarah Nkoa', null]]));
     const pdf = (await lea.upload('attachment', 'cours.pdf')).json<{ id: string }>();
     expect(await lea.status('PATCH', '/profile', { photoId: pdf.id })).toBe(400);
   });
@@ -76,21 +80,5 @@ describe('comptes', () => {
     expect(await admin.status('PATCH', `/admin/users/${userId}`, { status: 'Suspendu' })).toBe(200);
     expect(await luc.status('GET', '/state')).toBe(401);
     expect(await luc.status('POST', '/auth/login', { email: 'luc.mbida@univ-test.cm', password: PASSWORD })).toBe(403);
-  });
-
-  it('seule une compétence évaluée et soumise peut être certifiée', async () => {
-    const [admin, sarah] = [await server.login(ADMIN.email, ADMIN.password), await server.login('sarah.nkoa@univ-test.cm', PASSWORD)];
-    const skill = { id: 'sk-test00000001', list: 'offers', name: 'Python', topic: 'python', level: 'Avancé', experience: '2 ans', availability: 'Soir', mode: 'En ligne', rate: 60, validation: 'certified' };
-    expect(await sarah.status('POST', '/skills', skill)).toBe(200);
-    const validation = async () => (await sarah.state()).offers[0]!.validation;
-    expect(await validation()).toBe('declared');
-    expect(await sarah.status('POST', `/skills/${skill.id}/certification-request`, {})).toBe(409);
-    await sarah.call('POST', `/skills/${skill.id}/test`, { answers: { type: 'faux' } });
-    expect(await validation()).toBe('declared');
-    await sarah.call('POST', `/skills/${skill.id}/test`, { answers: { type: "<class 'float'>", list: 'append', loop: '3', exo: '14' } });
-    expect(await admin.status('POST', `/admin/skills/${skill.id}/certification`, { approve: true })).toBe(409);
-    await sarah.call('POST', `/skills/${skill.id}/certification-request`, {});
-    expect(await admin.status('POST', `/admin/skills/${skill.id}/certification`, { approve: true })).toBe(200);
-    expect(await validation()).toBe('certified');
   });
 });
