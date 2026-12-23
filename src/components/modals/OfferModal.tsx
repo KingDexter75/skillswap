@@ -12,13 +12,18 @@ const label = 'mb-1.5 block text-sm font-semibold';
 export const OfferModal = ({ kind, onClose }: { kind: 'offer' | 'request'; onClose: () => void }) => {
   const { dispatch, profile, offers, wants } = useAppData();
   const { notify } = useToast();
-  const [subject, setSubject] = useState('');
-  const [level, setLevel] = useState<SkillLevel>('Débutant');
+  const certified = offers.filter((s) => s.validation === 'certified');
+  const [skillId, setSkillId] = useState(certified[0]?.id);
+  const [wanted, setSubject] = useState('');
+  const [wantedLevel, setLevel] = useState<SkillLevel>('Débutant');
   const [mode, setMode] = useState<SessionMode>('Distanciel');
   const [hours, setHours] = useState(1);
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
   const isOffer = kind === 'offer';
+  const skill = isOffer ? certified.find((s) => s.id === skillId) : undefined;
+  const subject = skill?.name ?? wanted;
+  const level = skill?.level ?? wantedLevel;
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -29,7 +34,7 @@ export const OfferModal = ({ kind, onClose }: { kind: 'offer' | 'request'; onClo
       type: 'listing/add',
       listing: {
         id: uid('of'), kind, student, subject: subject.trim(), level, mode, institution: profile.university,
-        availabilityLabel: student.slots.join(', '), description: description.trim(), hours, rate: COINS_PER_HOUR,
+        availabilityLabel: student.slots.join(', '), description: description.trim(), hours, rate: COINS_PER_HOUR, skillId: skill?.id,
       },
     });
     if (!added) return;
@@ -46,23 +51,30 @@ export const OfferModal = ({ kind, onClose }: { kind: 'offer' | 'request'; onClo
       footer={
         <>
           <button type="button" className="btn btn-ghost" onClick={onClose}>Annuler</button>
-          <button type="submit" form="offer-form" className="btn btn-primary">Publier</button>
+          <button type="submit" form="offer-form" className="btn btn-primary" disabled={isOffer && !skill}>Publier</button>
         </>
       }
     >
-      <form id="offer-form" className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => void submit(e)} noValidate>
-        <label className="sm:col-span-2">
-          <span className={label}>Intitulé</span>
-          <input className="input w-full" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={isOffer ? 'Ex. Cours de Python – Débutant' : 'Ex. Comprendre les probabilités'} />
-        </label>
-        <label>
+      {isOffer && !skill ? <p className="text-sm text-slate-600">Vous n’avez pas encore de compétence certifiée. Ajoutez une compétence à enseigner dans votre profil et réussissez son test pour publier une offre.</p> : <form id="offer-form" className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => void submit(e)} noValidate>
+        {isOffer ? (
+          <label className="sm:col-span-2">
+            <span className={label}>Compétence certifiée</span>
+            <select className="select w-full" value={skillId} onChange={(e) => setSkillId(e.target.value)}>{certified.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.level})</option>)}</select>
+          </label>
+        ) : (
+          <label className="sm:col-span-2">
+            <span className={label}>Intitulé</span>
+            <input className="input w-full" value={wanted} onChange={(e) => setSubject(e.target.value)} placeholder="Ex. Comprendre les probabilités" />
+          </label>
+        )}
+        {!isOffer && <label>
           <span className={label}>Niveau</span>
           <select className="select w-full" value={level} onChange={(e) => setLevel(e.target.value as SkillLevel)}>
             <option>Débutant</option>
             <option>Intermédiaire</option>
             <option>Avancé</option>
           </select>
-        </label>
+        </label>}
         <label>
           <span className={label}>Mode</span>
           <select className="select w-full" value={mode} onChange={(e) => setMode(e.target.value as SessionMode)}>
@@ -81,7 +93,7 @@ export const OfferModal = ({ kind, onClose }: { kind: 'offer' | 'request'; onClo
           <textarea className="textarea h-24 w-full" maxLength={500} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex. Apprentissage des bases de Python : variables, conditions, boucles et fonctions." />
         </label>
         {error && <p className="text-sm font-medium text-error sm:col-span-2" role="alert">{error}</p>}
-      </form>
+      </form>}
     </Modal>
   );
 };

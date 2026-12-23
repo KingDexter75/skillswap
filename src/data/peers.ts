@@ -23,7 +23,7 @@ export const yann = peer({
   bio: 'Bilingue français-anglais, j’accompagne les étudiants en anglais académique et technique.',
   rating: 4.7, reviewsCount: 28, joinedAt: '2025-11-20', availability: 'Occupé', slots: ['Week-end'], learningMode: 'Présentiel',
   offers: [
-    skill('y-1', 'Anglais technique', 'anglais', 'Avancé', { experience: '4 ans', validation: 'evaluated', mode: 'Présentiel' }),
+    skill('y-1', 'Anglais technique', 'anglais', 'Avancé', { experience: '4 ans', validation: 'certified', mode: 'Présentiel' }),
     skill('y-2', 'Rédaction académique', 'redaction', 'Intermédiaire'),
   ],
   wants: [skill('y-3', 'Bases de données SQL', 'sql', 'Débutant')],
@@ -34,7 +34,7 @@ export const aicha = peer({
   university: 'Université de Ngaoundéré', faculty: 'Faculté des Arts, Lettres et Sciences Humaines', field: 'Design graphique', level: 'Licence 2', city: 'Ngaoundéré',
   bio: 'Designer junior, passionnée par Figma et les interfaces accessibles.', verified: false,
   rating: 4.5, reviewsCount: 12, joinedAt: '2026-01-08', slots: ['Après-midi'], learningMode: 'En ligne',
-  offers: [skill('a-1', 'Design UI / UX', 'design', 'Intermédiaire')],
+  offers: [skill('a-1', 'Design UI / UX', 'design', 'Intermédiaire', { validation: 'certified' })],
   wants: [skill('a-2', 'Algorithmique', 'algo', 'Débutant')],
 });
 
@@ -45,7 +45,7 @@ export const paul = peer({
   rating: 4.6, reviewsCount: 19, joinedAt: '2025-12-01', availability: 'Absent', slots: ['Week-end', 'Soir'], learningMode: 'Les deux',
   offers: [
     skill('p-1', 'Physique — Mécanique', 'physique', 'Avancé'),
-    skill('p-3', 'Python scientifique', 'python', 'Intermédiaire', { experience: '2 ans', validation: 'evaluated' }),
+    skill('p-3', 'Python scientifique', 'python', 'Intermédiaire', { experience: '2 ans', validation: 'certified' }),
   ],
   wants: [skill('p-2', 'Développement Web', 'web', 'Débutant')],
 });

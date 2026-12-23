@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ADMIN, coinsOf, id, start, type Client, type Server } from './helpers';
+import { ADMIN, coinsOf, id, pdf, start, type Client, type Server } from './helpers';
 
 let server: Server;
 let author: Client;
@@ -70,8 +70,8 @@ describe('administration', () => {
 
 describe('ressources', () => {
   it('publication payée après validation, achat unique, fichier réservé à l’acheteur', async () => {
-    const file = (await author.upload('document', 'cours.pdf')).json<{ id: string }>();
-    const r = { id: id('rs'), fileId: file.id, title: 'Cours de SQL', subject: 'Bases de données', description: 'Jointures', pages: 20 };
+    const file = (await author.upload('document', 'cours.pdf', pdf(20))).json<{ id: string }>();
+    const r = { id: id('rs'), fileId: file.id, title: 'Cours de SQL', subject: 'Bases de données', description: 'Jointures', pages: 400 };
     expect(await other.status('POST', '/resources', r)).toBe(404);
     expect(await author.status('POST', '/resources', r)).toBe(200);
     expect(await coins(author)).toBe(60);
@@ -87,6 +87,15 @@ describe('ressources', () => {
     expect([await coins(reader), await coins(author)]).toEqual([40, 120]);
     expect(await reader.status('GET', `/resources/${r.id}/file`)).toBe(200);
     expect(await author.status('POST', `/resources/${r.id}/purchase`, {})).toBe(409);
+
+    expect(await author.status('POST', `/admin/resources/${r.id}/withdraw`, {})).toBe(403);
+    expect((await Promise.all([1, 2].map(() => admin.status('POST', `/admin/resources/${r.id}/withdraw`, {})))).sort()).toEqual([200, 409]);
+    // Les 40 points de publication sont repris, les 20 de la vente restent, et l'acheteur garde son document.
+    expect(await coins(author)).toBe(80);
+    expect((await other.state()).resources).toEqual([]);
+    expect((await reader.state()).resources).toMatchObject([{ id: r.id, status: 'rejected' }]);
+    expect(await reader.status('GET', `/resources/${r.id}/file`)).toBe(200);
+    expect(await other.status('POST', `/resources/${r.id}/purchase`, {})).toBe(409);
   });
 });
 

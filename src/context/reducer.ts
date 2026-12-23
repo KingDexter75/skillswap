@@ -1,5 +1,4 @@
 import type { AdminStats, Profile, RatingCriterion, ResourceItem, Review, SessionItem, SessionStatus, Skill, Student, UserRole } from '@/types/skillswap';
-import { gradeTest } from '@/domain/skillTest';
 import { isCompleteRating } from '@/domain/rating';
 import { socialReducer, type SocialAction, type SocialState } from './socialReducer';
 import { adminReducer, type AdminAction, type AdminState } from './adminReducer';
@@ -44,14 +43,7 @@ export type Action =
   | { type: 'weights/set'; weights: Weights }
   | { type: 'profile/update'; profile: Partial<Profile> & { photoId?: string } }
   | { type: 'state/replace'; state: AppState }
-  | { type: 'skill/update'; list: SkillList; skill: Skill }
-  | { type: 'skill/evaluate'; id: string; answers: Record<string, string> }
-  | { type: 'skill/request-certification'; id: string };
-
-const mapSkill = (state: AppState, id: string, change: (s: Skill) => Skill): AppState => ({
-  ...state,
-  offers: state.offers.map((s) => (s.id === id ? change(s) : s)),
-});
+  | { type: 'skill/update'; list: SkillList; skill: Skill };
 
 const settleOne = (state: AppState, id: string): AppState => {
   const session = state.sessions.find((s) => s.id === id);
@@ -77,13 +69,14 @@ export const reducer = (state: AppState, action: Action): AppState => {
       return updateSession(state, action.id, (s) => (s.status === 'completed' ? { ...s, validatedBy: { ...s.validatedBy, [action.by]: true } } : null));
     case 'resource/add':
     case 'resource/review':
+    case 'resource/withdraw':
     case 'resource/buy':
     case 'lesson/viewed':
       return rewardsReducer(state, action);
     case 'resource/download':
       return { ...state, resources: state.resources.map((r) => (r.id === action.id ? { ...r, downloads: r.downloads + 1 } : r)) };
     case 'skill/add':
-      return { ...state, [action.list]: [...state[action.list], { ...action.skill, validation: 'declared', certificationRequested: false }] };
+      return { ...state, [action.list]: [...state[action.list], { ...action.skill, validation: 'declared' }] };
     case 'skill/remove':
       return { ...state, [action.list]: state[action.list].filter((s) => s.id !== action.id) };
     case 'weights/set':
@@ -93,22 +86,20 @@ export const reducer = (state: AppState, action: Action): AppState => {
     case 'state/replace':
       return action.state;
     case 'skill/update':
-      return { ...state, [action.list]: state[action.list].map((s) => (s.id === action.skill.id ? { ...action.skill, validation: s.topic === action.skill.topic ? s.validation : 'declared' } : s)) };
-    case 'skill/evaluate':
-      return mapSkill(state, action.id, (s) => (s.validation === 'declared' && gradeTest(s.topic, action.answers).passed ? { ...s, validation: 'evaluated' } : s));
+      return { ...state, [action.list]: state[action.list].map((s) => (s.id === action.skill.id ? { ...action.skill, validation: s.name === action.skill.name && s.topic === action.skill.topic && s.level === action.skill.level ? s.validation : 'declared' } : s)) };
     case 'session/rate':
       return updateSession(state, action.id, (s) => (s.status === 'completed' && !s.myRating && isCompleteRating(action.criteria) ? { ...s, myRating: action.criteria } : null));
-    case 'skill/request-certification':
-      return mapSkill(state, action.id, (s) => (s.validation === 'evaluated' ? { ...s, certificationRequested: true } : s));
     case 'session/resolve':
     case 'topic/add':
     case 'institution/set':
     case 'user/status':
-    case 'validation/resolve':
     case 'badge/toggle':
     case 'goals/set':
       return adminReducer(state, action, settleOne);
     case 'course/publish':
+    case 'course/update':
+    case 'course/remove':
+    case 'lesson/vote':
     case 'lesson/complete':
     case 'lesson/position':
       return coursesReducer(state, action);

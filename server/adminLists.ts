@@ -4,7 +4,7 @@ import { rows, type Db } from './db';
 const PAGE_SIZE = 20;
 
 // Le total est compté avant LIMIT : une seule requête donne la page et le nombre de lignes.
-const pageOf = async <T>(db: Db, sql: string, params: unknown[], page: number): Promise<Page<T>> => {
+export const pageOf = async <T>(db: Db, sql: string, params: unknown[], page: number): Promise<Page<T>> => {
   const list = await rows<T & { total: number }>(db, `${sql} LIMIT ${PAGE_SIZE} OFFSET $${params.length + 1}`, [...params, (page - 1) * PAGE_SIZE]);
   const total = list[0]?.total ?? 0;
   return { items: list, total, pages: Math.ceil(total / PAGE_SIZE) };

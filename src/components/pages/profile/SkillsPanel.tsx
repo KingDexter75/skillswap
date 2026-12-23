@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { ClipboardCheck, Pencil, Plus, Send, Trash2 } from 'lucide-react';
+import { ClipboardCheck, Pencil, Plus, Trash2 } from 'lucide-react';
 import type { Skill } from '@/types/skillswap';
 import { useAppData } from '@/context/AppData';
 import type { SkillList } from '@/context/reducer';
 import { LevelBadge } from '@/components/ui/LevelBadge';
 import { SubjectIcon } from '@/components/ui/SubjectIcon';
 import { ValidationBadge } from '@/components/ui/ValidationBadge';
-import { useToast } from '@/components/ui/Toast';
 import { DeleteSkillModal } from '@/components/modals/DeleteSkillModal';
 import { SkillModal } from '@/components/modals/SkillModal';
 import { SkillTestModal } from '@/components/modals/SkillTestModal';
@@ -25,8 +24,6 @@ interface RowProps {
 }
 
 const SkillRow = ({ skill, list, onEdit, onTest, onDelete }: RowProps) => {
-  const { dispatch } = useAppData();
-  const { notify } = useToast();
   const teach = list === 'offers';
   return (
     <li className="rounded-xl border border-base-300 p-3 transition hover:border-brand-200">
@@ -46,18 +43,6 @@ const SkillRow = ({ skill, list, onEdit, onTest, onDelete }: RowProps) => {
         </button>
         {teach && skill.validation === 'declared' && (
           <button type="button" className="btn btn-ghost btn-xs text-brand-700" onClick={onTest}><ClipboardCheck className="size-3.5" aria-hidden="true" /> Passer le test</button>
-        )}
-        {teach && skill.validation === 'evaluated' && (
-          <button
-            type="button"
-            className="btn btn-ghost btn-xs text-brand-700"
-            disabled={skill.certificationRequested}
-            onClick={() => {
-              void dispatch({ type: 'skill/request-certification', id: skill.id }).then((ok) => { if (ok) notify('Demande de certification envoyée à un évaluateur.'); });
-            }}
-          >
-            <Send className="size-3.5" aria-hidden="true" /> {skill.certificationRequested ? 'Certification demandée' : 'Demander la certification'}
-          </button>
         )}
       </div>
     </li>
@@ -92,7 +77,7 @@ export const SkillsPanel = () => {
           )}
         </section>
       ))}
-      {editing && <SkillModal list={editing.list} skill={editing.skill} onClose={() => setEditing(null)} />}
+      {editing && <SkillModal list={editing.list} skill={editing.skill} onClose={() => setEditing(null)} onAdded={(s) => { if (editing.list === 'offers') setTesting(s); }} />}
       {deleting && <DeleteSkillModal {...deleting} onClose={() => setDeleting(null)} />}
       {testing && <SkillTestModal skill={testing} onClose={() => setTesting(null)} />}
     </div>

@@ -1,4 +1,4 @@
-import { CheckCircle2, PlayCircle } from 'lucide-react';
+import { CheckCircle2, Paperclip, PlayCircle } from 'lucide-react';
 import type { Course } from '@/types/courses';
 import { durationLabel, cx } from '@/lib/format';
 
@@ -27,6 +27,7 @@ export const Curriculum = ({ course, completed = [], activeId, onSelect }: Curri
               <>
                 <Icon className={cx('size-4 shrink-0', done ? 'text-success' : 'text-slate-500')} aria-hidden="true" />
                 <span className="min-w-0 flex-1 text-sm">{l.title}</span>
+                {l.files.length > 0 && <span className="flex shrink-0 items-center gap-0.5 text-xs text-slate-600"><Paperclip className="size-3.5" aria-hidden="true" />{l.files.length}<span className="sr-only"> ressource(s)</span></span>}
                 {l.preview && !onSelect && <span className="badge badge-sm border-0 bg-brand-50 text-brand-700">Aperçu</span>}
                 <span className="shrink-0 text-xs text-slate-600">{durationLabel(l.seconds)}</span>
               </>

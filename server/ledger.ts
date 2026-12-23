@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { NotificationItem, SessionItem } from '@/types/skillswap';
+import { grantPublish, publishReward } from '@/domain/rewards';
 import { available, sessionCost, settleSession, type Ledger, type SettleResult, type Transaction } from '@/domain/wallet';
 import { rows, type Db } from './db';
 import { fail } from './http';
@@ -38,4 +39,9 @@ export const paySession = async (db: Db, s: SessionItem): Promise<void> => {
   const cost = sessionCost(s.hours);
   await notifyUser(db, s.tutorId, 'credit', `+${cost} SkillCoins`, `La séance « ${s.subject} » est validée.`);
   await notifyUser(db, s.learnerId, 'credit', `-${cost} SkillCoins`, `La séance « ${s.subject} » est validée.`);
+};
+
+export const payPublication = async (db: Db, r: { id: string; authorId: string; title: string; pages: number }): Promise<void> => {
+  await record(db, [r.authorId], (ledger) => grantPublish(ledger, r, today()));
+  await notifyUser(db, r.authorId, 'credit', `+${publishReward(r.pages)} SkillCoins`, `« ${r.title} » est publiée.`);
 };

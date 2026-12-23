@@ -6,22 +6,25 @@ import { authRoutes } from './auth';
 import { catalogCache } from './catalog';
 import { account, fail, sendTagged, tag, type Context } from './http';
 import { idempotency } from './idempotency';
+import type { AskQuestions } from './questions';
 import { adminRoutes } from './routes/admin';
+import { courseRoutes } from './routes/courses';
 import { fileRoutes } from './routes/files';
 import { libraryRoutes } from './routes/library';
 import { profileRoutes } from './routes/profile';
+import { skillTestRoutes } from './routes/skillTests';
 import { sessionRoutes } from './routes/sessions';
 import { socialRoutes } from './routes/social';
 import { vitalRoutes } from './routes/vitals';
 import { personalState } from './state';
 
-export interface Options { pool: pg.Pool; filesDir: string; secureCookie?: boolean; logger?: boolean }
+export interface Options { pool: pg.Pool; filesDir: string; askQuestions?: AskQuestions; secureCookie?: boolean; logger?: boolean }
 
 const UNIQUE_VIOLATION = '23505';
 // Ces écritures ne changent pas le catalogue, ou seulement un compteur qui peut attendre 10 s.
-const PRIVATE_WRITES = /^\/api\/(auth\/(log|password)|conversations|files|notifications|lessons|vitals|goals)/;
+const PRIVATE_WRITES = /^\/api\/(auth\/(log|password)|conversations|files|notifications|lessons\/[^/]+\/(position|completion|view|comments)|comments|vitals|goals)/;
 
-export const buildApp = async ({ pool, filesDir, secureCookie = false, logger = false }: Options) => {
+export const buildApp = async ({ pool, filesDir, askQuestions, secureCookie = false, logger = false }: Options) => {
   const app = Fastify({ logger, trustProxy: true });
   await app.register(cookie);
   await app.register(multipart, { limits: { files: 1 } });
@@ -34,7 +37,7 @@ export const buildApp = async ({ pool, filesDir, secureCookie = false, logger = 
     return reply.status(500).send({ message: 'Erreur du serveur. Réessayez dans un instant.' });
   });
 
-  const context: Context = { app, pool, filesDir };
+  const context: Context = { app, pool, filesDir, askQuestions };
   const catalog = catalogCache(pool);
   app.addHook('onRequest', async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
@@ -45,7 +48,7 @@ export const buildApp = async ({ pool, filesDir, secureCookie = false, logger = 
   app.addHook('onSend', async (request) => { if (request.method !== 'GET' && !PRIVATE_WRITES.test(request.url)) catalog.clear(); });
   authRoutes(context, secureCookie);
   idempotency(context);
-  for (const routes of [adminRoutes, fileRoutes, libraryRoutes, profileRoutes, sessionRoutes, socialRoutes, vitalRoutes]) routes(context);
+  for (const routes of [adminRoutes, courseRoutes, fileRoutes, libraryRoutes, profileRoutes, sessionRoutes, skillTestRoutes, socialRoutes, vitalRoutes]) routes(context);
   app.get('/api/health', async () => { await pool.query('SELECT 1'); return { ok: true }; });
   app.get('/api/state', async (request, reply) => sendTagged(request, reply, tag(await personalState(pool, account(request)))));
   app.get('/api/catalog', async (request, reply) => {

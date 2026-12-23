@@ -22,6 +22,12 @@ export const grantPublish = (ledger: Ledger, r: { id: string; authorId: string; 
   return amount ? post(ledger, `publish:${r.id}`, 'publish', date, [{ account: r.authorId, amount, label: `Ressource publiée : ${r.title}` }]) : fail('Aucune page déclarée.');
 };
 
+/** Reprend exactement ce que la publication a rapporté. Le solde peut devenir négatif : dépenser vite ne doit pas permettre de garder ces points. */
+export const revokePublish = (ledger: Ledger, r: { id: string; authorId: string; title: string }, date: string): SettleResult => {
+  const paid = ledger.find((t) => t.ref === `publish:${r.id}`);
+  return paid ? post(ledger, `withdraw:${r.id}`, 'withdraw', date, [{ account: r.authorId, amount: -paid.amount, label: `Ressource retirée : ${r.title}` }]) : { ok: true, ledger };
+};
+
 export const buyResource = (ledger: Ledger, r: { id: string; authorId: string; title: string; pages: number }, buyer: string, date: string): SettleResult => {
   if (buyer === r.authorId) return fail('Vous êtes l’auteur de cette ressource.');
   const price = resourcePrice(r.pages);

@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
-import { gradeTest } from '@/domain/skillTest';
+import { gradeTest, NO_ANSWER, QUESTION_COUNT } from '@/domain/skillTest';
 import { averageByCriterion, overallRating } from '@/domain/rating';
 import { ProfilePage } from '@/components/pages/ProfilePage';
 import { currentStudent } from '@/data/mockData';
 import { renderWithProviders } from './render';
 
 describe('test de compétence', () => {
-  it('T13 : 3 bonnes réponses sur 4 valident, 2 sur 4 non', () => {
-    const good = { html: '<a>', css: 'color', js: 'object', exo: ' 2,4,6 ' };
-    expect(gradeTest('web', good)).toEqual({ correct: 4, total: 4, passed: true });
-    expect(gradeTest('web', { ...good, exo: 'faux' }).passed).toBe(true);
-    expect(gradeTest('web', { ...good, exo: 'faux', js: 'array' }).passed).toBe(false);
-    expect(gradeTest('chimie', {}).passed).toBe(false);
+  it('T13 : 12 bonnes réponses sur 15 valident, 11 non, une absence de réponse compte comme fausse', () => {
+    const questions = Array.from({ length: QUESTION_COUNT }, (_, i) => ({ answer: i % 4 }));
+    const right = (count: number) => questions.map((q, i) => (i < count ? q.answer : NO_ANSWER));
+    expect(gradeTest(questions, right(12))).toEqual({ correct: 12, total: 15, passed: true });
+    expect(gradeTest(questions, right(11)).passed).toBe(false);
+    expect(gradeTest(questions, []).correct).toBe(0);
   });
 });
 
@@ -42,16 +42,26 @@ describe('gestion des compétences', () => {
     expect(screen.queryByText('SQL avancé')).not.toBeInTheDocument();
   });
 
-  it('passer le test fait évoluer la compétence de Non vérifiée à Évaluée', () => {
+  it('le tarif est affiché sans pouvoir être modifié', () => {
     renderWithProviders(<ProfilePage />);
-    const row = screen.getByText('Bases de données SQL').closest('li')!;
-    expect(within(row).getByText('Non vérifiée')).toBeInTheDocument();
-    fireEvent.click(within(row).getByRole('button', { name: /Passer le test/ }));
-    const dialog = screen.getByRole('dialog');
-    for (const answer of ['WHERE', 'LEFT JOIN', 'COUNT']) fireEvent.click(within(dialog).getByLabelText(answer));
-    fireEvent.change(within(dialog).getByLabelText('Réponse 4'), { target: { value: 'distinct' } });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Valider mes réponses' }));
-    expect(within(dialog).getByText(/Test réussi/)).toBeInTheDocument();
-    expect(within(screen.getByText('Bases de données SQL').closest('li')!).getByText('Évaluée')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Modifier Bases de données SQL' }));
+    const dialog = within(screen.getByRole('dialog'));
+    expect(dialog.getByText('60 SkillCoins par heure')).toBeInTheDocument();
+    expect(dialog.queryByRole('spinbutton')).not.toBeInTheDocument();
+  });
+
+  it('ajouter une compétence à enseigner propose aussitôt le test, pas une compétence à apprendre', async () => {
+    renderWithProviders(<ProfilePage />);
+    const add = (column: RegExp, name: string) => {
+      fireEvent.click(screen.getByRole('button', { name: column }));
+      const dialog = within(screen.getByRole('dialog'));
+      fireEvent.change(dialog.getByLabelText('Compétence'), { target: { value: name } });
+      fireEvent.click(dialog.getByRole('button', { name: 'Ajouter' }));
+    };
+    add(/Ajouter : .*apprendre/, 'Espagnol');
+    expect(await screen.findByText('Espagnol')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    add(/Ajouter : .*enseigner/, 'Docker');
+    expect(await screen.findByRole('heading', { name: 'Test : Docker' })).toBeInTheDocument();
   });
 });

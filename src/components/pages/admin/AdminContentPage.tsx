@@ -3,20 +3,22 @@ import { Eye, Trash2 } from 'lucide-react';
 import { useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Pager, usePager } from '@/components/ui/Pager';
-import { useToast } from '@/components/ui/Toast';
+import { PreviewModal } from '@/components/modals/PreviewModal';
+import { WithdrawModal } from '@/components/modals/WithdrawModal';
+import type { ResourceItem } from '@/types/skillswap';
 import { integerFr } from '@/lib/format';
 import { ModerationQueue } from './ModerationQueue';
 
 export const AdminContentPage = () => {
   const { resources } = useAppData();
-  const { notify } = useToast();
-  const [hidden, setHidden] = useState<Set<string>>(new Set());
-  const visible = resources.filter((r) => r.status === 'approved' && !hidden.has(r.id));
+  const [target, setTarget] = useState<ResourceItem | null>(null);
+  const [preview, setPreview] = useState<ResourceItem | null>(null);
+  const visible = resources.filter((r) => r.status === 'approved');
   const { shown, ...pager } = usePager(visible, 10);
   return (
     <>
       <PageHeader title="Contenus & Ressources" subtitle={`${visible.length} ressources publiées.`} />
-      <ModerationQueue />
+      <ModerationQueue onPreview={setPreview} />
       <div className="card-surface overflow-x-auto">
         <table className="table table-cards">
           <thead>
@@ -30,8 +32,8 @@ export const AdminContentPage = () => {
                 <td data-label="Type"><span className="badge badge-sm border-0 bg-brand-100 font-semibold text-brand-700">{r.fileType}</span></td>
                 <td data-label="Téléchargements" className="hidden sm:table-cell">{integerFr(r.downloads)}</td>
                 <td className="text-right">
-                  <button type="button" className="btn btn-ghost btn-xs" onClick={() => notify(`Aperçu de « ${r.title} »`, 'info')} aria-label={`Prévisualiser ${r.title}`}><Eye className="size-3.5" /></button>
-                  <button type="button" className="btn btn-ghost btn-xs text-error" onClick={() => { setHidden((s) => new Set(s).add(r.id)); notify('Ressource retirée de la plateforme.'); }} aria-label={`Retirer ${r.title}`}><Trash2 className="size-3.5" /></button>
+                  <button type="button" className="btn btn-ghost btn-xs" onClick={() => setPreview(r)} aria-label={`Aperçu de ${r.title}`}><Eye className="size-3.5" aria-hidden="true" /> Aperçu</button>
+                  <button type="button" className="btn btn-ghost btn-xs text-error" onClick={() => setTarget(r)} aria-label={`Retirer ${r.title}`}><Trash2 className="size-3.5" aria-hidden="true" /> Retirer</button>
                 </td>
               </tr>
             ))}
@@ -39,6 +41,8 @@ export const AdminContentPage = () => {
         </table>
         <Pager {...pager} />
       </div>
+      {preview && <PreviewModal resource={preview} onClose={() => setPreview(null)} />}
+      {target && <WithdrawModal resource={target} onClose={() => setTarget(null)} />}
     </>
   );
 };

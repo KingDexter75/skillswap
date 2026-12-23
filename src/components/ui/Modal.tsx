@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { cx } from '@/lib/format';
 
+const WIDTH = { md: 'sm:max-w-lg', lg: 'sm:max-w-2xl', xl: 'sm:max-w-5xl' };
+
 interface ModalProps {
   open: boolean;
   onClose: () => void;
@@ -9,7 +11,7 @@ interface ModalProps {
   description?: string;
   children: ReactNode;
   footer?: ReactNode;
-  size?: 'md' | 'lg';
+  size?: keyof typeof WIDTH;
 }
 
 export const Modal = ({ open, onClose, title, description, children, footer, size = 'md' }: ModalProps) => {
@@ -36,7 +38,7 @@ export const Modal = ({ open, onClose, title, description, children, footer, siz
         onClose();
       }}
     >
-      <div className={cx('modal-box rounded-xl border border-base-300 p-0', size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-lg')}>
+      <div className={cx('modal-box rounded-xl border border-base-300 p-0', WIDTH[size])}>
         <div className="flex items-start justify-between gap-4 border-b border-base-300 px-6 py-4">
           <div>
             <h2 id={titleId} className="text-lg font-bold text-ink-900">{title}</h2>

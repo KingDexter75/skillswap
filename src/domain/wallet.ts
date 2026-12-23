@@ -2,7 +2,7 @@ import type { SessionItem, SessionStatus } from '@/types/skillswap';
 
 export const COINS_PER_HOUR = 60;
 
-export type TransactionKind = 'session' | 'welcome' | 'publish' | 'purchase' | 'view';
+export type TransactionKind = 'session' | 'welcome' | 'publish' | 'purchase' | 'view' | 'withdraw';
 
 export interface Transaction {
   readonly id: string;

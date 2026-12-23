@@ -77,20 +77,4 @@ describe('comptes', () => {
     expect(await luc.status('GET', '/state')).toBe(401);
     expect(await luc.status('POST', '/auth/login', { email: 'luc.mbida@univ-test.cm', password: PASSWORD })).toBe(403);
   });
-
-  it('seule une compétence évaluée et soumise peut être certifiée', async () => {
-    const [admin, sarah] = [await server.login(ADMIN.email, ADMIN.password), await server.login('sarah.nkoa@univ-test.cm', PASSWORD)];
-    const skill = { id: 'sk-test00000001', list: 'offers', name: 'Python', topic: 'python', level: 'Avancé', experience: '2 ans', availability: 'Soir', mode: 'En ligne', rate: 60, validation: 'certified' };
-    expect(await sarah.status('POST', '/skills', skill)).toBe(200);
-    const validation = async () => (await sarah.state()).offers[0]!.validation;
-    expect(await validation()).toBe('declared');
-    expect(await sarah.status('POST', `/skills/${skill.id}/certification-request`, {})).toBe(409);
-    await sarah.call('POST', `/skills/${skill.id}/test`, { answers: { type: 'faux' } });
-    expect(await validation()).toBe('declared');
-    await sarah.call('POST', `/skills/${skill.id}/test`, { answers: { type: "<class 'float'>", list: 'append', loop: '3', exo: '14' } });
-    expect(await admin.status('POST', `/admin/skills/${skill.id}/certification`, { approve: true })).toBe(409);
-    await sarah.call('POST', `/skills/${skill.id}/certification-request`, {});
-    expect(await admin.status('POST', `/admin/skills/${skill.id}/certification`, { approve: true })).toBe(200);
-    expect(await validation()).toBe('certified');
-  });
 });

@@ -1,4 +1,4 @@
-import type { Institution, ValidationRequest } from '@/types/admin';
+import type { Institution } from '@/types/admin';
 import type { AdminStats, ReportItem } from '@/types/skillswap';
 
 export const adminStats: AdminStats = {
@@ -45,11 +45,6 @@ export const institutions: Institution[] = [
   { id: 'in-5', name: 'Université de Buea', domain: 'univ-buea.cm', city: 'Buea', status: 'Vérifié' },
   { id: 'in-6', name: 'Université de Bamenda', domain: 'univ-bamenda.cm', city: 'Bamenda', status: 'En attente' },
   { id: 'in-7', name: 'Université de Maroua', domain: 'univ-maroua.cm', city: 'Maroua', status: 'En attente' },
-];
-
-export const peerValidations: ValidationRequest[] = [
-  { id: 'val-1', student: 'Paul N.', skill: 'Python scientifique', topic: 'python', proof: 'Test réussi (4/4) et projet de simulation publié' },
-  { id: 'val-2', student: 'Yann K.', skill: 'Anglais technique', topic: 'anglais', proof: 'Test réussi (4/4) et certificat TOEIC 945' },
 ];
 
 export const leaderboardSeed = [

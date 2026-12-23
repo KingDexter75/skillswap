@@ -24,7 +24,7 @@ const groupBy = <T>(list: T[], key: (item: T) => string): Map<string, T[]> => {
 
 export const skillsOf = (db: Db, userId?: string): Promise<SkillRow[]> =>
   rows(db, `
-    SELECT s.id, s.user_id AS "userId", s.list, s.name, s.topic, s.level, t.icon, s.experience, s.availability, s.mode, s.rate, s.validation, s.certification_requested AS "certificationRequested"
+    SELECT s.id, s.user_id AS "userId", s.list, s.name, s.topic, s.level, t.icon, s.experience, s.availability, s.mode, s.rate, s.validation
     FROM skills s JOIN topics t ON t.id = s.topic WHERE $1::text IS NULL OR s.user_id = $1 ORDER BY s.position`, [userId]);
 
 // Les emails restent vides : ce catalogue est lu par tous les étudiants.
@@ -42,14 +42,16 @@ const studentsOf = async (db: Db, institutions: Institution[]): Promise<Student[
   return users.map((u) => {
     const own = reviewsByUser.get(u.id) ?? [];
     const list = (name: SkillRow['list']) => (skillsByUser.get(u.id) ?? []).filter((s) => s.list === name);
-    return { ...u, photoUrl: u.photoUrl ?? undefined, verified: isInstitutionVerified(institutions, u.university), rating: overallRating(own), reviewsCount: own.length, reviews: [], offers: list('offers'), wants: list('wants') };
+    // Seul un étudiant dont la compétence est certifiée est proposé comme formateur.
+    return { ...u, photoUrl: u.photoUrl ?? undefined, verified: isInstitutionVerified(institutions, u.university), rating: overallRating(own), reviewsCount: own.length, reviews: [], offers: list('offers').filter((s) => s.validation === 'certified'), wants: list('wants') };
   });
 };
 
 export const resourcesOf = (db: Db, where: string, params: unknown[] = []): Promise<ResourceItem[]> =>
   rows(db, `
     SELECT r.id, r.title, r.subject, u.short_name AS author, r.author_id AS "authorId", r.status, r.file_type AS "fileType", r.pages, r.size_mb AS "sizeMb", r.rating, r.downloads,
-      to_char(r.created_at, 'YYYY-MM-DD') AS "uploadedAt", r.description
+      to_char(r.created_at, 'YYYY-MM-DD') AS "uploadedAt", r.description,
+      CASE WHEN r.status = 'pending' THEN r.note ELSE '' END AS note
     FROM resources r JOIN users u ON u.id = r.author_id WHERE ${where} ORDER BY r.created_at DESC`, params);
 
 const leaderboardOf = (db: Db) =>
@@ -64,7 +66,9 @@ const loadCatalog = async (db: Db): Promise<Catalog> => {
   const institutions = await rows<Institution>(db, 'SELECT id, name, domain, city, status FROM institutions ORDER BY status, name');
   const [students, listings, resources, courses, topics, leaders, settings] = await Promise.all([
     studentsOf(db, institutions),
-    rows<Catalog['listings'][number]>(db, 'SELECT id, user_id AS "userId", kind, subject, level, mode, description, hours FROM listings ORDER BY created_at DESC'),
+    rows<Catalog['listings'][number]>(db, `
+      SELECT l.id, l.user_id AS "userId", l.kind, coalesce(s.name, l.subject) AS subject, coalesce(s.level, l.level) AS level, l.mode, l.description, l.hours
+      FROM listings l LEFT JOIN skills s ON s.id = l.skill_id WHERE l.kind = 'request' OR s.validation = 'certified' ORDER BY l.created_at DESC`),
     resourcesOf(db, `r.status = 'approved'`),
     coursesOf(db),
     rows<Topic>(db, 'SELECT id, label, icon FROM topics ORDER BY position'),

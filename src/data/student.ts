@@ -26,7 +26,7 @@ export const currentStudent: Student = {
   learningMode: 'Les deux',
   joinedAt: '2025-09-14',
   offers: [
-    skill('sk-1', 'Développement Web (React, TypeScript)', 'web', 'Avancé', { experience: '3 ans', availability: 'Soir', validation: 'evaluated' }),
+    skill('sk-1', 'Développement Web (React, TypeScript)', 'web', 'Avancé', { experience: '3 ans', availability: 'Soir', validation: 'certified' }),
     skill('sk-2', 'Algorithmique & Structures de données', 'algo', 'Avancé', { experience: '2 ans', availability: 'Week-end', validation: 'certified' }),
     skill('sk-3', 'Bases de données SQL', 'sql', 'Intermédiaire', { experience: '1 an', availability: 'Après-midi' }),
     skill('sk-4', 'Réseaux informatiques', 'reseaux', 'Intermédiaire', { experience: '1 an', mode: 'Présentiel' }),

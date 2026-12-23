@@ -3,7 +3,7 @@ import type { NotificationItem, Review } from '@/types/skillswap';
 import { adminView } from './adminState';
 import { resourcesOf, skillsOf } from './catalog';
 import { conversationsOf } from './conversations';
-import { progressOf } from './courses';
+import { progressOf, votesOf } from './courses';
 import { one, rows, type Db } from './db';
 import type { Account } from './http';
 import { ledgerOf, today } from './ledger';
@@ -31,16 +31,17 @@ const profileOf = async (db: Db, me: string) =>
       'joinedAt', to_char(joined_at, 'YYYY-MM-DD'), 'photoUrl', '/api/files/' || photo_id) AS profile, json_build_object('teachHours', teach_goal, 'learnHours', learn_goal) AS goals FROM users WHERE id = $1`, [me]))!;
 
 export const personalState = async (db: Db, me: Account): Promise<Personal> => {
-  const [user, reviews, skills, sessions, ledger, resources, conversations, notifications, progress, streakDays, admin] = await Promise.all([
+  const [user, reviews, skills, sessions, ledger, resources, conversations, notifications, progress, votes, streakDays, admin] = await Promise.all([
     profileOf(db, me.id), reviewsOf(db, me.id), skillsOf(db, me.id), sessionsOf(db, me.id), ledgerOf(db, [me.id]),
-    // L'administrateur voit en plus les ressources à valider.
-    resourcesOf(db, `r.author_id = $1 OR ($2 AND r.status <> 'approved')`, [me.id, me.role === 'admin']),
-    conversationsOf(db, me.id), notificationsOf(db, me.id), progressOf(db, me.id), streakOf(db, me.id),
-    me.role === 'admin' ? adminView(db) : { reports: [], peerValidations: [], stats: null },
+    // En plus des siennes : celles qu'on a payées puis qui ont été retirées, et pour l'administrateur celles à valider.
+    resourcesOf(db, `r.author_id = $1 OR ($2 AND r.status <> 'approved')
+      OR (r.status = 'rejected' AND EXISTS (SELECT 1 FROM transactions WHERE account = $1 AND ref = 'purchase:' || r.id || ':' || $1))`, [me.id, me.role === 'admin']),
+    conversationsOf(db, me.id), notificationsOf(db, me.id), progressOf(db, me.id), votesOf(db, me.id), streakOf(db, me.id),
+    me.role === 'admin' ? adminView(db) : { reports: [], stats: null },
   ]);
   return {
     userId: me.id, role: me.role, profile: { ...user.profile, photoUrl: user.profile.photoUrl ?? undefined }, goals: user.goals, engagement: { referrals: 0, streakDays },
     offers: skills.filter((s) => s.list === 'offers'), wants: skills.filter((s) => s.list === 'wants'),
-    reviews, sessions, ledger, resources, conversations, notifications, progress, ...admin,
+    reviews, sessions, ledger, resources, conversations, notifications, progress, votes, ...admin,
   };
 };
