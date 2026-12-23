@@ -19,7 +19,7 @@ const UNREACHABLE = [0, 502, 503, 504];
 const send = async (method: string, path: string, body?: object | FormData, headers: Record<string, string> = {}): Promise<Response> => {
   const json = body && !(body instanceof FormData);
   // Un fichier sur un réseau lent et un test rédigé par l'IA peuvent légitimement dépasser cette limite.
-  const signal = body instanceof FormData || /\/(file|test)$/.test(path) ? undefined : AbortSignal.timeout(TIMEOUT_MS);
+  const signal = body instanceof FormData || /^\/files\/[^/]+$|\/(file|test)$/.test(path) ? undefined : AbortSignal.timeout(TIMEOUT_MS);
   const response = await fetch(`/api${path}`, { method, signal, body: json ? JSON.stringify(body) : (body as FormData | undefined), headers: json ? { ...headers, 'Content-Type': 'application/json' } : headers })
     .catch(() => { throw new ApiError('Serveur injoignable. Vérifiez votre connexion.', 0); });
   if (response.ok || response.status === 304) return response;
@@ -107,6 +107,8 @@ export const startTest = async (skillId: string): Promise<OpenTest> => (await (a
 export const submitTest = async (skillId: string, answers: number[]): Promise<TestResult> =>
   (await (await call('POST', `/skills/${skillId}/test/answers`, { answers }, operationKey())).json()) as TestResult;
 
+export const sendSignal = (sessionId: string, signal: { round: number; sdp: RTCSessionDescriptionInit }) => call('POST', `/sessions/${sessionId}/visio`, signal);
+
 export const register = async (account: AccountForm, profile: ProfileForm, photo?: File) => {
   await call('POST', '/auth/register', { account, profile });
   if (!photo) return;
@@ -129,6 +131,13 @@ export const saveResource = async (id: string): Promise<void> => {
 
 export const resourceText = async (id: string): Promise<string> =>
   ((await (await call('GET', `/admin/resources/${id}/text`)).json()) as { text: string }).text;
+
+const apiPath = (url: string) => url.replace('/api', '');
+
+export const fetchFile = async (url: string): Promise<Blob> => (await call('GET', apiPath(url))).blob();
+
+export const fileText = async (url: string): Promise<string> =>
+  ((await (await call('GET', `${apiPath(url)}/text`)).json()) as { text: string }).text;
 
 /** Traduit une action de l'interface en appel REST ; null si elle ne concerne que l'affichage. */
 const request = (a: Action): [string, string, object?] | null => {
@@ -159,6 +168,7 @@ const request = (a: Action): [string, string, object?] | null => {
     case 'resource/review': return ['POST', `/admin/resources/${a.id}/review`, { approve: a.approve }];
     case 'resource/withdraw': return ['POST', `/admin/resources/${a.id}/withdraw`, {}];
     case 'resource/buy': return ['POST', `/resources/${a.id}/purchase`, {}];
+    case 'course/buy': return ['POST', `/courses/${a.id}/purchase`, {}];
     case 'course/publish': return ['POST', '/courses', a.course];
     case 'course/update': return ['PUT', `/courses/${a.course.id}`, a.course];
     case 'course/remove': return ['DELETE', `/courses/${a.id}`];

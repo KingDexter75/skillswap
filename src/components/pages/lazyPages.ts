@@ -20,6 +20,7 @@ export const CourseNewPage = screen(() => import('@/components/pages/courses/Cou
 export const MyCoursesPage = screen(() => import('@/components/pages/courses/MyCoursesPage').then((m) => ({ default: m.MyCoursesPage })));
 export const AdminSkillsPage = screen(() => import('@/components/pages/admin/AdminSkillsPage').then((m) => ({ default: m.AdminSkillsPage })));
 export const MessagesPage = screen(() => import('@/components/pages/MessagesPage').then((m) => ({ default: m.MessagesPage })));
+export const VisioPage = screen(() => import('@/components/pages/visio/VisioPage').then((m) => ({ default: m.VisioPage })));
 export const AdminDashboardPage = screen(() => import('@/components/pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })));
 export const AdminUsersPage = screen(() => import('@/components/pages/admin/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage })));
 export const AdminContentPage = screen(() => import('@/components/pages/admin/AdminContentPage').then((m) => ({ default: m.AdminContentPage })));
@@ -32,7 +33,7 @@ export const RegisterView = screen(() => import('@/components/auth/RegisterView'
 
 const SCREENS: Partial<Record<AppRoute, { load: () => Promise<unknown> }>> = {
   login: LoginView, register: RegisterView, dashboard: DashboardPage, matching: MatchingPage, profile: ProfilePage, sessions: SessionsPage, resources: ResourcesPage, wallet: WalletPage,
-  leaderboard: LeaderboardPage, courses: CoursesPage, messages: MessagesPage, admin: AdminDashboardPage, 'admin-users': AdminUsersPage, 'admin-content': AdminContentPage,
+  leaderboard: LeaderboardPage, courses: CoursesPage, messages: MessagesPage, visio: VisioPage, admin: AdminDashboardPage, 'admin-users': AdminUsersPage, 'admin-content': AdminContentPage,
   'admin-sessions': AdminSessionsPage, 'admin-reports': AdminReportsPage, 'admin-stats': AdminStatsPage, 'admin-skills': AdminSkillsPage, 'admin-settings': AdminSettingsPage,
 };
 

@@ -59,10 +59,11 @@ export const settleSession = (ledger: Ledger, s: SessionItem): SettleResult => {
 
 const ENGAGED: SessionStatus[] = ['accepted', 'confirmed', 'ongoing', 'completed', 'disputed'];
 
-/** SkillCoins promis à des séances réservées mais pas encore payées. Une demande reçue n'engage qu'une fois acceptée. */
+/** Séances réservées mais pas encore payées. Une demande reçue n'engage qu'une fois acceptée. */
+export const engagedSessions = (sessions: SessionItem[], ledger: Ledger, account: string): SessionItem[] =>
+  sessions.filter((s) => s.learnerId === account && !isPaid(ledger, s.id) && (ENGAGED.includes(s.status) || (s.status === 'pending' && s.requestedBy === account)));
+
 export const committed = (sessions: SessionItem[], ledger: Ledger, account: string): number =>
-  sessions
-    .filter((s) => s.learnerId === account && !isPaid(ledger, s.id) && (ENGAGED.includes(s.status) || (s.status === 'pending' && s.requestedBy === account)))
-    .reduce((sum, s) => sum + sessionCost(s.hours, s.rate), 0);
+  engagedSessions(sessions, ledger, account).reduce((sum, s) => sum + sessionCost(s.hours, s.rate), 0);
 
 export const available = (sessions: SessionItem[], ledger: Ledger, account: string): number => balance(ledger, account) - committed(sessions, ledger, account);

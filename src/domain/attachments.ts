@@ -17,5 +17,3 @@ export const checkAttachment = (name: string, size: number): { kind: Attachment[
 
 /** Nombre de messages chargés à la fois dans une conversation. */
 export const MESSAGE_PAGE = 50;
-
-export const VISIO_PREFIX = 'https://meet.skillswap.cm/';

@@ -3,7 +3,7 @@ import type { AppRoute } from '@/types/skillswap';
 
 const ROUTES: readonly AppRoute[] = [
   'landing', 'login', 'register',
-  'dashboard', 'matching', 'profile', 'sessions', 'wallet', 'leaderboard', 'resources', 'messages', 'courses', 'course-new', 'my-courses',
+  'dashboard', 'matching', 'profile', 'sessions', 'wallet', 'leaderboard', 'resources', 'messages', 'visio', 'courses', 'course-new', 'my-courses',
   'admin', 'admin-users', 'admin-skills', 'admin-content', 'admin-sessions', 'admin-reports', 'admin-stats', 'admin-settings',
 ];
 

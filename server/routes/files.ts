@@ -6,9 +6,10 @@ import { pipeline } from 'node:stream/promises';
 import type { FastifyReply } from 'fastify';
 import { checkAttachment, MAX_ATTACHMENT_BYTES } from '@/domain/attachments';
 import { checkLessonFile, checkVideoFile, MAX_LESSON_FILE_BYTES, MAX_VIDEO_BYTES } from '@/domain/courses';
+import { CAN_WATCH } from '../courses';
 import { one, rows, type Db } from '../db';
 import { account, fail, param, type Account, type Context } from '../http';
-import { examine, fingerprint } from '../duplicates';
+import { examine, fingerprint, previewText } from '../duplicates';
 import { countPages } from '../pages';
 
 export interface StoredFile { id: string; name: string; mime: string; size: number }
@@ -73,8 +74,8 @@ const readable = (db: Db, id: string, me: Account): Promise<StoredFile | undefin
   one(db, `
     SELECT f.id, f.name, f.mime, f.size::int FROM files f WHERE f.id = $1 AND (
       f.owner_id = $2
-      OR EXISTS (SELECT 1 FROM lessons WHERE file_id = f.id)
-      OR EXISTS (SELECT 1 FROM lesson_files WHERE file_id = f.id)
+      OR EXISTS (SELECT 1 FROM lessons l JOIN courses c ON c.id = l.course_id WHERE l.file_id = f.id AND ${CAN_WATCH})
+      OR EXISTS (SELECT 1 FROM lesson_files x JOIN lessons l ON l.id = x.lesson_id JOIN courses c ON c.id = l.course_id WHERE x.file_id = f.id AND ${CAN_WATCH})
       OR EXISTS (SELECT 1 FROM courses WHERE cover_id = f.id)
       OR EXISTS (SELECT 1 FROM users WHERE photo_id = f.id)
       OR EXISTS (SELECT 1 FROM messages m JOIN conversations c ON c.id = m.conversation_id WHERE m.file_id = f.id AND $2 IN (c.user_a, c.user_b)))`, [id, me.id]);
@@ -109,5 +110,11 @@ export const fileRoutes = ({ app, pool, filesDir }: Context) => {
     const file = await readable(pool, param(request), account(request));
     if (!file) throw fail(404, 'Fichier introuvable.');
     return sendFile(reply, file);
+  });
+
+  app.get('/api/files/:id/text', async (request) => {
+    const file = await readable(pool, param(request), account(request));
+    if (!file) throw fail(404, 'Fichier introuvable.');
+    return { text: await previewText(join(filesDir, file.id), extension(file.name)) };
   });
 };

@@ -2,7 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { endTime } from '@/domain/booking';
 import { isCompleteRating, RATING_CRITERIA } from '@/domain/rating';
 import { canTransition } from '@/domain/sessionFlow';
+import { visioLink } from '@/domain/visio';
 import { isPaid, sessionCost } from '@/domain/wallet';
+import { shortDate } from '@/lib/format';
 import type { RatingCriterion, SessionItem, SessionStatus } from '@/types/skillswap';
 import { one, transaction, type Db } from '../db';
 import { account, body, fail, newId, oneOf, param, text, type Account, type Context } from '../http';
@@ -42,6 +44,17 @@ const MESSAGES: Partial<Record<SessionStatus, string>> = {
   completed: 'Séance terminée, à valider', cancelled: 'Séance annulée', disputed: 'Séance contestée',
 };
 
+const sendVisioLink = async (db: Db, s: SessionItem) => {
+  const pair = [s.tutorId, s.learnerId];
+  await db.query('INSERT INTO conversations (id, user_a, user_b) VALUES ($1, least($2, $3), greatest($2, $3)) ON CONFLICT (user_a, user_b) DO NOTHING', [randomUUID(), ...pair]);
+  const when = `${shortDate(s.date)}, ${s.startTime} – ${s.endTime}`;
+  await db.query(
+    `INSERT INTO messages (id, conversation_id, sender_id, body) SELECT $1, id, $2, $4 FROM conversations WHERE user_a = least($2, $3) AND user_b = greatest($2, $3)`,
+    [randomUUID(), ...pair, `Visio « ${s.subject} », ${when} ${visioLink(s.id)}`],
+  );
+  await notifyUser(db, s.learnerId, 'session', 'Lien de visio reçu', `« ${s.subject} », ${when}. Le lien est dans vos messages et s’ouvre à l’heure de la séance.`);
+};
+
 const changeStatus = async (db: Db, me: Account, id: string, status: SessionStatus) => {
   const s = await mine(db, id, me);
   // Une séance contestée n'est tranchée que par l'administrateur.
@@ -53,6 +66,7 @@ const changeStatus = async (db: Db, me: Account, id: string, status: SessionStat
   if (status === 'disputed' && isPaid(await ledgerOf(db, [me.id]), s.id)) throw fail(409, 'Cette séance est déjà validée et payée.');
   await db.query('UPDATE tutoring_sessions SET status = $2, updated_at = now() WHERE id = $1', [id, status]);
   await notifyUser(db, s.partnerId, 'session', MESSAGES[status]!, `${me.shortName} · « ${s.subject} ».`);
+  if (status === 'accepted' && s.mode === 'Distanciel') await sendVisioLink(db, s);
 };
 
 const validateSession = async (db: Db, me: Account, id: string) => {

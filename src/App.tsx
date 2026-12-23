@@ -26,6 +26,7 @@ const PAGE_TITLES: Record<AppRoute, string> = {
   'admin-skills': 'Compétences et badges',
   resources: 'Ressources',
   messages: 'Messages',
+  visio: 'Visio',
   admin: 'Tableau de bord administrateur',
   'admin-users': 'Utilisateurs',
   'admin-content': 'Contenus & Ressources',
@@ -70,7 +71,8 @@ export const App = () => {
       case 'my-courses': return <Pages.MyCoursesPage navigate={navigate} />;
       case 'admin-skills': return <Pages.AdminSkillsPage />;
       case 'resources': return <Pages.ResourcesPage />;
-      case 'messages': return <Pages.MessagesPage />;
+      case 'messages': return <Pages.MessagesPage key={param} partnerId={param} />;
+      case 'visio': return <Pages.VisioPage sessionId={param} navigate={navigate} />;
       case 'admin': return <Pages.AdminDashboardPage navigate={navigate} />;
       case 'admin-users': return <Pages.AdminUsersPage />;
       case 'admin-content': return <Pages.AdminContentPage />;

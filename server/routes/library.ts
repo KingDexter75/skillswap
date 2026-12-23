@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { MAX_LESSON_SECONDS } from '@/domain/courses';
 import { buyResource, FULL_VIEW_RATIO, hasBought, resourcePrice, rewardView } from '@/domain/rewards';
+import { openLesson } from '../courses';
 import { one, transaction, type Db } from '../db';
 import { examine, fingerprint, type Fingerprint } from '../duplicates';
 import { account, body, fail, newId, param, text, type Account, type Context } from '../http';
@@ -40,10 +41,10 @@ const MAX_SPEED = 2;
 const SAVE_DELAY_SECONDS = 6;
 
 const viewLesson = async (db: Db, me: Account, id: string, played: number): Promise<boolean> => {
-  const l = await one<{ id: string; title: string; seconds: number; authorId: string; elapsed: number }>(db, `
+  await openLesson(db, id, me.id);
+  const l = (await one<{ id: string; title: string; seconds: number; authorId: string; elapsed: number }>(db, `
     SELECT l.id, l.title, l.seconds, c.author_id AS "authorId", coalesce(extract(epoch FROM now() - p.started_at), -1)::real AS elapsed
-    FROM lessons l JOIN courses c ON c.id = l.course_id LEFT JOIN lesson_progress p ON p.lesson_id = l.id AND p.user_id = $2 WHERE l.id = $1`, [id, me.id]);
-  if (!l) throw fail(404, 'Leçon introuvable.');
+    FROM lessons l JOIN courses c ON c.id = l.course_id LEFT JOIN lesson_progress p ON p.lesson_id = l.id AND p.user_id = $2 WHERE l.id = $1`, [id, me.id]))!;
   const needed = Math.max(0, (l.seconds * FULL_VIEW_RATIO) / MAX_SPEED - SAVE_DELAY_SECONDS);
   // Revoir une vidéo n'est pas une erreur : la vue n'est simplement pas payée une seconde fois.
   if (l.elapsed < needed || !rewardView(await ledgerOf(db, [l.authorId]), l, l.authorId, me.id, played, today()).ok) return false;
@@ -53,6 +54,7 @@ const viewLesson = async (db: Db, me: Account, id: string, played: number): Prom
 
 const lessonRoutes = ({ app, pool }: Context) => {
   app.put<{ Body: { seconds: number } }>('/api/lessons/:id/position', body({ seconds: { type: 'number', minimum: 0, maximum: MAX_LESSON_SECONDS } }), async (request) => {
+    await openLesson(pool, param(request), account(request).id);
     await pool.query(
       `INSERT INTO lesson_progress (user_id, lesson_id, seconds) SELECT $1, id, $3 FROM lessons WHERE id = $2
        ON CONFLICT (user_id, lesson_id) DO UPDATE SET seconds = excluded.seconds, updated_at = now()`, [account(request).id, param(request), request.body.seconds]);
@@ -60,6 +62,7 @@ const lessonRoutes = ({ app, pool }: Context) => {
   });
 
   app.post('/api/lessons/:id/completion', async (request) => {
+    await openLesson(pool, param(request), account(request).id);
     await pool.query(
       `INSERT INTO lesson_progress (user_id, lesson_id, completed) SELECT $1, id, true FROM lessons WHERE id = $2
        ON CONFLICT (user_id, lesson_id) DO UPDATE SET completed = true, updated_at = now()`, [account(request).id, param(request)]);

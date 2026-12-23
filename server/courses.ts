@@ -1,7 +1,8 @@
 import type { Course, CourseProgress, Lesson, LessonComment } from '@/types/courses';
 import type { Page } from '@/types/skillswap';
 import { pageOf } from './adminLists';
-import { rows, type Db } from './db';
+import { one, rows, type Db } from './db';
+import { fail } from './http';
 
 type LessonRow = Lesson & { courseId: string; section: string; sectionPosition: number };
 
@@ -27,6 +28,17 @@ export const coursesOf = async (db: Db): Promise<Course[]> => {
       }),
     };
   });
+};
+
+/** $2 a-t-il droit à la leçon `l` de la formation `c` ? Aperçu gratuit, auteur ou acheteur. */
+export const CAN_WATCH = `(l.preview OR c.author_id = $2 OR EXISTS (SELECT 1 FROM transactions WHERE account = $2 AND ref = 'purchase:' || c.id || ':' || $2))`;
+
+export const openLesson = async (db: Db, id: string, me: string): Promise<{ title: string; authorId: string }> => {
+  const l = await one<{ title: string; authorId: string; open: boolean }>(db, `
+    SELECT l.title, c.author_id AS "authorId", ${CAN_WATCH} AS open FROM lessons l JOIN courses c ON c.id = l.course_id WHERE l.id = $1`, [id, me]);
+  if (!l) throw fail(404, 'Vidéo introuvable.');
+  if (!l.open) throw fail(403, 'Achetez d’abord cette formation.');
+  return l;
 };
 
 export const votesOf = async (db: Db, userId: string): Promise<Record<string, boolean>> =>

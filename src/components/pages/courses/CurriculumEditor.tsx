@@ -71,7 +71,7 @@ export const CurriculumEditor = ({ sections, onChange }: Props) => {
               <li key={l.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-base-200 p-2">
                 <input className="input input-sm min-w-40 flex-1" value={l.title} onChange={(e) => setLesson(i, j, { title: e.target.value })} aria-label={`Titre de la vidéo ${j + 1}`} />
                 <span className="text-xs text-slate-500">{durationLabel(l.seconds)}</span>
-                <label className="flex items-center gap-1 text-xs"><input type="checkbox" className="checkbox checkbox-xs" checked={l.preview} onChange={(e) => setLesson(i, j, { preview: e.target.checked })} /> Aperçu</label>
+                <label className="flex items-center gap-1 text-xs"><input type="checkbox" className="checkbox checkbox-xs" checked={l.preview} onChange={(e) => setLesson(i, j, { preview: e.target.checked })} /> Aperçu gratuit</label>
                 <button type="button" className="btn btn-ghost btn-xs btn-square" onClick={() => update(i, { lessons: move(s.lessons, j, j - 1) })} aria-label="Monter la vidéo"><ArrowUp className="size-3.5" /></button>
                 <button type="button" className="btn btn-ghost btn-xs btn-square" onClick={() => update(i, { lessons: move(s.lessons, j, j + 1) })} aria-label="Descendre la vidéo"><ArrowDown className="size-3.5" /></button>
                 <button type="button" className="btn btn-ghost btn-xs btn-square text-error" onClick={() => update(i, { lessons: s.lessons.filter((_, k) => k !== j) })} aria-label={`Supprimer ${l.title}`}><Trash2 className="size-3.5" /></button>

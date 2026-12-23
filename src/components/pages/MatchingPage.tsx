@@ -11,6 +11,7 @@ import { ME } from '@/lib/me';
 import { cx } from '@/lib/format';
 import { ProfileCard } from './matching/ProfileCard';
 import { CycleCard } from './matching/CycleCard';
+import { OtherStudents } from './matching/OtherStudents';
 import { useMatching } from '@/hooks/useMatching';
 
 const RECOMMENDED_MIN = 75;
@@ -35,9 +36,10 @@ export const MatchingPage = () => {
   const [tab, setTab] = useState<MatchTab>('recommendations');
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
+  const [withOthers, setWithOthers] = useState(false);
   const [requested, setRequested] = useState<TutoringOffer | null>(null);
   const { matchOf, cycles, weights } = useMatching();
-  const { listings, offers, wants } = useAppData();
+  const { listings, offers, wants, peers } = useAppData();
   const noSkills = tab === 'recommendations' && offers.length + wants.length === 0;
   const scoreOf = (o: TutoringOffer) => matchOf(o.student.id)?.score ?? 0;
   const inTab = (o: TutoringOffer, t: MatchTab) => (t === 'offers' ? o.kind === 'offer' : t === 'requests' ? o.kind === 'request' : o.kind === 'offer' && o.student.id !== ME && scoreOf(o) >= RECOMMENDED_MIN);
@@ -55,6 +57,19 @@ export const MatchingPage = () => {
       .filter((o) => !filters.institution || o.institution === filters.institution)
       .filter((o) => !filters.availability || o.availabilityLabel === filters.availability)
     .sort((a, b) => scoreOf(b) - scoreOf(a));
+
+  const recommended = new Set(listings.filter((o) => inTab(o, 'recommendations')).map((o) => o.student.id));
+  const others = peers.filter((s) => {
+    const skills = [...s.offers, ...s.wants];
+    return !recommended.has(s.id)
+      && (!q || [s.fullName, s.field, ...skills.map((k) => k.name)].some((v) => v.toLowerCase().includes(q)))
+      && (!filters.subject || skills.some((k) => k.name === filters.subject))
+      && (!filters.level || skills.some((k) => k.level === filters.level))
+      && (!filters.mode || s.learningMode === 'Les deux' || (s.learningMode === 'En ligne') === (filters.mode === 'Distanciel'))
+      && (!filters.institution || s.university === filters.institution)
+      && (!filters.availability || s.slots.join(', ') === filters.availability);
+  });
+  const reset = () => { setFilters(EMPTY_FILTERS); setQuery(''); };
 
   const { shown, ...pager } = usePager(results, 9, [tab, q, ...Object.values(filters)].join('|'));
   const { shown: shownCycles, ...cyclePager } = usePager(cycles, 4);
@@ -83,10 +98,14 @@ export const MatchingPage = () => {
               {options.map((o) => <option key={o}>{o}</option>)}
             </select>
           ))}
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setFilters(EMPTY_FILTERS); setQuery(''); }} disabled={activeCount === 0 && !query}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={reset} disabled={activeCount === 0 && !query}>
             <RotateCcw className="size-4" aria-hidden="true" /> Réinitialiser{activeCount > 0 && ` (${activeCount})`}
           </button>
         </div>
+        <label className="mt-3 flex w-fit cursor-pointer items-center gap-2 text-sm text-ink-900">
+          <input type="checkbox" className="checkbox checkbox-sm checkbox-primary" checked={withOthers} onChange={(e) => setWithOthers(e.target.checked)} />
+          Afficher aussi les étudiants sans matching
+        </label>
       </div>
 
       <div className="mt-6">
@@ -130,7 +149,7 @@ export const MatchingPage = () => {
             icon={SearchX}
             title="Aucun profil ne correspond"
             description="Essayez d'élargir vos filtres ou de modifier votre recherche."
-            action={<button type="button" className="btn btn-outline btn-sm" onClick={() => { setFilters(EMPTY_FILTERS); setQuery(''); }}>Effacer les filtres</button>}
+            action={<button type="button" className="btn btn-outline btn-sm" onClick={reset}>Effacer les filtres</button>}
           />
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -142,6 +161,7 @@ export const MatchingPage = () => {
         )}
         <Pager {...pager} />
       </div>
+      {withOthers && <OtherStudents students={others} filter={[q, ...Object.values(filters)].join('|')} />}
 
       {requested && <BookingModal offer={requested} onClose={() => setRequested(null)} />}
     </>

@@ -1,11 +1,12 @@
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { checkLessonFile, MAX_LESSON_FILES, MAX_LESSON_SECONDS, validateCourse } from '@/domain/courses';
+import { buyCourse, coursePrice } from '@/domain/rewards';
 import type { Course, Lesson } from '@/types/courses';
-import { commentsPage } from '../courses';
+import { commentsPage, openLesson } from '../courses';
 import { one, rows, transaction, type Db } from '../db';
 import { account, body, fail, integer, newId, oneOf, param, text, type Account, type Context } from '../http';
-import { notifyUser } from '../ledger';
+import { notifyUser, record, requireFunds, today } from '../ledger';
 import { ownFile, releaseFiles } from './files';
 import { LEVEL } from './profile';
 
@@ -71,16 +72,20 @@ const changeCourse = async ({ pool, filesDir }: Context, me: Account, id: string
   await Promise.all(unused.map((file) => rm(join(filesDir, file), { force: true })));
 };
 
-const lessonAuthor = async (db: Db, id: string) => {
-  const l = await one<{ title: string; authorId: string }>(db, 'SELECT l.title, c.author_id AS "authorId" FROM lessons l JOIN courses c ON c.id = l.course_id WHERE l.id = $1', [id]);
-  if (!l) throw fail(404, 'Vidéo introuvable.');
-  return l;
+const buy = async (db: Db, me: Account, id: string) => {
+  const c = await one<{ id: string; title: string; authorId: string; seconds: number }>(db, `
+    SELECT id, title, author_id AS "authorId", (SELECT coalesce(sum(seconds), 0)::int FROM lessons WHERE course_id = courses.id) AS seconds FROM courses WHERE id = $1 FOR SHARE`, [id]);
+  if (!c) throw fail(404, 'Formation introuvable.');
+  const price = coursePrice(c.seconds);
+  if (c.authorId !== me.id) await requireFunds(db, me.id, price);
+  await record(db, [me.id, c.authorId], (ledger) => buyCourse(ledger, c, me.id, today()));
+  await notifyUser(db, c.authorId, 'credit', `+${price} SkillCoins`, `${me.shortName} a acheté « ${c.title} ».`);
 };
 
 const communityRoutes = ({ app, pool }: Context) => {
   app.put<{ Body: { vote: 'like' | 'dislike' | 'none' } }>('/api/lessons/:id/vote', body({ vote: oneOf('like', 'dislike', 'none') }), async (request) => {
     const [me, id, { vote }] = [account(request).id, param(request), request.body];
-    if ((await lessonAuthor(pool, id)).authorId === me) throw fail(403, 'Vous ne pouvez pas voter pour votre propre vidéo.');
+    if ((await openLesson(pool, id, me)).authorId === me) throw fail(403, 'Vous ne pouvez pas voter pour votre propre vidéo.');
     if (vote === 'none') await pool.query('DELETE FROM lesson_votes WHERE lesson_id = $1 AND user_id = $2', [id, me]);
     else await pool.query('INSERT INTO lesson_votes (lesson_id, user_id, liked) VALUES ($1, $2, $3) ON CONFLICT (lesson_id, user_id) DO UPDATE SET liked = excluded.liked', [id, me, vote === 'like']);
     return { ok: true };
@@ -96,7 +101,7 @@ const communityRoutes = ({ app, pool }: Context) => {
     const comment = request.body.text.trim();
     if (!comment) throw fail(400, 'Le commentaire est vide.');
     await transaction(pool, async (db) => {
-      const lesson = await lessonAuthor(db, param(request));
+      const lesson = await openLesson(db, param(request), me.id);
       await db.query('INSERT INTO lesson_comments (id, lesson_id, user_id, body) VALUES ($1, $2, $3, $4)', [request.body.id, param(request), me.id, comment]);
       if (lesson.authorId !== me.id) await notifyUser(db, lesson.authorId, 'message', 'Nouveau commentaire', `${me.shortName} a commenté « ${lesson.title} ».`);
     });
@@ -132,6 +137,11 @@ export const courseRoutes = (context: Context) => {
   app.put<{ Body: Omit<Course, 'id'> }>('/api/courses/:id', body(course, ['coverUrl']), async (request) => {
     const [me, id] = [account(request), param(request)];
     await changeCourse(context, me, id, (db) => saveCourse(db, me, { ...request.body, id }, false));
+    return { ok: true };
+  });
+
+  app.post('/api/courses/:id/purchase', async (request) => {
+    await transaction(pool, (db) => buy(db, account(request), param(request)));
     return { ok: true };
   });
 

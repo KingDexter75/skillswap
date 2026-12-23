@@ -7,7 +7,7 @@ import { AdminReportsPage } from '@/components/pages/admin/AdminReportsPage';
 import { demoState as initialState } from './demoState';
 import { renderWithProviders } from './render';
 
-vi.mock('@/lib/api', () => ({ uploadFile: (_: string, f: File) => Promise.resolve({ id: f.name, url: `/api/files/${f.name}` }) }));
+vi.mock('@/lib/api', () => ({ fetchFile: () => Promise.resolve(new Blob(['%PDF'])), fileText: () => Promise.resolve('Chapitre premier'), uploadFile: (_: string, f: File) => Promise.resolve({ id: f.name, url: `/api/files/${f.name}` }) }));
 
 const RATING = { teaching: 5, punctuality: 4, clarity: 5, commitment: 5, mastery: 4 };
 
@@ -24,10 +24,50 @@ describe('messagerie', () => {
     expect(checkAttachment('gros.pdf', 11 * 1024 * 1024)).toEqual({ error: 'Le fichier dépasse 10 Mo.' });
   });
 
-  it('partage le lien de visioconférence', () => {
+  it('visualise et télécharge une image, un PDF et un document partagés', async () => {
+    Object.assign(URL, { createObjectURL: () => 'blob:document', revokeObjectURL: vi.fn() });
     renderWithProviders(<MessagesPage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Partager le lien de visioconférence' }));
-    expect(screen.getByRole('link', { name: /Rejoindre la salle de visioconférence/ })).toHaveAttribute('href', expect.stringContaining('https://meet.skillswap.cm/'));
+    const preview = async (name: string) => {
+      fireEvent.change(screen.getByLabelText('Joindre un fichier'), { target: { files: [new File(['x'], name)] } });
+      expect(await screen.findByRole('link', { name: `Télécharger ${name}` })).toHaveAttribute('download', name);
+      fireEvent.click(screen.getByRole('button', { name: `Aperçu de ${name}` }));
+      const dialog = within(screen.getByRole('dialog', { name }));
+      expect(dialog.getByRole('link', { name: 'Télécharger' })).toHaveAttribute('href', `/api/files/${name}`);
+      return dialog;
+    };
+    const close = () => fireEvent.click(screen.getByRole('button', { name: 'Fermer la fenêtre' }));
+    expect(await (await preview('schema.png')).findByRole('img')).toHaveAttribute('src', '/api/files/schema.png');
+    close();
+    expect(await (await preview('cours.pdf')).findByTitle('Contenu de cours.pdf')).toHaveAttribute('src', 'blob:document');
+    close();
+    expect(await (await preview('notes.docx')).findByText('Chapitre premier')).toBeInTheDocument();
+    close();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+describe('nouvelle discussion', () => {
+  it('propose les étudiants jamais contactés et crée la discussion au premier message', async () => {
+    renderWithProviders(<MessagesPage />);
+    const list = within(screen.getByRole('complementary', { name: 'Conversations' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Nouvelle discussion' }));
+    const dialog = within(screen.getByRole('dialog'));
+    expect(dialog.queryByText('Marie T.')).toBeNull();
+    fireEvent.change(dialog.getByLabelText('Rechercher un étudiant'), { target: { value: 'paul' } });
+    expect(dialog.queryByText('Grâce E.')).toBeNull();
+    fireEvent.click(dialog.getByRole('button', { name: /Paul N\./ }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByText('Votre premier message à Paul N.')).toBeInTheDocument();
+    expect(list.queryByText('Paul N.')).toBeNull();
+    fireEvent.change(screen.getByLabelText('Votre message'), { target: { value: 'Bonjour Paul' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Envoyer' }));
+    expect(await list.findByText('Paul N.')).toBeInTheDocument();
+    expect(await list.findByText('Bonjour Paul')).toBeInTheDocument();
+  });
+
+  it('une adresse directe ouvre la discussion de l’étudiant', () => {
+    renderWithProviders(<MessagesPage partnerId="stu-006" />);
+    expect(screen.getByText(/premier message à Grâce E/)).toBeInTheDocument();
   });
 });
 

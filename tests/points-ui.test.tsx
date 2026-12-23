@@ -6,6 +6,7 @@ import { ME } from '@/data/mockData';
 import { ResourcesPage } from '@/components/pages/ResourcesPage';
 import { ModerationQueue } from '@/components/pages/admin/ModerationQueue';
 import { CoursePlayerPage } from '@/components/pages/courses/CoursePlayerPage';
+import { boughtState } from './demoState';
 import { renderWithProviders } from './render';
 
 const Balance = ({ account }: { account: string }) => <output aria-label={`solde ${account}`}>{balance(useAppData().ledger, account)}</output>;
@@ -39,7 +40,7 @@ describe('points dans l’interface', () => {
   });
 
   it("une vue complète crédite l'auteur une fois ; un saut à la fin ne compte pas", () => {
-    renderWithProviders(<><CoursePlayerPage courseId="py-101" navigate={vi.fn()} /><Balance account="stu-005" /></>);
+    renderWithProviders(<><CoursePlayerPage courseId="py-101" navigate={vi.fn()} /><Balance account="stu-005" /></>, boughtState);
     const before = solde('stu-005');
     watch(screen.getByLabelText('Vidéo : Installer Python'), 75);
     expect(solde('stu-005')).toBe(before + 1);

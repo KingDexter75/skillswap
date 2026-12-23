@@ -64,7 +64,7 @@ export const DashboardPage = ({ navigate }: { navigate: (route: AppRoute) => voi
       {next && <NextSession session={next} onDetails={() => setSelected(next.id)} />}
 
       <section aria-label="Indicateurs clés" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <KpiCard icon={Coins} value={integerFr(wallet.balance)} label="SkillCoins" tone="violet" hint={`${integerFr(wallet.earned)} gagnés · ${integerFr(wallet.spent)} dépensés`} />
+        <KpiCard icon={Coins} value={integerFr(wallet.available)} label="SkillCoins" tone="violet" hint={`${integerFr(wallet.earned)} gagnés · ${integerFr(wallet.spent)} dépensés`} />
         <KpiCard icon={CalendarDays} value={String(upcoming.length)} label="Séances à venir" tone="sky" hint={next ? `Prochaine : ${shortDate(next.date)}` : 'Aucune prévue'} />
         <KpiCard icon={BookOpen} value={String(offers.length + wants.length)} label="Compétences" tone="emerald" hint={`${offers.length} proposées · ${wants.length} recherchées`} />
         <KpiCard icon={Star} value={stats.reviewsCount ? decimalFr(stats.rating) : '—'} label="Note moyenne" tone="amber" hint={`${stats.reviewsCount} avis`} />

@@ -6,8 +6,9 @@ import { CoursePlayerPage } from '@/components/pages/courses/CoursePlayerPage';
 import { CourseDetailPage } from '@/components/pages/courses/CourseDetailPage';
 import { CourseNewPage } from '@/components/pages/courses/CourseNewPage';
 import { CoursesPage } from '@/components/pages/courses/CoursesPage';
+import { WalletPage } from '@/components/pages/WalletPage';
 import { OfferModal } from '@/components/modals/OfferModal';
-import { demoState } from './demoState';
+import { boughtState, demoState } from './demoState';
 import { renderWithProviders } from './render';
 
 vi.mock('@/lib/video', () => ({ readVideoDuration: (f: File) => Promise.resolve(f.name.startsWith('long') ? 1801 : 120) }));
@@ -54,7 +55,7 @@ describe('étoiles', () => {
   });
 
   it('voter, changer d’avis puis retirer son vote', () => {
-    renderWithProviders(<CoursePlayerPage courseId="py-101" navigate={vi.fn()} />);
+    renderWithProviders(<CoursePlayerPage courseId="py-101" navigate={vi.fn()} />, boughtState);
     expect(screen.getByText('Aucun vote pour le moment')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'J’aime (0)' }));
     expect(screen.getByLabelText('Note 6,0 sur 6')).toBeInTheDocument();
@@ -120,9 +121,56 @@ describe('offre de tutorat', () => {
   });
 });
 
+describe('achat d’une formation', () => {
+  const page = (view: 'detail' | 'player', state = demoState) =>
+    renderWithProviders(view === 'detail' ? <CourseDetailPage courseId="py-101" navigate={vi.fn()} /> : <CoursePlayerPage courseId="py-101" navigate={vi.fn()} />, state);
+
+  it('le prix suit la durée, l’achat le débite et ouvre la formation', () => {
+    renderWithProviders(<><WalletPage /><CourseDetailPage courseId="py-101" navigate={vi.fn()} /></>);
+    const shown = () => Number(screen.getByText('SkillCoins disponibles').previousElementSibling!.textContent);
+    const before = shown();
+    expect(screen.queryByRole('button', { name: 'Commencer la formation' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Acheter la formation Python pour débutants' }));
+    expect(shown()).toBe(before - 11);
+    expect(screen.getByText('Formation obtenue : Python pour débutants', { exact: false })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Commencer la formation' })).toBeInTheDocument();
+  });
+
+  it('des SkillCoins réservés à une séance ne paient pas une formation, et l’écran le dit', () => {
+    const welcome = demoState.ledger.filter((t) => t.kind === 'welcome');
+    const session = { ...demoState.sessions[0]!, learnerId: demoState.userId, tutorId: 'stu-002', hours: 1, rate: undefined, status: 'confirmed' as const };
+    const state = { ...demoState, ledger: welcome, sessions: [session] };
+    page('detail', state).unmount();
+    renderWithProviders(<><WalletPage /><CourseDetailPage courseId="py-101" navigate={vi.fn()} /></>, state);
+    expect(screen.getByRole('button', { name: 'Acheter la formation Python pour débutants' })).toBeDisabled();
+    expect(screen.getByText('Solde insuffisant : 0 disponibles, 60 réservés à vos séances')).toBeInTheDocument();
+    expect(screen.getByText('SkillCoins disponibles').previousElementSibling).toHaveTextContent(/^0$/);
+    expect(screen.getByRole('heading', { name: '60 SkillCoins réservés' })).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`${session.subject} avec ${session.partnerName}.*confirmée`))).toBeInTheDocument();
+  });
+
+  it('dans le catalogue, le prix et le bouton disparaissent après l’achat', async () => {
+    renderWithProviders(<CoursesPage navigate={vi.fn()} />);
+    const card = within(screen.getByRole('button', { name: 'Ouvrir la formation Python pour débutants' }).closest('article')!);
+    expect(card.getByText('11 SkillCoins')).toBeInTheDocument();
+    fireEvent.click(card.getByRole('button', { name: 'Acheter la formation Python pour débutants' }));
+    expect(card.queryByRole('button', { name: /Acheter/ })).toBeNull();
+    expect(card.queryByText('11 SkillCoins')).toBeNull();
+    expect(await screen.findByText(/Formation achetée/)).toBeInTheDocument();
+  });
+
+  it('sans achat, seul l’aperçu gratuit se lit', () => {
+    page('player');
+    expect(screen.getByRole('button', { name: /Votre premier programme/ })).toBeDisabled();
+    fireEvent.ended(screen.getByLabelText('Vidéo : Installer Python'));
+    expect(screen.getByLabelText('Vidéo : Installer Python')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Voir le prix et acheter' })).toBeInTheDocument();
+  });
+});
+
 describe('lecteur de cours', () => {
   it('T6 : la fin de la vidéo coche la leçon et passe à la suivante', () => {
-    renderWithProviders(<CoursePlayerPage courseId="py-101" navigate={vi.fn()} />);
+    renderWithProviders(<CoursePlayerPage courseId="py-101" navigate={vi.fn()} />, boughtState);
     expect(screen.getByRole('heading', { name: 'Installer Python' })).toBeInTheDocument();
     fireEvent.ended(screen.getByLabelText('Vidéo : Installer Python'));
     expect(screen.getByRole('heading', { name: 'Votre premier programme' })).toBeInTheDocument();

@@ -75,7 +75,7 @@ export const PlanSessionModal = ({ open, onClose }: { open: boolean; onClose: ()
       startTime: start,
       endTime: end,
       mode,
-      location: mode === 'Distanciel' ? `meet.skillswap.cm/${subj.icon}-${date}` : 'Présentiel (Bibliothèque)',
+      location: mode === 'Distanciel' ? 'Lien de visio partagé dans la messagerie' : 'Présentiel (Bibliothèque)',
       hours,
       status: 'pending',
     };

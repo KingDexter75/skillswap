@@ -45,7 +45,7 @@ export const start = async (demoPassword?: string, askQuestions?: AskQuestions) 
     const call = (method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', url: string, payload?: object, headers = {}) =>
       app.inject({ method, url: `/api${url}`, headers: { cookie, ...headers }, payload });
     return {
-      call,
+      cookie, call,
       status: async (...args: Parameters<typeof call>) => (await call(...args)).statusCode,
       state: async (): Promise<AppState> => mergeState((await call('GET', '/state')).json<Personal>(), (await call('GET', '/catalog')).json<Catalog>()),
       upload: async (purpose: string, name: string, content: BlobPart = START[name.split('.').pop()!] ?? 'contenu') => {
