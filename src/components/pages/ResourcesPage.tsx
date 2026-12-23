@@ -4,7 +4,7 @@ import type { ResourceFileType, ResourceItem } from '@/types/skillswap';
 import { subjectsList } from '@/data/catalog';
 import { useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { ShowMore, useShown } from '@/components/ui/ShowMore';
+import { Pager, usePager } from '@/components/ui/Pager';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { AddResourceModal } from '@/components/modals/AddResourceModal';
 import { useToast } from '@/components/ui/Toast';
@@ -45,7 +45,7 @@ export const ResourcesPage = () => {
       .sort((a, b) => (sort === 'rating' ? b.rating - a.rating : sort === 'downloads' ? b.downloads - a.downloads : b.uploadedAt.localeCompare(a.uploadedAt)));
   }, [resources, search, subject, fileType, dateFilter, ratingFilter, sort]);
 
-  const { shown, ...remaining } = useShown(list);
+  const { shown, ...pager } = usePager(list, 10, [search, subject, fileType, dateFilter, ratingFilter, sort].join('|'));
 
   const reset = () => { setQuery(''); setSubject(''); setFileType(''); setDateFilter(''); setRatingFilter(''); };
   const hasFilters = Boolean(query || subject || fileType || dateFilter || ratingFilter);
@@ -135,7 +135,7 @@ export const ResourcesPage = () => {
             {shown.map((r) => <ResourceRow key={r.id} resource={r} downloading={downloading === r.id} downloaded={downloaded.has(r.id)} onDownload={() => void download(r)} />)}
           </ul>
         )}
-        <ShowMore {...remaining} />
+        <Pager {...pager} />
       </div>
 
       <AddResourceModal open={addOpen} onClose={() => setAddOpen(false)} />

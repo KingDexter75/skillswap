@@ -89,11 +89,15 @@ export const uploadFile = async (purpose: 'video' | 'document' | 'attachment', f
   return (await (await call('POST', `/files/${purpose}`, form)).json()) as { id: string; url: string };
 };
 
+export const uploadPhoto = async (photo: File) => uploadFile('attachment', await toAvatar(photo));
+
+export const changePassword = (current: string, password: string) => call('PUT', '/auth/password', { current, password });
+
 export const register = async (account: AccountForm, profile: ProfileForm, photo?: File) => {
   await call('POST', '/auth/register', { account, profile });
   if (!photo) return;
   // Le compte existe déjà à ce stade : une photo refusée ne doit pas faire croire à un échec de l'inscription.
-  await toAvatar(photo).then((file) => uploadFile('attachment', file)).then(({ id }) => call('PATCH', '/profile', { photoId: id })).catch(() => undefined);
+  await uploadPhoto(photo).then(({ id }) => call('PATCH', '/profile', { photoId: id })).catch(() => undefined);
 };
 
 export const downloadResource = async (id: string): Promise<{ blob: Blob; name: string }> => {

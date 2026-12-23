@@ -42,7 +42,7 @@ export type Action =
   | { type: 'skill/add'; list: SkillList; skill: Skill }
   | { type: 'skill/remove'; list: SkillList; id: string }
   | { type: 'weights/set'; weights: Weights }
-  | { type: 'profile/update'; profile: Partial<Profile> }
+  | { type: 'profile/update'; profile: Partial<Profile> & { photoId?: string } }
   | { type: 'state/replace'; state: AppState }
   | { type: 'skill/update'; list: SkillList; skill: Skill }
   | { type: 'skill/evaluate'; id: string; answers: Record<string, string> }

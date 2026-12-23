@@ -3,7 +3,7 @@ import { RotateCcw, Search, SearchX, Sparkles } from 'lucide-react';
 import type { TutoringOffer } from '@/types/skillswap';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Tabs } from '@/components/ui/Tabs';
-import { ShowMore, useShown } from '@/components/ui/ShowMore';
+import { Pager, usePager } from '@/components/ui/Pager';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { BookingModal } from '@/components/modals/BookingModal';
 import { useAppData } from '@/context/AppData';
@@ -56,8 +56,8 @@ export const MatchingPage = () => {
       .filter((o) => !filters.availability || o.availabilityLabel === filters.availability)
     .sort((a, b) => scoreOf(b) - scoreOf(a));
 
-  const { shown, ...remaining } = useShown(results);
-  const visibleCycles = useShown(cycles, 4);
+  const { shown, ...pager } = usePager(results, 9, [tab, q, ...Object.values(filters)].join('|'));
+  const { shown: shownCycles, ...cyclePager } = usePager(cycles, 4);
 
   const counts = {
     recommendations: listings.filter((o) => inTab(o, 'recommendations')).length,
@@ -109,12 +109,12 @@ export const MatchingPage = () => {
         </p>
       )}
       {tab === 'recommendations' && cycles.length > 0 && (
-        <>
+        <div>
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
-            {visibleCycles.shown.map((c) => <CycleCard key={c.map((s) => s.learner.id).join('-')} steps={c} />)}
+            {shownCycles.map((c) => <CycleCard key={c.map((s) => s.learner.id).join('-')} steps={c} />)}
           </div>
-          <ShowMore rest={visibleCycles.rest} more={visibleCycles.more} />
-        </>
+          <Pager {...cyclePager} label="Pages des échanges à trois" />
+        </div>
       )}
 
       <div className="mt-4" role="tabpanel" aria-live="polite">
@@ -140,7 +140,7 @@ export const MatchingPage = () => {
             })}
           </div>
         )}
-        <ShowMore {...remaining} />
+        <Pager {...pager} />
       </div>
 
       {requested && <BookingModal offer={requested} onClose={() => setRequested(null)} />}

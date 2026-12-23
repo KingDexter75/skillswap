@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Eye, Trash2 } from 'lucide-react';
 import { useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { ShowMore, useShown } from '@/components/ui/ShowMore';
+import { Pager, usePager } from '@/components/ui/Pager';
 import { useToast } from '@/components/ui/Toast';
 import { integerFr } from '@/lib/format';
 import { ModerationQueue } from './ModerationQueue';
@@ -12,7 +12,7 @@ export const AdminContentPage = () => {
   const { notify } = useToast();
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const visible = resources.filter((r) => r.status === 'approved' && !hidden.has(r.id));
-  const { shown, ...remaining } = useShown(visible);
+  const { shown, ...pager } = usePager(visible, 10);
   return (
     <>
       <PageHeader title="Contenus & Ressources" subtitle={`${visible.length} ressources publiées.`} />
@@ -37,7 +37,7 @@ export const AdminContentPage = () => {
             ))}
           </tbody>
         </table>
-        <ShowMore {...remaining} />
+        <Pager {...pager} />
       </div>
     </>
   );

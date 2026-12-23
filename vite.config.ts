@@ -11,7 +11,8 @@ const firstPaint = (): Plugin => ({
   name: 'first-paint',
   apply: 'build',
   async transformIndexHtml(html) {
-    const vite = await createServer({ configFile: false, resolve: { alias }, server: { middlewareMode: true, ws: false }, appType: 'custom', logLevel: 'error' });
+    // Cache à part : partagé, ce build effacerait celui d'un `npm run dev` ouvert, dont des écrans ne s'afficheraient plus.
+    const vite = await createServer({ configFile: false, cacheDir: 'node_modules/.vite-first-paint', resolve: { alias }, server: { middlewareMode: true, ws: false }, appType: 'custom', logLevel: 'error' });
     const page = (await vite.ssrLoadModule('/src/prerender.tsx')) as { firstPaint: () => string };
     await vite.close();
     return html.replace('<div id="root"></div>', () => `<div id="root">${page.firstPaint()}</div>`);

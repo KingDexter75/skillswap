@@ -5,6 +5,7 @@ import { ME } from '@/lib/me';
 import { useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Tabs } from '@/components/ui/Tabs';
+import { Pager, usePager } from '@/components/ui/Pager';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { CourseCard } from './CourseCard';
 
@@ -18,6 +19,7 @@ export const MyCoursesPage = ({ navigate }: { navigate: Navigate }) => {
     published: courses.filter((c) => c.authorId === ME),
   };
   const list = lists[tab];
+  const { shown, ...pager } = usePager(list, 9, tab);
   return (
     <>
       <PageHeader
@@ -36,9 +38,10 @@ export const MyCoursesPage = ({ navigate }: { navigate: Navigate }) => {
           />
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {list.map((c) => <CourseCard key={c.id} course={c} onOpen={() => navigate('courses', progress[c.id] ? `${c.id}/learn` : c.id)} />)}
+            {shown.map((c) => <CourseCard key={c.id} course={c} onOpen={() => navigate('courses', progress[c.id] ? `${c.id}/learn` : c.id)} />)}
           </div>
         )}
+        <Pager {...pager} />
       </div>
     </>
   );

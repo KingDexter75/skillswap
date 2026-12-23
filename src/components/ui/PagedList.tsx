@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, RotateCcw, WifiOff } from 'lucide-react';
+import { RotateCcw, WifiOff } from 'lucide-react';
 import type { usePage } from '@/hooks/usePage';
 import type { Page } from '@/types/skillswap';
 import { EmptyState } from './EmptyState';
+import { Pager } from './Pager';
 import { ListSkeleton } from './Skeleton';
 
 interface Props<T> {
@@ -26,13 +27,7 @@ export const PagedList = <T,>({ list: { data, failed, page, setPage, reload }, e
   return (
     <>
       <div className="overflow-x-auto">{children(data.items)}</div>
-      {data.pages > 1 && (
-        <nav className="flex items-center justify-between gap-3 border-t border-base-300 p-3 text-sm text-slate-600" aria-label="Pages">
-          <button type="button" className="btn btn-ghost btn-sm" disabled={page <= 1} onClick={() => setPage(page - 1)}><ChevronLeft className="size-4" aria-hidden="true" /> Précédent</button>
-          <span aria-live="polite">Page {page} sur {data.pages}</span>
-          <button type="button" className="btn btn-ghost btn-sm" disabled={page >= data.pages} onClick={() => setPage(page + 1)}>Suivant <ChevronRight className="size-4" aria-hidden="true" /></button>
-        </nav>
-      )}
+      <Pager page={page} pages={data.pages} setPage={setPage} />
     </>
   );
 };
