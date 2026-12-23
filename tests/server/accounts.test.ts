@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { AdminUserRow, Page } from '@/types/skillswap';
 import { ADMIN, coinsOf, PASSWORD, start, type Server } from './helpers';
 
 let server: Server;
@@ -65,6 +66,9 @@ describe('comptes', () => {
     const photo = (await lea.upload('attachment', 'photo.png', new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).json<{ id: string; url: string }>();
     expect(await lea.status('PATCH', '/profile', { ...change, photoId: photo.id })).toBe(200);
     expect((await lea.state()).profile).toMatchObject({ ...change, photoUrl: photo.url });
+    const admin = await server.login(ADMIN.email, ADMIN.password);
+    const listed = (await admin.call('GET', '/admin/users?page=1')).json<Page<AdminUserRow>>().items;
+    expect(listed.map((u) => [u.name, u.photoUrl])).toEqual(expect.arrayContaining([['Lea Manga', photo.url], ['Sarah Nkoa', null]]));
     const pdf = (await lea.upload('attachment', 'cours.pdf')).json<{ id: string }>();
     expect(await lea.status('PATCH', '/profile', { photoId: pdf.id })).toBe(400);
   });

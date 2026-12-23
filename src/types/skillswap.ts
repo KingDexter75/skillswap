@@ -166,6 +166,7 @@ export interface AdminUserRow {
   id: string;
   name: string;
   initials: string;
+  photoUrl: string | null;
   email: string;
   university: string;
   status: 'Actif' | 'Suspendu';

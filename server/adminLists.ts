@@ -12,7 +12,7 @@ export const pageOf = async <T>(db: Db, sql: string, params: unknown[], page: nu
 
 export const usersPage = (db: Db, q: string, status: string, page: number) =>
   pageOf<AdminUserRow>(db, `
-    SELECT u.id, u.full_name AS name, u.initials, u.email, u.university, u.status, to_char(u.joined_at, 'YYYY-MM-DD') AS "joinedAt", count(*) OVER ()::int AS total,
+    SELECT u.id, u.full_name AS name, u.initials, '/api/files/' || u.photo_id AS "photoUrl", u.email, u.university, u.status, to_char(u.joined_at, 'YYYY-MM-DD') AS "joinedAt", count(*) OVER ()::int AS total,
       (SELECT count(*)::int FROM tutoring_sessions s WHERE s.status = 'completed' AND (s.tutor_id = u.id OR s.learner_id = u.id)) AS sessions
     FROM users u WHERE u.role = 'student' AND ($2 = '' OR u.status = $2) AND strpos(lower(concat_ws(' ', u.full_name, u.email, u.university)), lower($1)) > 0
     ORDER BY u.joined_at DESC, u.id`, [q.trim(), status], page);

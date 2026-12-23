@@ -63,7 +63,7 @@ export const AdminUsersPage = () => {
                   <tr key={u.id} className="hover:bg-base-200/60">
                     <td>
                       <div className="flex items-center gap-3">
-                        <Avatar initials={u.initials} size="sm" />
+                        <Avatar initials={u.initials} src={u.photoUrl ?? undefined} size="sm" />
                         <div className="min-w-0">
                           <p className="font-semibold text-ink-900">{u.name}</p>
                           <p className="truncate text-xs text-slate-500">{u.email}</p>
