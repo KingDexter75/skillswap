@@ -1,5 +1,6 @@
 import { adminReports, adminStats, conversations, courses, currentStudent, demoProfile, initialLedger, institutions, leaderboardSeed, ME, notifications, peers, resources, sessions, TOPICS, tutoringOffers } from '@/data/mockData';
-import { grantWelcome } from '@/domain/rewards';
+import { courseSeconds } from '@/domain/courses';
+import { buyCourse, grantWelcome } from '@/domain/rewards';
 import { DEFAULT_WEIGHTS } from '@/domain/matching';
 import type { AppState } from '@/context/reducer';
 
@@ -11,6 +12,12 @@ export const demoState: AppState = {
   votes: {},
   progress: { 'maths-edo': { completed: ['maths-edo-1', 'maths-edo-2'], positions: { 'maths-edo-3': 42 }, lastLessonId: 'maths-edo-3' } },
 };
+
+const python = courses.find((c) => c.id === 'py-101')!;
+const sale = buyCourse(initialLedger, { ...python, seconds: courseSeconds(python) }, ME, '2026-12-22');
+
+/** Le compte de démonstration a acheté la formation Python. */
+export const boughtState: AppState = { ...demoState, ledger: sale.ok ? sale.ledger : [] };
 
 const welcome = grantWelcome([], ME, '2026-12-22');
 

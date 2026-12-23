@@ -71,6 +71,7 @@ export const reducer = (state: AppState, action: Action): AppState => {
     case 'resource/review':
     case 'resource/withdraw':
     case 'resource/buy':
+    case 'course/buy':
     case 'lesson/viewed':
       return rewardsReducer(state, action);
     case 'resource/download':

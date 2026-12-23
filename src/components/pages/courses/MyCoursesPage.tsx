@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { GraduationCap, Plus } from 'lucide-react';
 import type { Navigate } from '@/hooks/useHashRoute';
 import { ME } from '@/lib/me';
+import { hasBought, ownsCourse } from '@/domain/rewards';
 import { useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Tabs } from '@/components/ui/Tabs';
@@ -12,10 +13,10 @@ import { CourseCard } from './CourseCard';
 type Tab = 'learning' | 'published';
 
 export const MyCoursesPage = ({ navigate }: { navigate: Navigate }) => {
-  const { courses, progress } = useAppData();
+  const { courses, progress, ledger } = useAppData();
   const [tab, setTab] = useState<Tab>('learning');
   const lists: Record<Tab, typeof courses> = {
-    learning: courses.filter((c) => progress[c.id]),
+    learning: courses.filter((c) => progress[c.id] || hasBought(ledger, c.id, ME)),
     published: courses.filter((c) => c.authorId === ME),
   };
   const list = lists[tab];
@@ -38,7 +39,7 @@ export const MyCoursesPage = ({ navigate }: { navigate: Navigate }) => {
           />
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {shown.map((c) => <CourseCard key={c.id} course={c} onOpen={() => navigate('courses', progress[c.id] ? `${c.id}/learn` : c.id)} />)}
+            {shown.map((c) => <CourseCard key={c.id} course={c} onOpen={() => navigate('courses', progress[c.id] && ownsCourse(ledger, c, ME) ? `${c.id}/learn` : c.id)} />)}
           </div>
         )}
         <Pager {...pager} />

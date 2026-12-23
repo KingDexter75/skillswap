@@ -14,4 +14,14 @@ describe('MatchingPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Réinitialiser/ }));
     expect(await screen.findAllByRole('button', { name: 'Demander un échange' })).toHaveLength(4);
   });
+
+  it('la case ajoute les étudiants sans matching, soumis aux mêmes filtres, à qui on peut écrire', async () => {
+    renderWithProviders(<MatchingPage />);
+    expect(screen.queryByRole('link', { name: 'Écrire à Paul N.' })).toBeNull();
+    fireEvent.click(screen.getByLabelText('Afficher aussi les étudiants sans matching'));
+    expect(screen.getByRole('link', { name: 'Écrire à Paul N.' })).toHaveAttribute('href', '#/messages/stu-005');
+    expect(screen.queryByRole('link', { name: 'Écrire à Marie T.' })).toBeNull();
+    fireEvent.change(screen.getByLabelText('Rechercher un partenaire'), { target: { value: 'marie' } });
+    expect(await screen.findByText('Étudiants sans matching (0)')).toBeInTheDocument();
+  });
 });

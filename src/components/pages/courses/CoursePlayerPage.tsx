@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
 import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Download, PartyPopper } from 'lucide-react';
+import type { Lesson } from '@/types/courses';
 import type { Navigate } from '@/hooks/useHashRoute';
 import { lessonsOf, nextLesson, progressPercent, resumeLesson } from '@/domain/courses';
 import { useAppData } from '@/context/AppData';
-import { rewardView } from '@/domain/rewards';
+import { ownsCourse, rewardView } from '@/domain/rewards';
 import { ME } from '@/lib/me';
 import { Tabs } from '@/components/ui/Tabs';
 import { Avatar } from '@/components/ui/Avatar';
@@ -27,8 +28,12 @@ export const CoursePlayerPage = ({ courseId, navigate }: { courseId: string; nav
   if (!course) return <p className="card-surface p-6 text-center text-slate-500">Cette formation n'existe pas ou a été retirée.</p>;
 
   const all = lessonsOf(course);
-  const index = all.findIndex((l) => l.id === activeId);
-  const lesson = all[index] ?? all[0]!;
+  const owned = ownsCourse(ledger, course, ME);
+  const locked = (l: Lesson | undefined) => !owned && !l?.preview;
+  const lesson = all.find((l) => l.id === activeId && !locked(l)) ?? all.find((l) => !locked(l));
+  const buy = <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('courses', course.id)}>Voir le prix et acheter</button>;
+  if (!lesson) return <div className="card-surface grid justify-items-center gap-3 p-6 text-center text-slate-600">Achetez cette formation pour voir ses vidéos.{buy}</div>;
+  const index = all.indexOf(lesson);
   const percent = progressPercent(course, p);
   const finished = percent === 100;
   const select = (id: string, play = true) => {
@@ -38,7 +43,7 @@ export const CoursePlayerPage = ({ courseId, navigate }: { courseId: string; nav
   const complete = () => {
     void dispatch({ type: 'lesson/complete', courseId, lessonId: lesson.id });
     const next = nextLesson(course, lesson.id);
-    if (next) select(next.id);
+    if (next && !locked(next)) select(next.id);
   };
 
   return (
@@ -51,6 +56,7 @@ export const CoursePlayerPage = ({ courseId, navigate }: { courseId: string; nav
         </div>
       </div>
 
+      {!owned && <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50 p-3 text-sm text-brand-800">Vous regardez les aperçus gratuits de cette formation.{buy}</div>}
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="min-w-0">
           <div className="overflow-hidden rounded-xl bg-black shadow-lift">
@@ -92,7 +98,7 @@ export const CoursePlayerPage = ({ courseId, navigate }: { courseId: string; nav
               <h1 className="text-xl font-extrabold text-ink-900">{lesson.title}</h1>
             </div>
             <div className="flex gap-2">
-              <button type="button" className="btn btn-outline btn-sm border-base-300" disabled={index <= 0} onClick={() => select(all[index - 1]!.id)}><ChevronLeft className="size-4" aria-hidden="true" /> Précédente</button>
+              <button type="button" className="btn btn-outline btn-sm border-base-300" disabled={index <= 0 || locked(all[index - 1])} onClick={() => select(all[index - 1]!.id)}><ChevronLeft className="size-4" aria-hidden="true" /> Précédente</button>
               <button type="button" className="btn btn-primary btn-sm" onClick={complete}>
                 {p?.completed.includes(lesson.id) ? 'Leçon suivante' : 'Marquer comme terminée'} <ChevronRight className="size-4" aria-hidden="true" />
               </button>
@@ -133,7 +139,7 @@ export const CoursePlayerPage = ({ courseId, navigate }: { courseId: string; nav
         </div>
         <aside aria-label="Programme du cours" className="xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto">
           <h2 className="mb-3 font-bold text-ink-900">Programme</h2>
-          <Curriculum course={course} completed={p?.completed} activeId={lesson.id} onSelect={(id) => select(id)} />
+          <Curriculum course={course} completed={p?.completed} activeId={lesson.id} locked={locked} onSelect={(id) => select(id)} />
         </aside>
       </div>
     </>

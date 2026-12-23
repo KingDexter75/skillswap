@@ -45,6 +45,13 @@ const READERS: Record<string, (data: Buffer) => string | Promise<string>> = {
 export const textOf = async (data: Buffer, extension: string): Promise<string> =>
   Promise.resolve(data).then(READERS[extension] ?? (() => '')).catch(() => '');
 
+// Assez pour lire un document, sans envoyer un roman au navigateur.
+const PREVIEW_CHARS = 100_000;
+
+/** Une vidéo ou une image n'est pas même ouverte : elle peut peser 500 Mo. */
+export const previewText = async (path: string, extension: string): Promise<string> =>
+  extension in READERS ? (await textOf(await readFile(path), extension)).trim().slice(0, PREVIEW_CHARS) : '';
+
 export const printsOf = (text: string): number[] => {
   const words = text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
   const prints = new Set<number>();

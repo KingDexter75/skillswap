@@ -1,15 +1,14 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { Paperclip, Send, Video } from 'lucide-react';
+import { Paperclip, Send } from 'lucide-react';
 import { uploadFile } from '@/lib/api';
 import type { Attachment } from '@/types/skillswap';
-import { ACCEPTED_ATTACHMENTS, checkAttachment, VISIO_PREFIX } from '@/domain/attachments';
+import { ACCEPTED_ATTACHMENTS, checkAttachment } from '@/domain/attachments';
 
 interface ComposerProps {
-  conversationId: string;
   onSend: (text: string, attachment?: Attachment) => Promise<boolean>;
 }
 
-export const Composer = ({ conversationId, onSend }: ComposerProps) => {
+export const Composer = ({ onSend }: ComposerProps) => {
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
@@ -43,9 +42,6 @@ export const Composer = ({ conversationId, onSend }: ComposerProps) => {
         <input ref={fileRef} type="file" accept={ACCEPTED_ATTACHMENTS} className="hidden" onChange={(e) => void attach(e.target.files?.[0])} aria-label="Joindre un fichier" />
         <button type="button" className="btn btn-ghost btn-square" onClick={() => fileRef.current?.click()} aria-label="Joindre un fichier (PDF, image, document)">
           <Paperclip className="size-4" />
-        </button>
-        <button type="button" className="btn btn-ghost btn-square" onClick={() => void onSend(`${VISIO_PREFIX}${conversationId}`)} aria-label="Partager le lien de visioconférence">
-          <Video className="size-4" />
         </button>
         <input className="input flex-1" placeholder="Écrire un message…" value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Votre message" />
         <button type="submit" className="btn btn-primary btn-square" disabled={!draft.trim()} aria-label="Envoyer">

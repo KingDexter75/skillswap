@@ -5,6 +5,7 @@ import { hasBought, resourcePrice } from '@/domain/rewards';
 import { useAppData } from '@/context/AppData';
 import { useWallet } from '@/hooks/useWallet';
 import { useToast } from '@/components/ui/Toast';
+import { Shortage } from '@/components/ui/Shortage';
 import { cx, decimalFr, integerFr, shortDate } from '@/lib/format';
 
 const FILE_STYLE: Record<ResourceFileType, { icon: typeof FileText; tone: string; label: string }> = {
@@ -42,7 +43,7 @@ const Action = ({ resource: r, downloading, downloaded, onDownload }: Props) => 
         }}>
           <Coins className="size-4" aria-hidden="true" /> Obtenir <span className="sr-only">{r.title}</span> pour {price} SkillCoins
         </button>
-        {short && <span className="text-xs text-error">Solde insuffisant ({available})</span>}
+        {short && <Shortage />}
       </span>
     );
   }

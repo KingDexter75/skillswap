@@ -15,6 +15,7 @@ import { profileRoutes } from './routes/profile';
 import { skillTestRoutes } from './routes/skillTests';
 import { sessionRoutes } from './routes/sessions';
 import { socialRoutes } from './routes/social';
+import { visioRoutes } from './routes/visio';
 import { vitalRoutes } from './routes/vitals';
 import { personalState } from './state';
 
@@ -22,7 +23,7 @@ export interface Options { pool: pg.Pool; filesDir: string; askQuestions?: AskQu
 
 const UNIQUE_VIOLATION = '23505';
 // Ces écritures ne changent pas le catalogue, ou seulement un compteur qui peut attendre 10 s.
-const PRIVATE_WRITES = /^\/api\/(auth\/(log|password)|conversations|files|notifications|lessons\/[^/]+\/(position|completion|view|comments)|comments|vitals|goals)/;
+const PRIVATE_WRITES = /^\/api\/(auth\/(log|password)|conversations|files|notifications|lessons\/[^/]+\/(position|completion|view|comments)|comments|vitals|goals|sessions\/[^/]+\/visio)/;
 
 export const buildApp = async ({ pool, filesDir, askQuestions, secureCookie = false, logger = false }: Options) => {
   const app = Fastify({ logger, trustProxy: true });
@@ -48,7 +49,7 @@ export const buildApp = async ({ pool, filesDir, askQuestions, secureCookie = fa
   app.addHook('onSend', async (request) => { if (request.method !== 'GET' && !PRIVATE_WRITES.test(request.url)) catalog.clear(); });
   authRoutes(context, secureCookie);
   idempotency(context);
-  for (const routes of [adminRoutes, courseRoutes, fileRoutes, libraryRoutes, profileRoutes, sessionRoutes, skillTestRoutes, socialRoutes, vitalRoutes]) routes(context);
+  for (const routes of [adminRoutes, courseRoutes, fileRoutes, libraryRoutes, profileRoutes, sessionRoutes, skillTestRoutes, socialRoutes, visioRoutes, vitalRoutes]) routes(context);
   app.get('/api/health', async () => { await pool.query('SELECT 1'); return { ok: true }; });
   app.get('/api/state', async (request, reply) => sendTagged(request, reply, tag(await personalState(pool, account(request)))));
   app.get('/api/catalog', async (request, reply) => {

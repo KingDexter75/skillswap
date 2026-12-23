@@ -8,14 +8,16 @@ import { coins } from '@/lib/format';
 import { Logo } from '@/components/ui/Logo';
 import { BottomNav } from './BottomNav';
 import { Sidebar } from './Sidebar';
+import { VisioReminder } from './VisioReminder';
 import { NotificationsMenu } from './NotificationsMenu';
 import { HelpModal } from './HelpModal';
+import type { Navigate } from '@/hooks/useHashRoute';
 import { useLockBodyScroll } from '@/hooks/useLockBodyScroll';
 
 interface AppShellProps {
   route: AppRoute;
   role: UserRole;
-  navigate: (route: AppRoute) => void;
+  navigate: Navigate;
   onLogout: () => void;
   children: ReactNode;
 }
@@ -77,7 +79,7 @@ export const AppShell = ({ route, role, navigate, onLogout, children }: AppShell
           <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
             {!admin && (
               <span className="hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700 xl:inline-flex">
-                <Coins className="size-4" aria-hidden="true" /> {coins(wallet.balance)}
+                <Coins className="size-4" aria-hidden="true" /> {coins(wallet.available)}
               </span>
             )}
 
@@ -113,6 +115,7 @@ export const AppShell = ({ route, role, navigate, onLogout, children }: AppShell
         <Sidebar route={route} role={role} go={go} onHelp={() => setHelpOpen(true)} onClose={() => setDrawerOpen(false)} />
       </div>
 
+      {route !== 'visio' && <VisioReminder navigate={navigate} />}
       <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
     </div>
   );

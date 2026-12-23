@@ -1,11 +1,10 @@
-import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BADGE_RULES } from '@/domain/badges';
 import { CRITERIA, validateWeights, type Weights } from '@/domain/matching';
 import { revokePublish } from '@/domain/rewards';
 import { sessionsPage, usersPage } from '../adminLists';
 import { one, rows, transaction, type Db } from '../db';
-import { textOf } from '../duplicates';
+import { previewText } from '../duplicates';
 import { account, body, fail, oneOf, param, text, type Context } from '../http';
 import { notifyUser, payPublication, paySession, record, today } from '../ledger';
 import { lockSession } from '../sessions';
@@ -35,13 +34,10 @@ const withdrawResource = async (db: Db, id: string) => {
   await notifyUser(db, r.authorId, 'credit', 'Ressource retirée', `« ${r.title} » a été retirée par un administrateur. Les SkillCoins de sa publication sont repris.`);
 };
 
-// Assez pour juger un document, sans envoyer un roman au navigateur.
-const PREVIEW_CHARS = 100_000;
-
-const previewText = async ({ pool, filesDir }: Context, id: string): Promise<string> => {
+const resourceText = async ({ pool, filesDir }: Context, id: string): Promise<string> => {
   const r = await one<{ fileId: string | null; type: string }>(pool, 'SELECT file_id AS "fileId", lower(file_type) AS type FROM resources WHERE id = $1', [id]);
   if (!r) throw fail(404, 'Ressource introuvable.');
-  return r.fileId ? (await textOf(await readFile(join(filesDir, r.fileId)), r.type)).trim().slice(0, PREVIEW_CHARS) : '';
+  return r.fileId ? previewText(join(filesDir, r.fileId), r.type) : '';
 };
 
 const setUserStatus = async (db: Db, id: string, status: string) => {
@@ -119,7 +115,7 @@ export const adminRoutes = (context: Context) => {
     return { ok: true };
   });
 
-  app.get('/api/admin/resources/:id/text', async (request) => ({ text: await previewText(context, param(request)) }));
+  app.get('/api/admin/resources/:id/text', async (request) => ({ text: await resourceText(context, param(request)) }));
 
   app.post('/api/admin/resources/:id/withdraw', async (request) => {
     await transaction(pool, (db) => withdrawResource(db, param(request)));

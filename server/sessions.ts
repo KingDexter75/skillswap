@@ -13,8 +13,11 @@ const SELECT = `
 export const sessionsOf = (db: Db, userId: string): Promise<SessionItem[]> =>
   rows(db, `${SELECT} WHERE s.tutor_id = $1 OR s.learner_id = $1 ORDER BY s.date DESC, s.start_time DESC`, [userId]);
 
+export const sessionFor = async (db: Db, id: string, userId: string): Promise<SessionItem | undefined> =>
+  (await rows<SessionItem>(db, `${SELECT} WHERE s.id = $2`, [userId, id]))[0];
+
 // Le verrou évite que deux clics simultanés fassent avancer deux fois la même séance.
 export const lockSession = async (db: Db, id: string, userId: string): Promise<SessionItem | undefined> => {
   await db.query('SELECT 1 FROM tutoring_sessions WHERE id = $1 FOR UPDATE', [id]);
-  return (await rows<SessionItem>(db, `${SELECT} WHERE s.id = $2`, [userId, id]))[0];
+  return sessionFor(db, id, userId);
 };

@@ -3,11 +3,12 @@ import type { CourseSection } from '@/types/courses';
 import type { SkillLevel } from '@/types/skillswap';
 import type { Navigate } from '@/hooks/useHashRoute';
 import { courseSeconds, lessonsOf, validateCourse, validateCourseInfo } from '@/domain/courses';
+import { coursePrice } from '@/domain/rewards';
 import { ME } from '@/lib/me';
 import { uid, useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useToast } from '@/components/ui/Toast';
-import { cx, durationLabel, todayIso } from '@/lib/format';
+import { coins, cx, durationLabel, todayIso } from '@/lib/format';
 import { CurriculumEditor } from './CurriculumEditor';
 import { Curriculum } from './Curriculum';
 import { CoverField } from './CoverField';
@@ -72,7 +73,7 @@ export const CourseNewPage = ({ navigate, courseId }: { navigate: Navigate; cour
         <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
           <div className="card-surface h-fit overflow-hidden">
             <CourseCover course={draft} />
-            <div className="p-4 text-sm text-slate-600">{lessonsOf(draft).length} vidéos · {durationLabel(courseSeconds(draft))}</div>
+            <div className="p-4 text-sm text-slate-600">{lessonsOf(draft).length} vidéos · {durationLabel(courseSeconds(draft))} · prix : {coins(coursePrice(courseSeconds(draft)))}</div>
           </div>
           <Curriculum course={draft} />
         </div>

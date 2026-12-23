@@ -3,6 +3,7 @@ import { ME } from '@/lib/me';
 import { isPaid, sessionCost } from '@/domain/wallet';
 import { Modal } from '@/components/ui/Modal';
 import { Avatar } from '@/components/ui/Avatar';
+import { VisioAccess } from '@/components/ui/VisioAccess';
 import { SubjectIcon } from '@/components/ui/SubjectIcon';
 import { useAppData } from '@/context/AppData';
 import { coins, longDate, statusBadge } from '@/lib/format';
@@ -25,7 +26,7 @@ export const SessionDetailsModal = ({ sessionId, onClose }: { sessionId: string 
   const rows = [
     { icon: CalendarDays, label: 'Date', value: longDate(session.date) },
     { icon: Clock3, label: 'Créneau', value: `${session.startTime} – ${session.endTime} (${session.hours} h)` },
-    { icon: remote ? Video : MapPin, label: remote ? 'Lien de visio' : 'Lieu', value: session.location },
+    { icon: remote ? Video : MapPin, label: remote ? 'Lien de visio' : 'Lieu', value: remote ? <VisioAccess session={session} /> : session.location },
     { icon: Coins, label: 'SkillCoins', value: payment },
   ];
 

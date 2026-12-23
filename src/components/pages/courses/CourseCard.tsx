@@ -4,6 +4,7 @@ import { courseSeconds, lessonsOf, MAX_STARS, progressPercent, starsOf } from '@
 import { useAppData } from '@/context/AppData';
 import { LevelBadge } from '@/components/ui/LevelBadge';
 import { decimalFr, durationLabel, integerFr } from '@/lib/format';
+import { BuyCourse } from './BuyCourse';
 import { CourseCover } from './CourseCover';
 
 export const CourseCard = ({ course, onOpen }: { course: Course; onOpen: () => void }) => {
@@ -32,6 +33,7 @@ export const CourseCard = ({ course, onOpen }: { course: Course; onOpen: () => v
           {started && <span className="text-xs font-semibold text-brand-700">{percent} % terminé</span>}
         </div>
         {started && <progress className="progress progress-primary mt-2 h-1.5 w-full" value={percent} max={100} aria-label={`Progression ${percent} %`} />}
+        <BuyCourse course={course} />
       </div>
     </article>
   );

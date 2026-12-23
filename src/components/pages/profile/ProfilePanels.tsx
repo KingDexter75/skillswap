@@ -36,7 +36,7 @@ export const AboutPanel = () => {
     </section>
     <section className="card-surface p-6">
       <h3 className="font-bold text-ink-900">Portefeuille</h3>
-      <p className="mt-3 text-4xl font-extrabold text-brand-700">{integerFr(wallet.balance)}</p>
+      <p className="mt-3 text-4xl font-extrabold text-brand-700">{integerFr(wallet.available)}</p>
       <p className="text-sm text-slate-500">SkillCoins disponibles</p>
       <div className="mt-5 grid grid-cols-2 gap-3 text-center">
         <div className="rounded-xl bg-emerald-50 p-3"><p className="text-lg font-bold text-emerald-700">{integerFr(wallet.earned)}</p><p className="text-xs text-slate-600">gagnés</p></div>

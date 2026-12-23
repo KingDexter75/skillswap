@@ -3,22 +3,25 @@ import { ArrowLeft, Check, Clock3, Pencil, PlayCircle, Star, Trash2, Users } fro
 import type { Navigate } from '@/hooks/useHashRoute';
 import { ME } from '@/lib/me';
 import { courseSeconds, lessonsOf, MAX_STARS, progressPercent, starsOf } from '@/domain/courses';
+import { ownsCourse } from '@/domain/rewards';
 import { useAppData } from '@/context/AppData';
 import { DeleteCourseModal } from '@/components/modals/DeleteCourseModal';
 import { Avatar } from '@/components/ui/Avatar';
 import { LevelBadge } from '@/components/ui/LevelBadge';
 import { decimalFr, durationLabel, integerFr, shortDate } from '@/lib/format';
+import { BuyCourse } from './BuyCourse';
 import { CourseCover } from './CourseCover';
 import { Curriculum } from './Curriculum';
 
 export const CourseDetailPage = ({ courseId, navigate }: { courseId: string; navigate: Navigate }) => {
-  const { courses, progress } = useAppData();
+  const { courses, progress, ledger } = useAppData();
   const [deleting, setDeleting] = useState(false);
   const course = courses.find((c) => c.id === courseId);
   if (!course) return <p className="card-surface p-6 text-center text-slate-500">Cette formation n'existe pas ou a été retirée.</p>;
   const p = progress[course.id];
   const percent = progressPercent(course, p);
   const stars = starsOf(lessonsOf(course));
+  const owned = ownsCourse(ledger, course, ME);
   const learn = () => navigate('courses', `${course.id}/learn`);
 
   return (
@@ -51,8 +54,13 @@ export const CourseDetailPage = ({ courseId, navigate }: { courseId: string; nav
             <CourseCover course={course} />
             <div className="p-4">
               {p && <><p className="text-sm font-semibold">{percent} % terminé</p><progress className="progress progress-primary mt-1 h-1.5 w-full" value={percent} max={100} aria-label={`Progression ${percent} %`} /></>}
-              <button type="button" className="btn btn-primary mt-3 w-full" onClick={learn}>{p ? 'Reprendre la formation' : 'Commencer la formation'}</button>
-              <p className="mt-2 text-center text-xs text-slate-500">Accès gratuit · l’auteur reçoit 1 SkillCoin par minute à chaque premier visionnage complet</p>
+              {owned ? <button type="button" className="btn btn-primary mt-3 w-full" onClick={learn}>{p ? 'Reprendre la formation' : 'Commencer la formation'}</button> : (
+                <div className="grid gap-2">
+                  <BuyCourse course={course} />
+                  {lessonsOf(course).some((l) => l.preview) && <button type="button" className="btn btn-ghost btn-sm" onClick={learn}>Voir les aperçus gratuits</button>}
+                  <p className="text-xs text-slate-500">1 SkillCoin par minute de vidéo, à payer une seule fois.</p>
+                </div>
+              )}
             </div>
           </div>
         </div>

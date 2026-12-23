@@ -5,7 +5,7 @@ import { useWallet } from './useWallet';
 
 export const useProfileStats = () => {
   const { sessions, reviews } = useAppData();
-  const { balance } = useWallet();
+  const { available: balance } = useWallet();
   const done = sessions.filter((s) => s.status === 'completed');
   return {
     exchanges: done.length,

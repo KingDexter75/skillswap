@@ -70,7 +70,7 @@ export const Sidebar = ({ route, role, go, onHelp, onClose }: SidebarProps) => {
           <p className="flex items-center gap-3 px-3 py-2 text-sm">
             <Coins className="size-5 text-accent" aria-hidden="true" />
             <span className="flex-1">Solde SkillCoins</span>
-            <strong className="text-white">{integerFr(wallet.balance)}</strong>
+            <strong className="text-white">{integerFr(wallet.available)}</strong>
           </p>
         )}
         <button type="button" className={cx(ROW, 'hover:bg-white/10 hover:text-white')} onClick={onHelp}>

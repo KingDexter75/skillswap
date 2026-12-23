@@ -39,6 +39,22 @@ describe('messages et fichiers', () => {
     expect(await reader.status('POST', `/conversations/${conversation}/messages`, { id: id('ms'), text: '  ' })).toBe(400);
   });
 
+  it('donne le texte d’un document partagé aux seuls participants, pour l’aperçu', async () => {
+    const conversation = id('cv');
+    await reader.call('POST', '/conversations', { id: conversation, partnerId: (await author.state()).userId });
+    const { conversations } = await reader.state();
+    const share = async (name: string, content?: string) => {
+      const file = (await reader.upload('attachment', name, content)).json<{ id: string }>();
+      await reader.call('POST', `/conversations/${conversations[0]!.id}/messages`, { id: id('ms'), text: '', fileId: file.id });
+      return `/files/${file.id}/text`;
+    };
+    const notes = await share('notes.txt', 'Chapitre premier');
+    expect((await author.call('GET', notes)).json()).toEqual({ text: 'Chapitre premier' });
+    expect(await other.status('GET', notes)).toBe(404);
+    expect(await server.client().status('GET', notes)).toBe(401);
+    expect((await author.call('GET', await share('photo.webp'))).json()).toEqual({ text: '' });
+  });
+
   it('refuse les formats interdits', async () => {
     expect((await reader.upload('attachment', 'virus.exe')).statusCode).toBe(400);
     expect((await reader.upload('video', 'cours.avi')).statusCode).toBe(400);

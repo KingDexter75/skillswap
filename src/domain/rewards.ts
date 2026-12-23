@@ -9,7 +9,10 @@ export const FULL_VIEW_RATIO = 0.9;
 
 export const publishReward = (pages: number): number => Math.min(POINTS_PER_PAGE * Math.max(0, Math.floor(pages)), MAX_PUBLISH_POINTS);
 export const resourcePrice = (pages: number): number => Math.min(Math.max(1, Math.floor(pages)), MAX_RESOURCE_PRICE);
-export const viewReward = (seconds: number): number => Math.max(1, Math.floor(seconds / 60));
+const perMinute = (seconds: number): number => Math.max(1, Math.floor(seconds / 60));
+export const viewReward = perMinute;
+/** Prix d'une formation, selon la durée totale de ses vidéos. */
+export const coursePrice = perMinute;
 export const isFullView = (played: number, duration: number): boolean => duration > 0 && played >= FULL_VIEW_RATIO * duration;
 
 const fail = (error: string): SettleResult => ({ ok: false, error });
@@ -28,15 +31,22 @@ export const revokePublish = (ledger: Ledger, r: { id: string; authorId: string;
   return paid ? post(ledger, `withdraw:${r.id}`, 'withdraw', date, [{ account: r.authorId, amount: -paid.amount, label: `Ressource retirée : ${r.title}` }]) : { ok: true, ledger };
 };
 
-export const buyResource = (ledger: Ledger, r: { id: string; authorId: string; title: string; pages: number }, buyer: string, date: string): SettleResult => {
-  if (buyer === r.authorId) return fail('Vous êtes l’auteur de cette ressource.');
-  const price = resourcePrice(r.pages);
+interface Item { id: string; authorId: string; title: string }
+
+const purchase = (ledger: Ledger, item: Item, name: 'Ressource' | 'Formation', price: number, buyer: string, date: string): SettleResult => {
+  if (buyer === item.authorId) return fail(`Vous êtes l’auteur de cette ${name.toLowerCase()}.`);
   if (balance(ledger, buyer) < price) return fail(`Solde insuffisant : ${price} SkillCoins nécessaires.`);
-  return post(ledger, `purchase:${r.id}:${buyer}`, 'purchase', date, [
-    { account: buyer, amount: -price, label: `Ressource obtenue : ${r.title}` },
-    { account: r.authorId, amount: price, label: `Ressource vendue : ${r.title}` },
+  return post(ledger, `purchase:${item.id}:${buyer}`, 'purchase', date, [
+    { account: buyer, amount: -price, label: `${name} obtenue : ${item.title}` },
+    { account: item.authorId, amount: price, label: `${name} vendue : ${item.title}` },
   ]);
 };
+
+export const buyResource = (ledger: Ledger, r: Item & { pages: number }, buyer: string, date: string): SettleResult =>
+  purchase(ledger, r, 'Ressource', resourcePrice(r.pages), buyer, date);
+
+export const buyCourse = (ledger: Ledger, c: Item & { seconds: number }, buyer: string, date: string): SettleResult =>
+  purchase(ledger, c, 'Formation', coursePrice(c.seconds), buyer, date);
 
 export const rewardView = (
   ledger: Ledger, lesson: { id: string; title: string; seconds: number }, authorId: string, viewer: string, played: number, date: string,
@@ -46,4 +56,6 @@ export const rewardView = (
   return post(ledger, `view:${lesson.id}:${viewer}`, 'view', date, [{ account: authorId, amount: viewReward(lesson.seconds), label: `Vidéo regardée : ${lesson.title}` }]);
 };
 
-export const hasBought = (ledger: Ledger, resourceId: string, buyer: string): boolean => ledger.some((t) => t.ref === `purchase:${resourceId}:${buyer}`);
+export const hasBought = (ledger: Ledger, itemId: string, buyer: string): boolean => ledger.some((t) => t.ref === `purchase:${itemId}:${buyer}`);
+
+export const ownsCourse = (ledger: Ledger, c: { id: string; authorId: string }, who: string): boolean => c.authorId === who || hasBought(ledger, c.id, who);
