@@ -19,7 +19,7 @@ export interface Options { pool: pg.Pool; filesDir: string; secureCookie?: boole
 
 const UNIQUE_VIOLATION = '23505';
 // Ces écritures ne changent pas le catalogue, ou seulement un compteur qui peut attendre 10 s.
-const PRIVATE_WRITES = /^\/api\/(auth\/log|conversations|files|notifications|lessons|vitals|goals)/;
+const PRIVATE_WRITES = /^\/api\/(auth\/(log|password)|conversations|files|notifications|lessons|vitals|goals)/;
 
 export const buildApp = async ({ pool, filesDir, secureCookie = false, logger = false }: Options) => {
   const app = Fastify({ logger, trustProxy: true });

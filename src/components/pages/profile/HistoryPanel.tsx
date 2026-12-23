@@ -3,11 +3,13 @@ import { ME } from '@/lib/me';
 import { sessionCost } from '@/domain/wallet';
 import { useProfileStats } from '@/hooks/useProfileStats';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Pager, usePager } from '@/components/ui/Pager';
 import { SubjectIcon } from '@/components/ui/SubjectIcon';
 import { coins, cx, decimalFr, shortDate } from '@/lib/format';
 
 export const HistoryPanel = () => {
   const { history, hoursTaught, hoursLearned } = useProfileStats();
+  const { shown, ...pager } = usePager(history, 10);
   if (history.length === 0) return <EmptyState icon={History} title="Aucun échange terminé" description="Vos séances terminées apparaîtront ici." />;
   return (
     <section className="card-surface overflow-hidden" aria-labelledby="history-title">
@@ -16,7 +18,7 @@ export const HistoryPanel = () => {
         <p className="text-sm text-slate-500">{decimalFr(hoursTaught, 1)} h enseignées · {decimalFr(hoursLearned, 1)} h apprises</p>
       </div>
       <ul className="divide-y divide-base-300">
-        {history.map((s) => {
+        {shown.map((s) => {
           const taught = s.tutorId === ME;
           return (
             <li key={s.id} className="flex items-center gap-3 px-5 py-3">
@@ -30,6 +32,7 @@ export const HistoryPanel = () => {
           );
         })}
       </ul>
+      <Pager {...pager} />
     </section>
   );
 };

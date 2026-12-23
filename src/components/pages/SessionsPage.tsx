@@ -5,6 +5,7 @@ import { ME } from '@/lib/me';
 import { useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Tabs } from '@/components/ui/Tabs';
+import { Pager, usePager } from '@/components/ui/Pager';
 import { SessionCard } from '@/components/ui/SessionCard';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SessionDetailsModal } from '@/components/modals/SessionDetailsModal';
@@ -30,6 +31,7 @@ export const SessionsPage = () => {
   const [planOpen, setPlanOpen] = useState(false);
   const current = TABS.find((t) => t.id === tab)!;
   const list = sessions.filter(current.filter).sort((a, b) => b.date.localeCompare(a.date));
+  const { shown, ...pager } = usePager(list, 10, tab);
 
   return (
     <>
@@ -52,7 +54,8 @@ export const SessionsPage = () => {
           <EmptyState icon={CalendarX2} title={current.empty} description="Les séances apparaissent ici selon leur statut." />
         ) : (
           <div className="space-y-3">
-            {list.map((s) => <SessionCard key={s.id} session={s} onDetails={(x) => setSelected(x.id)} />)}
+            {shown.map((s) => <SessionCard key={s.id} session={s} onDetails={(x) => setSelected(x.id)} />)}
+            <Pager {...pager} />
           </div>
         )}
       </div>

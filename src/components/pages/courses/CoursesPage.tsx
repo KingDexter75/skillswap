@@ -3,7 +3,7 @@ import { Plus, Search, SearchX } from 'lucide-react';
 import type { Navigate } from '@/hooks/useHashRoute';
 import { useAppData } from '@/context/AppData';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { ShowMore, useShown } from '@/components/ui/ShowMore';
+import { Pager, usePager } from '@/components/ui/Pager';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { cx } from '@/lib/format';
 import { CourseCard } from './CourseCard';
@@ -19,7 +19,7 @@ export const CoursesPage = ({ navigate }: { navigate: Navigate }) => {
   const list = courses.filter(
     (c) => (!q || `${c.title} ${c.subtitle} ${c.authorName}`.toLowerCase().includes(q)) && (!topic || c.topic === topic) && (!level || c.level === level),
   );
-  const { shown, ...remaining } = useShown(list);
+  const { shown, ...pager } = usePager(list, 9, [q, topic, level].join('|'));
   const used = topics.filter((t) => courses.some((c) => c.topic === t.id));
   const sel = (active: boolean) => cx('select select-sm w-full sm:w-48', active && 'border-brand-600 bg-brand-50 font-semibold text-brand-700');
 
@@ -57,7 +57,7 @@ export const CoursesPage = ({ navigate }: { navigate: Navigate }) => {
           {shown.map((c) => <CourseCard key={c.id} course={c} onOpen={() => navigate('courses', c.id)} />)}
         </div>
       )}
-      <ShowMore {...remaining} />
+      <Pager {...pager} />
     </>
   );
 };

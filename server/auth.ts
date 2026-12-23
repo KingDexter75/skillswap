@@ -6,7 +6,7 @@ import { toProfile, validateAccount, validateProfile, type AccountForm, type Pro
 import { grantWelcome } from '@/domain/rewards';
 import type { Institution } from '@/types/admin';
 import { one, rows, transaction, type Db } from './db';
-import { body, fail, text, type Account, type Context } from './http';
+import { account, body, fail, text, type Account, type Context } from './http';
 import { record, today } from './ledger';
 
 const COOKIE = 'skillswap_session';
@@ -79,6 +79,19 @@ export const authRoutes = ({ app, pool }: Context, secureCookie: boolean) => {
     if (!user || !valid) throw fail(401, 'Email ou mot de passe incorrect.');
     if (user.status !== 'Actif') throw fail(403, 'Ce compte est suspendu. Contactez un administrateur.');
     await openSession(pool, reply, user.id, secureCookie);
+    return { ok: true };
+  });
+
+  app.put<{ Body: { current: string; password: string } }>('/api/auth/password', body({ current: text(200), password: text(200, 8) }), async (request) => {
+    const { id } = account(request);
+    const user = await one<{ hash: string }>(pool, 'SELECT password_hash AS hash FROM users WHERE id = $1', [id]);
+    if (!user || !(await checkPassword(request.body.current, user.hash))) throw fail(403, 'Le mot de passe actuel est incorrect.');
+    const hash = await hashPassword(request.body.password);
+    await transaction(pool, async (db) => {
+      await db.query('UPDATE users SET password_hash = $2 WHERE id = $1', [id, hash]);
+      // Un appareil perdu ou un intrus déjà connecté doit perdre l'accès.
+      await db.query('DELETE FROM auth_sessions WHERE user_id = $1 AND token_hash <> $2', [id, digest(request.cookies[COOKIE] ?? '')]);
+    });
     return { ok: true };
   });
 

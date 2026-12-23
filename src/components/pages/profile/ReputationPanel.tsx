@@ -2,12 +2,14 @@ import { MessageSquareQuote } from 'lucide-react';
 import { averageByCriterion, overallRating, RATING_CRITERIA, reviewScore } from '@/domain/rating';
 import { useAppData } from '@/context/AppData';
 import { Avatar } from '@/components/ui/Avatar';
+import { Pager, usePager } from '@/components/ui/Pager';
 import { StarRating } from '@/components/ui/StarRating';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { decimalFr, shortDate } from '@/lib/format';
 
 export const ReputationPanel = () => {
   const { reviews } = useAppData();
+  const { shown, ...pager } = usePager(reviews, 5);
   if (reviews.length === 0) {
     return <EmptyState icon={MessageSquareQuote} title="Aucune évaluation" description="Après chaque séance terminée, vos partenaires pourront vous évaluer." />;
   }
@@ -31,7 +33,7 @@ export const ReputationPanel = () => {
         </ul>
       </section>
       <div className="space-y-3 lg:col-span-2">
-        {reviews.map((r) => (
+        {shown.map((r) => (
           <article key={r.id} className="card-surface p-5">
             <div className="flex items-center gap-3">
               <Avatar initials={r.authorInitials} size="sm" />
@@ -44,6 +46,7 @@ export const ReputationPanel = () => {
             <p className="mt-3 text-sm leading-relaxed text-slate-600">{r.comment}</p>
           </article>
         ))}
+        <Pager {...pager} />
       </div>
     </div>
   );

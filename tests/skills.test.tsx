@@ -36,6 +36,9 @@ describe('gestion des compétences', () => {
     expect(screen.getByText(/5 ans d'expérience/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Supprimer SQL avancé' }));
+    // Rien n'est supprimé avant la confirmation.
+    expect(screen.getByRole('button', { name: 'Modifier SQL avancé' })).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Supprimer' }));
     expect(screen.queryByText('SQL avancé')).not.toBeInTheDocument();
   });
 

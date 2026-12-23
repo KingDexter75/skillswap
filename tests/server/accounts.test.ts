@@ -46,6 +46,29 @@ describe('comptes', () => {
     for (const { hash } of rows as { hash: string }[]) expect(hash).not.toContain(PASSWORD);
   });
 
+  it('mot de passe : l’actuel est exigé, les autres appareils sont déconnectés', async () => {
+    const [phone, laptop] = [await server.register('Paul Ewane'), await server.login('paul.ewane@univ-test.cm', PASSWORD)];
+    const change = (current: string, password: string) => laptop.status('PUT', '/auth/password', { current, password });
+    expect(await change('mauvais-mdp', 'nouveau-mdp-1')).toBe(403);
+    expect(await change(PASSWORD, 'court')).toBe(400);
+    expect(await server.client().status('PUT', '/auth/password', { current: PASSWORD, password: 'nouveau-mdp-1' })).toBe(401);
+    expect(await phone.status('GET', '/state')).toBe(200);
+    expect(await change(PASSWORD, 'nouveau-mdp-1')).toBe(200);
+    expect([await laptop.status('GET', '/state'), await phone.status('GET', '/state')]).toEqual([200, 401]);
+    const signIn = (password: string) => server.client().status('POST', '/auth/login', { email: 'paul.ewane@univ-test.cm', password });
+    expect([await signIn(PASSWORD), await signIn('nouveau-mdp-1')]).toEqual([401, 200]);
+  });
+
+  it('profil : champs et photo enregistrés, une photo qui n’est pas une image est refusée', async () => {
+    const lea = await server.register('Lea Manga');
+    const change = { faculty: 'Droit', field: 'Droit privé', level: 'Master 1', city: 'Yaoundé', bio: 'Bonjour' };
+    const photo = (await lea.upload('attachment', 'photo.png', new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).json<{ id: string; url: string }>();
+    expect(await lea.status('PATCH', '/profile', { ...change, photoId: photo.id })).toBe(200);
+    expect((await lea.state()).profile).toMatchObject({ ...change, photoUrl: photo.url });
+    const pdf = (await lea.upload('attachment', 'cours.pdf')).json<{ id: string }>();
+    expect(await lea.status('PATCH', '/profile', { photoId: pdf.id })).toBe(400);
+  });
+
   it('un compte suspendu est déconnecté et ne peut plus se connecter', async () => {
     const admin = await server.login(ADMIN.email, ADMIN.password);
     const luc = await server.login('luc.mbida@univ-test.cm', PASSWORD);

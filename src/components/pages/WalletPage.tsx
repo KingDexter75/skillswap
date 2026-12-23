@@ -4,7 +4,7 @@ import { COINS_PER_HOUR, type TransactionKind } from '@/domain/wallet';
 import { useWallet } from '@/hooks/useWallet';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { KpiCard } from '@/components/ui/KpiCard';
-import { ShowMore, useShown } from '@/components/ui/ShowMore';
+import { Pager, usePager } from '@/components/ui/Pager';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { coins, cx, integerFr, shortDate } from '@/lib/format';
 
@@ -19,7 +19,7 @@ const SOURCE: Record<TransactionKind, string> = { session: 'Séance', welcome: '
 
 export const WalletPage = () => {
   const { balance, earned, spent, history } = useWallet();
-  const { shown, ...remaining } = useShown([...history].sort((a, b) => b.date.localeCompare(a.date)));
+  const { shown, ...pager } = usePager([...history].sort((a, b) => b.date.localeCompare(a.date)), 10);
   return (
     <>
       <PageHeader title="Portefeuille SkillCoins" subtitle={`1 heure enseignée = ${COINS_PER_HOUR} SkillCoins gagnés, 1 heure apprise = ${COINS_PER_HOUR} SkillCoins dépensés.`} />
@@ -73,7 +73,7 @@ export const WalletPage = () => {
             </table>
           </div>
         )}
-        <ShowMore {...remaining} />
+        <Pager {...pager} />
       </section>
     </>
   );

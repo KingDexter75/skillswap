@@ -1,4 +1,4 @@
-import { BadgeCheck, Building2, GraduationCap, MapPin, Pencil, Star } from 'lucide-react';
+import { BadgeCheck, Building2, GraduationCap, KeyRound, MapPin, Pencil, Star } from 'lucide-react';
 import { ME } from '@/lib/me';
 import { useAppData } from '@/context/AppData';
 import { isInstitutionVerified } from '@/domain/institutions';
@@ -6,7 +6,7 @@ import { useProfileStats } from '@/hooks/useProfileStats';
 import { Avatar } from '@/components/ui/Avatar';
 import { decimalFr, integerFr } from '@/lib/format';
 
-export const ProfileHeader = ({ onEdit }: { onEdit: () => void }) => {
+export const ProfileHeader = ({ onEdit, onPassword }: { onEdit: () => void; onPassword: () => void }) => {
   const { profile, courses, institutions } = useAppData();
   const stats = useProfileStats();
   const counters = [
@@ -52,6 +52,9 @@ export const ProfileHeader = ({ onEdit }: { onEdit: () => void }) => {
           </div>
           <button type="button" className="btn btn-outline btn-sm border-base-300" onClick={onEdit}>
             <Pencil className="size-4" aria-hidden="true" /> Modifier le profil
+          </button>
+          <button type="button" className="btn btn-outline btn-sm border-base-300" onClick={onPassword}>
+            <KeyRound className="size-4" aria-hidden="true" /> Changer le mot de passe
           </button>
         </div>
       </div>

@@ -9,13 +9,16 @@ const UNIV_EMAIL_RE = /^[^\s@]+@[a-z0-9-]*univ[a-z0-9.-]*\.[a-z]{2,}$/i;
 export const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 export const LEVELS = ['Licence 1', 'Licence 2', 'Licence 3', 'Master 1', 'Master 2', 'Doctorat'] as const;
 
+export const validatePassword = (password: string, confirm: string): Errors<Pick<AccountForm, 'password' | 'confirm'>> => ({
+  ...(password.length < 8 && { password: 'Au moins 8 caractères requis.' }),
+  ...((confirm !== password || !confirm) && { confirm: 'Les mots de passe ne correspondent pas.' }),
+});
+
 export const validateAccount = (f: AccountForm): Errors<AccountForm> => {
   const e: Errors<AccountForm> = {};
   if (f.fullName.trim().split(/\s+/).length < 2) e.fullName = 'Indiquez votre prénom et votre nom.';
   if (!UNIV_EMAIL_RE.test(f.email.trim())) e.email = 'Utilisez votre email universitaire (ex. nom@univ-xxx.cm).';
-  if (f.password.length < 8) e.password = 'Au moins 8 caractères requis.';
-  if (f.confirm !== f.password || f.confirm === '') e.confirm = 'Les mots de passe ne correspondent pas.';
-  return e;
+  return { ...e, ...validatePassword(f.password, f.confirm) };
 };
 
 export const validateProfile = (f: ProfileForm, photo?: { type: string; size: number }): Errors<ProfileForm> => {

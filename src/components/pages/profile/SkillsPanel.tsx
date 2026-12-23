@@ -7,6 +7,7 @@ import { LevelBadge } from '@/components/ui/LevelBadge';
 import { SubjectIcon } from '@/components/ui/SubjectIcon';
 import { ValidationBadge } from '@/components/ui/ValidationBadge';
 import { useToast } from '@/components/ui/Toast';
+import { DeleteSkillModal } from '@/components/modals/DeleteSkillModal';
 import { SkillModal } from '@/components/modals/SkillModal';
 import { SkillTestModal } from '@/components/modals/SkillTestModal';
 
@@ -20,9 +21,10 @@ interface RowProps {
   list: SkillList;
   onEdit: () => void;
   onTest: () => void;
+  onDelete: () => void;
 }
 
-const SkillRow = ({ skill, list, onEdit, onTest }: RowProps) => {
+const SkillRow = ({ skill, list, onEdit, onTest, onDelete }: RowProps) => {
   const { dispatch } = useAppData();
   const { notify } = useToast();
   const teach = list === 'offers';
@@ -39,7 +41,7 @@ const SkillRow = ({ skill, list, onEdit, onTest }: RowProps) => {
       </p>
       <div className="mt-2 flex flex-wrap gap-1">
         <button type="button" className="btn btn-ghost btn-xs" onClick={onEdit} aria-label={`Modifier ${skill.name}`}><Pencil className="size-3.5" aria-hidden="true" /> Modifier</button>
-        <button type="button" className="btn btn-ghost btn-xs text-error" onClick={() => dispatch({ type: 'skill/remove', list, id: skill.id })} aria-label={`Supprimer ${skill.name}`}>
+        <button type="button" className="btn btn-ghost btn-xs text-error" onClick={onDelete} aria-label={`Supprimer ${skill.name}`}>
           <Trash2 className="size-3.5" aria-hidden="true" /> Supprimer
         </button>
         {teach && skill.validation === 'declared' && (
@@ -65,6 +67,7 @@ const SkillRow = ({ skill, list, onEdit, onTest }: RowProps) => {
 export const SkillsPanel = () => {
   const data = useAppData();
   const [editing, setEditing] = useState<{ list: SkillList; skill?: Skill } | null>(null);
+  const [deleting, setDeleting] = useState<{ list: SkillList; skill: Skill } | null>(null);
   const [testing, setTesting] = useState<Skill | null>(null);
 
   return (
@@ -84,12 +87,13 @@ export const SkillsPanel = () => {
             <p className="mt-6 rounded-xl border border-dashed border-base-300 p-6 text-center text-sm text-slate-500">Aucune compétence pour le moment. Cliquez sur + pour en ajouter.</p>
           ) : (
             <ul className="mt-4 space-y-2">
-              {data[list].map((s) => <SkillRow key={s.id} skill={s} list={list} onEdit={() => setEditing({ list, skill: s })} onTest={() => setTesting(s)} />)}
+              {data[list].map((s) => <SkillRow key={s.id} skill={s} list={list} onEdit={() => setEditing({ list, skill: s })} onTest={() => setTesting(s)} onDelete={() => setDeleting({ list, skill: s })} />)}
             </ul>
           )}
         </section>
       ))}
       {editing && <SkillModal list={editing.list} skill={editing.skill} onClose={() => setEditing(null)} />}
+      {deleting && <DeleteSkillModal {...deleting} onClose={() => setDeleting(null)} />}
       {testing && <SkillTestModal skill={testing} onClose={() => setTesting(null)} />}
     </div>
   );
