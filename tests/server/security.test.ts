@@ -114,10 +114,12 @@ describe('longue conversation', () => {
 });
 
 describe('mesures de vitesse', () => {
-  it('sont acceptées sans compte, contrôlées, et résumées pour l’administrateur', async () => {
-    const send = (value: unknown, name = 'LCP') => server.client().status('POST', '/vitals', { route: 'landing', metrics: [{ name, value }] });
+  it('sont acceptées sans compte depuis le site, refusées hors navigateur, contrôlées, et résumées pour l’administrateur', async () => {
+    const send = (value: unknown, name = 'LCP') => server.client().status('POST', '/vitals', { route: 'landing', metrics: [{ name, value }] }, { 'sec-fetch-site': 'same-origin' });
     expect([await send(1000), await send(2000), await send(3000)]).toEqual([200, 200, 200]);
     expect([await send(-1), await send(10, 'AUTRE')]).toEqual([400, 400]);
+    // Sans l'en-tête d'un vrai navigateur, l'écriture anonyme est refusée : un script ne peut pas fausser les mesures.
+    expect(await server.client().status('POST', '/vitals', { route: 'landing', metrics: [{ name: 'LCP', value: 1 }] })).toBe(403);
     expect((await admin.state()).stats!.vitals).toEqual([{ name: 'LCP', p75: 2500, visits: 3 }]);
   });
 });
