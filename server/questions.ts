@@ -16,7 +16,7 @@ interface Draft { prompt: string; correct: string; wrong: string[] }
 const CLAUDE_MS = 75_000;
 const GEMINI_MS = 30_000;
 
-const SYSTEM = `Tu rédiges, en français, le test qui décide si un étudiant est assez compétent pour enseigner une matière à d'autres étudiants.
+const SYSTEM = `Tu rédiges, en français, le test qui décide si un étudiant est assez compétent pour enseigner une matière à d'autres étudiants. Écris les accents directement (é), jamais en code HTML.
 
 Rédige exactement ${QUESTION_COUNT} questions à choix multiples sur la compétence indiquée, au niveau indiqué :
 - Débutant : les notions de base et leur vocabulaire.
@@ -39,8 +39,15 @@ const shuffle = ({ prompt, correct, wrong }: Draft): GradedQuestion => {
   return { prompt, answer, choices: [...wrong.slice(0, answer), correct, ...wrong.slice(answer)] };
 };
 
-// Gemini écrit parfois les accents sous forme de codes HTML (&#233;), que le site afficherait tels quels.
-const decode = (_: string, value: unknown) => (typeof value === 'string' ? value.replace(/&#(\d{2,5});/g, (_code, n: string) => String.fromCodePoint(Number(n))) : value);
+const MARKS: Record<string, string> = { grave: '\u0300', acute: '\u0301', circ: '\u0302', uml: '\u0308', cedil: '\u0327' };
+const SIGNS: Record<string, string> = { oelig: 'œ', OElig: 'Œ', laquo: '«', raquo: '»', rsquo: '’' };
+
+// Gemini écrit parfois les accents en codes HTML (&#233;, &eacute;, voire &eacute sans point-virgule), que le site afficherait tels quels.
+// Les autres codes (&lt;, &nbsp;) restent : ils peuvent être le sujet d'une question sur le HTML.
+const decode = (_: string, value: unknown) => (typeof value !== 'string' ? value : value
+  .replace(/&#(\d{2,5}|x[\da-f]{2,5});/gi, (_code, n: string) => String.fromCodePoint(Number(`0${n}`)))
+  .replace(/&([aceiouyACEIOUY])(grave|acute|circ|uml|cedil);?/g, (_code, letter: string, mark: string) => (letter + MARKS[mark]).normalize('NFC'))
+  .replace(/&(oelig|OElig|laquo|raquo|rsquo);/g, (_code, name: string) => SIGNS[name]!));
 
 /** Le schéma garantit la forme, pas le nombre de questions ni des choix tous différents. */
 export const toQuestions = (json: string): GradedQuestion[] => {
