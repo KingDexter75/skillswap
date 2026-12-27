@@ -14,7 +14,7 @@ export const vitalsOf = (db: Db): Promise<WebVital[]> =>
 export const vitalRoutes = ({ app, pool }: Context) => {
   const metric = { type: 'object', required: ['name', 'value'], properties: { name: oneOf('LCP', 'INP', 'CLS'), value: { type: 'number', minimum: 0, maximum: 600_000 } } };
   app.post<{ Body: { route: string; metrics: { name: string; value: number }[] } }>('/api/vitals', body({ route: text(40), metrics: { type: 'array', minItems: 1, maxItems: 3, items: metric } }), async (request) => {
-    // Mesure anonyme, mais seulement depuis une page du site : un script hors navigateur ne peut pas fausser le tableau de bord.
+    // Écarte les robots simples, pas un script qui imite cet en-tête : ces mesures anonymes restent indicatives.
     if (request.headers['sec-fetch-site'] !== 'same-origin') throw fail(403, 'Demande refusée : elle ne vient pas de SkillSwap.');
     const { route, metrics } = request.body;
     await pool.query('INSERT INTO web_vitals (name, value, route) SELECT name, value, $2 FROM jsonb_to_recordset($1::jsonb) AS x(name text, value real)', [JSON.stringify(metrics), route]);
