@@ -14,7 +14,7 @@ const env = (name: string): string => {
 
 const pool = connect(env('DATABASE_URL'));
 await pool.query(schema);
-await seed(pool, { adminEmail: env('ADMIN_EMAIL'), adminPassword: env('ADMIN_PASSWORD'), demoPassword: process.env.DEMO_PASSWORD });
+await seed(pool, { adminEmail: env('ADMIN_EMAIL'), adminPassword: env('ADMIN_PASSWORD') });
 await fingerprintMissing(pool, env('FILES_DIR'));
 await purge(pool);
 setInterval(() => { purge(pool).catch((error: Error) => console.error('Nettoyage impossible :', error.message)); }, 86_400_000).unref();

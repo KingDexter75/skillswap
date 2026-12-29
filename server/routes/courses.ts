@@ -116,8 +116,7 @@ const communityRoutes = ({ app, pool }: Context) => {
 };
 
 const file = { type: 'object', required: ['id'], properties: { id: text(40) } };
-// Les vidéos de démonstration sont servies par le site ; une nouvelle vidéo vient toujours d'un envoi.
-const src = { type: 'string', pattern: '^/(api/files/[a-f0-9-]{36}|videos/[a-z0-9-]+\\.mp4)$' };
+const src = { type: 'string', pattern: '^/api/files/[a-f0-9-]{36}$' };
 const lesson = { type: 'object', required: ['id', 'title', 'seconds', 'src', 'preview'], properties: { id: text(40), title: text(200), seconds: integer(1, MAX_LESSON_SECONDS), src, preview: { type: 'boolean' }, files: { type: 'array', maxItems: MAX_LESSON_FILES, items: file, default: [] } } };
 const section = { type: 'object', required: ['title', 'lessons'], properties: { title: text(120), lessons: { type: 'array', maxItems: 100, items: lesson } } };
 const course = {

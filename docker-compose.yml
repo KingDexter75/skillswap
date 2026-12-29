@@ -17,7 +17,6 @@ services:
       FILES_DIR: /data/files
       ADMIN_EMAIL: ${ADMIN_EMAIL:?à définir dans .env}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?à définir dans .env}
-      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}

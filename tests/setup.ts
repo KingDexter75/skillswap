@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
-import { ME } from '@/data/mockData';
+import { ME } from './data/mockData';
 import { setMe } from '@/lib/me';
 
 // jsdom n'implémente ni showModal/close de <dialog>, ni URL.createObjectURL.

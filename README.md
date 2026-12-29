@@ -19,8 +19,6 @@ docker compose up -d --build
 | http://localhost:8080 | Le site. L'administrateur se connecte avec `ADMIN_EMAIL` et `ADMIN_PASSWORD`. |
 | http://localhost:5050 | pgAdmin, mêmes identifiants. Le serveur « SkillSwap » y est déjà enregistré. |
 
-Si `DEMO_PASSWORD` est rempli au premier démarrage, des étudiants de démonstration sont créés avec ce mot de passe, par exemple `dexter.dakleu@univ-douala.cm`.
-
 Les tests de compétence sont rédigés par une IA : renseigner `ANTHROPIC_API_KEY` (Claude), `GEMINI_API_KEY` (Gemini) ou les deux dans `.env`, puis relancer. Claude est prioritaire, Gemini prend le relais s'il échoue. Chaque test est décompté sur la clé utilisée.
 
 `docker compose down` arrête tout en gardant les données ; `docker compose down -v` les efface.

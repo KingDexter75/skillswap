@@ -1,4 +1,4 @@
-import { adminReports, adminStats, conversations, courses, currentStudent, demoProfile, initialLedger, institutions, leaderboardSeed, ME, notifications, peers, resources, sessions, TOPICS, tutoringOffers } from '@/data/mockData';
+import { adminReports, adminStats, conversations, courses, currentStudent, demoProfile, initialLedger, institutions, leaderboardSeed, ME, notifications, peers, resources, sessions, TOPICS, tutoringOffers } from './data/mockData';
 import { courseSeconds } from '@/domain/courses';
 import { buyCourse, grantWelcome } from '@/domain/rewards';
 import { DEFAULT_WEIGHTS } from '@/domain/matching';

@@ -4,7 +4,7 @@ import { computeBadges, type ActivityStats } from '@/domain/badges';
 import { rankTutors, weeklyChallenges } from '@/domain/gamification';
 import { successRate, topTopics } from '@/domain/stats';
 import { reducer } from '@/context/reducer';
-import { ME, skill } from '@/data/mockData';
+import { ME, skill } from './data/mockData';
 import { balance } from '@/domain/wallet';
 import { withInstitution } from '@/domain/institutions';
 import { InstitutionsPanel } from '@/components/pages/admin/InstitutionsPanel';

@@ -1,4 +1,4 @@
-import { currentStudent, initialLedger, peers, sessions as current } from '@/data/mockData';
+import { currentStudent, initialLedger, peers, sessions as current } from '../data/mockData';
 import { endTime } from '@/domain/booking';
 import { available, settleSession } from '@/domain/wallet';
 import type { SessionItem, Student } from '@/types/skillswap';

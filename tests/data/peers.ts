@@ -1,5 +1,5 @@
 import type { Student } from '@/types/skillswap';
-import { skill } from './catalog';
+import { skill } from '@/data/catalog';
 
 type PeerBase = Omit<Student, 'reviews' | 'verified' | 'availability'> & Partial<Pick<Student, 'verified' | 'availability'>>;
 

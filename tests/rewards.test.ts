@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buyResource, grantPublish, grantWelcome, publishReward, resourcePrice, revokePublish, rewardView, viewReward } from '@/domain/rewards';
 import { balance, type Ledger, type SettleResult } from '@/domain/wallet';
-import { initialLedger, ME } from '@/data/mockData';
+import { initialLedger, ME } from './data/mockData';
 
 const ok = (r: SettleResult): Ledger => {
   if (!r.ok) throw new Error(r.error);

@@ -2,7 +2,7 @@ export * from './student';
 export * from './offers';
 export * from './sessions';
 export * from './wallet';
-export * from './catalog';
+export * from '@/data/catalog';
 export * from './peers';
 export * from './resources';
 export * from './inbox';

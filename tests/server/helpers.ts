@@ -4,10 +4,11 @@ import { join } from 'node:path';
 import type { AppState } from '@/context/reducer';
 import { mergeState, type Catalog, type Personal } from '@/lib/state';
 import { buildApp } from '../../server/app';
-import { connect } from '../../server/db';
+import { connect, transaction } from '../../server/db';
 import schema from '../../server/schema.sql?raw';
 import type { AskQuestions } from '../../server/questions';
 import { seed } from '../../server/seed';
+import { seedDemo } from './demo';
 
 export const ADMIN = { email: 'admin@univ-test.cm', password: 'admin-test-1' };
 export const PASSWORD = 'motdepasse-test';
@@ -37,7 +38,8 @@ export const start = async (demoPassword?: string, askQuestions?: AskQuestions) 
   const pool = connect(process.env.TEST_DATABASE_URL ?? 'postgres://postgres@127.0.0.1:5433/postgres');
   await pool.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public');
   await pool.query(schema);
-  await seed(pool, { adminEmail: ADMIN.email, adminPassword: ADMIN.password, demoPassword });
+  await seed(pool, { adminEmail: ADMIN.email, adminPassword: ADMIN.password });
+  if (demoPassword) await transaction(pool, (db) => seedDemo(db, demoPassword));
   const filesDir = mkdtempSync(join(tmpdir(), 'skillswap-'));
   const app = await buildApp({ pool, askQuestions, filesDir });
 

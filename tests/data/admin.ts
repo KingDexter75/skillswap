@@ -1,4 +1,3 @@
-import type { Institution } from '@/types/admin';
 import type { AdminStats, ReportItem } from '@/types/skillswap';
 
 export const adminStats: AdminStats = {
@@ -35,16 +34,6 @@ export const adminReports: ReportItem[] = [
   { id: 'rp-1', reason: 'Contenu inapproprié dans une ressource', target: 'Ressource #rs-212', reporter: 'Marie T.', minutesAgo: 95, severity: 'Élevée' },
   { id: 'rp-2', reason: 'Absence non justifiée à une session', target: 'Kevin E.', reporter: 'Paul N.', minutesAgo: 600, severity: 'Moyenne' },
   { id: 'rp-3', reason: 'Fichier corrompu', target: 'Ressource #rs-187', reporter: 'Aïcha B.', minutesAgo: 2100, severity: 'Faible' },
-];
-
-export const institutions: Institution[] = [
-  { id: 'in-1', name: 'Université de Douala', domain: 'univ-douala.cm', city: 'Douala', status: 'Vérifié' },
-  { id: 'in-2', name: 'Université de Yaoundé I', domain: 'univ-yaounde1.cm', city: 'Yaoundé', status: 'Vérifié' },
-  { id: 'in-3', name: 'Université de Ngaoundéré', domain: 'univ-ngaoundere.cm', city: 'Ngaoundéré', status: 'Vérifié' },
-  { id: 'in-4', name: 'Université de Dschang', domain: 'univ-dschang.cm', city: 'Dschang', status: 'Vérifié' },
-  { id: 'in-5', name: 'Université de Buea', domain: 'univ-buea.cm', city: 'Buea', status: 'Vérifié' },
-  { id: 'in-6', name: 'Université de Bamenda', domain: 'univ-bamenda.cm', city: 'Bamenda', status: 'En attente' },
-  { id: 'in-7', name: 'Université de Maroua', domain: 'univ-maroua.cm', city: 'Maroua', status: 'En attente' },
 ];
 
 export const leaderboardSeed = [

@@ -104,9 +104,8 @@ export const libraryRoutes = (context: Context) => {
     if (r.authorId !== me.id && me.role !== 'admin' && !hasBought(await ledgerOf(pool, [me.id]), r.id, me.id)) throw fail(403, 'Obtenez d’abord cette ressource.');
     if (me.role !== 'admin') await pool.query('UPDATE resources SET downloads = downloads + 1 WHERE id = $1', [r.id]);
     const file = r.fileId && (await one<StoredFile>(pool, 'SELECT id, name, mime, size::int FROM files WHERE id = $1', [r.fileId]));
-    if (file) return sendFile(reply, file);
-    // Les ressources de démonstration n'ont pas de fichier déposé.
-    return reply.header('Content-Type', 'text/plain; charset=utf-8').header('Content-Disposition', "attachment; filename*=UTF-8''exemple.txt").send(`${r.title}\n\n${r.description}\n\n(Fichier de démonstration SkillSwap)`);
+    if (!file) throw fail(404, 'Fichier introuvable.');
+    return sendFile(reply, file);
   });
 
 };

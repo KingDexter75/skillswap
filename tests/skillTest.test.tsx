@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { SkillTestModal } from '@/components/modals/SkillTestModal';
-import { currentStudent } from '@/data/mockData';
+import { currentStudent } from './data/mockData';
 import { renderWithProviders } from './render';
 
 afterEach(() => vi.unstubAllGlobals());
