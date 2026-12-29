@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { checkDuration, checkVideoFile, courseSeconds, nextLesson, progressPercent, starsOf, validateCourse } from '@/domain/courses';
-import { courses } from '@/data/mockData';
+import { courses } from './data/mockData';
 import { CoursePlayerPage } from '@/components/pages/courses/CoursePlayerPage';
 import { CourseDetailPage } from '@/components/pages/courses/CourseDetailPage';
 import { CourseNewPage } from '@/components/pages/courses/CourseNewPage';

@@ -1,3 +1,4 @@
+import type { Institution } from '@/types/admin';
 import type { Skill, SkillLevel, SubjectIcon } from '@/types/skillswap';
 
 export const TOPICS: { id: string; label: string; icon: SubjectIcon }[] = [
@@ -44,3 +45,13 @@ export const subjectsList = [
   'Finance',
   'Physique',
 ] as const;
+
+export const institutions: Institution[] = [
+  { id: 'in-1', name: 'Université de Douala', domain: 'univ-douala.cm', city: 'Douala', status: 'Vérifié' },
+  { id: 'in-2', name: 'Université de Yaoundé I', domain: 'univ-yaounde1.cm', city: 'Yaoundé', status: 'Vérifié' },
+  { id: 'in-3', name: 'Université de Ngaoundéré', domain: 'univ-ngaoundere.cm', city: 'Ngaoundéré', status: 'Vérifié' },
+  { id: 'in-4', name: 'Université de Dschang', domain: 'univ-dschang.cm', city: 'Dschang', status: 'Vérifié' },
+  { id: 'in-5', name: 'Université de Buea', domain: 'univ-buea.cm', city: 'Buea', status: 'Vérifié' },
+  { id: 'in-6', name: 'Université de Bamenda', domain: 'univ-bamenda.cm', city: 'Bamenda', status: 'En attente' },
+  { id: 'in-7', name: 'Université de Maroua', domain: 'univ-maroua.cm', city: 'Maroua', status: 'En attente' },
+];

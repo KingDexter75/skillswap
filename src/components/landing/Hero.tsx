@@ -1,5 +1,4 @@
-import { ArrowRight, Award, BookOpen, Clock3, Coins, GraduationCap, PlayCircle, ShieldCheck, Star, Users, type LucideIcon } from 'lucide-react';
-import { Avatar } from '@/components/ui/Avatar';
+import { ArrowRight, Award, BookOpen, Clock3, Coins, GraduationCap, PlayCircle, ShieldCheck, Users, type LucideIcon } from 'lucide-react';
 import { StudentIllustration } from '@/components/ui/StudentIllustration';
 
 const PILLARS: { icon: LucideIcon; title: string }[] = [
@@ -46,17 +45,6 @@ export const Hero = () => (
               Découvrir le fonctionnement
             </a>
           </div>
-
-          <div className="mt-8 flex items-center gap-4">
-            <div className="flex -space-x-2">
-              {['MT', 'YK', 'AB', 'PN'].map((i) => (
-                <Avatar key={i} initials={i} size="sm" />
-              ))}
-            </div>
-            <p className="text-sm text-slate-600">
-              <strong className="text-ink-900">2 800+ étudiants</strong> de 12 universités camerounaises
-            </p>
-          </div>
         </div>
 
         <div className="relative mx-auto w-full max-w-lg">
@@ -68,15 +56,6 @@ export const Hero = () => (
             <div>
               <p className="text-sm font-bold text-ink-900">+60 SkillCoins</p>
               <p className="text-xs text-slate-500">Session React terminée</p>
-            </div>
-          </div>
-          <div className="absolute -right-2 bottom-12 flex items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3 shadow-lift sm:-right-6">
-            <Avatar initials="MT" size="sm" />
-            <div>
-              <p className="text-sm font-bold text-ink-900">Marie T.</p>
-              <p className="flex items-center gap-1 text-xs text-slate-500">
-                <Star className="size-3.5 fill-amber-400 text-amber-400" aria-hidden="true" /> 4,9 · Mathématiques
-              </p>
             </div>
           </div>
           <div className="absolute right-6 top-0 flex items-center gap-2 rounded-full bg-ink-900 px-3 py-1.5 text-xs font-semibold text-white shadow-lift">

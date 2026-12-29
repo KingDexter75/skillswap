@@ -1,7 +1,5 @@
-import { ArrowRight, CalendarCheck, CheckCircle2, Coins, Search, Star, UserPlus, type LucideIcon } from 'lucide-react';
+import { ArrowRight, CalendarCheck, CheckCircle2, Coins, Search, UserPlus, type LucideIcon } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
-import { resources } from '@/data/resources';
-import { decimalFr, integerFr } from '@/lib/format';
 
 const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: UserPlus, title: 'Créez votre profil', text: 'Inscrivez-vous avec votre email universitaire et listez ce que vous savez faire et ce que vous voulez apprendre.' },
@@ -12,22 +10,6 @@ const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
 
 export const LandingSections = () => (
   <>
-    <section className="border-y border-base-300 bg-base-200/60" aria-label="Chiffres clés">
-      <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-10 sm:px-6 md:grid-cols-4 lg:px-8">
-        {[
-          ['2 847', 'Étudiants inscrits'],
-          ['1 563', 'Sessions réalisées'],
-          ['2 925', 'Heures de tutorat'],
-          ['4,7 / 5', 'Satisfaction moyenne'],
-        ].map(([value, label]) => (
-          <div key={label} className="text-center">
-            <dt className="text-sm text-slate-500">{label}</dt>
-            <dd className="mt-1 text-3xl font-extrabold text-ink-900">{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-
     <section id="fonctionnement" className="scroll-mt-16 py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
@@ -55,25 +37,12 @@ export const LandingSections = () => (
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="text-sm font-bold text-brand-700">Ressources</p>
-            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-ink-900">Les supports les mieux notés</h2>
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-ink-900">Une bibliothèque partagée</h2>
+            <p className="mt-3 text-slate-600">Cours, fiches de révision et formations vidéo, publiés par les étudiants.</p>
           </div>
           <a href="#/register" className="btn btn-outline border-base-300 bg-base-100">
             Accéder à la bibliothèque <ArrowRight className="size-4" aria-hidden="true" />
           </a>
-        </div>
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {resources.slice(0, 3).map((r) => (
-            <article key={r.id} className="card-surface p-5">
-              <span className="badge border-0 bg-brand-100 font-semibold text-brand-700">{r.fileType}</span>
-              <h3 className="mt-3 font-bold text-ink-900">{r.title}</h3>
-              <p className="mt-1 text-sm text-slate-500">{r.description}</p>
-              <div className="mt-4 flex items-center gap-4 text-xs text-slate-500">
-                <span className="flex items-center gap-1"><Star className="size-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />{decimalFr(r.rating)}</span>
-                <span>{r.pages} pages</span>
-                <span>{integerFr(r.downloads)} téléchargements</span>
-              </div>
-            </article>
-          ))}
         </div>
       </div>
     </section>

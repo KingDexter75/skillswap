@@ -4,7 +4,7 @@ import { validateBooking } from '@/domain/booking';
 import { BookingModal } from '@/components/modals/BookingModal';
 import { SessionsPage } from '@/components/pages/SessionsPage';
 import { useAppData } from '@/context/AppData';
-import { ME, tutoringOffers } from '@/data/mockData';
+import { ME, tutoringOffers } from './data/mockData';
 import { renderWithProviders } from './render';
 
 describe('règles de réservation', () => {

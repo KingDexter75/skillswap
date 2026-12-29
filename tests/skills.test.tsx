@@ -3,7 +3,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { gradeTest, NO_ANSWER, QUESTION_COUNT } from '@/domain/skillTest';
 import { averageByCriterion, overallRating } from '@/domain/rating';
 import { ProfilePage } from '@/components/pages/ProfilePage';
-import { currentStudent } from '@/data/mockData';
+import { currentStudent } from './data/mockData';
 import { renderWithProviders } from './render';
 
 describe('test de compétence', () => {

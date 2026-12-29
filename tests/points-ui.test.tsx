@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
 import { useAppData } from '@/context/AppData';
 import { balance } from '@/domain/wallet';
-import { ME } from '@/data/mockData';
+import { ME } from './data/mockData';
 import { ResourcesPage } from '@/components/pages/ResourcesPage';
 import { ModerationQueue } from '@/components/pages/admin/ModerationQueue';
 import { CoursePlayerPage } from '@/components/pages/courses/CoursePlayerPage';

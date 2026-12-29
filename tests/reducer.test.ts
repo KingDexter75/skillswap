@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { reducer } from '@/context/reducer';
 import { demoState as initialState } from './demoState';
-import { ME } from '@/data/mockData';
+import { ME } from './data/mockData';
 import { balance } from '@/domain/wallet';
 
 describe('reducer', () => {

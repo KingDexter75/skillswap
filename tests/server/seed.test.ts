@@ -34,7 +34,7 @@ describe('données de démonstration', () => {
   it('n’est chargé qu’une fois', async () => {
     const count = async () => (await server.pool.query('SELECT count(*) FROM transactions')).rows[0] as unknown;
     const before = await count();
-    await seed(server.pool, { adminEmail: ADMIN.email, adminPassword: ADMIN.password, demoPassword: PASSWORD });
+    await seed(server.pool, { adminEmail: ADMIN.email, adminPassword: ADMIN.password });
     expect(await count()).toEqual(before);
   });
 });

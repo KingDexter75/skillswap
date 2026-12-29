@@ -1,5 +1,5 @@
 import type { Profile, Review, Student } from '@/types/skillswap';
-import { skill } from './catalog';
+import { skill } from '@/data/catalog';
 
 const review = (id: string, author: string, authorInitials: string, [teaching, punctuality, clarity, commitment, mastery]: number[], comment: string, date: string, subject: string): Review => ({
   id, author, authorInitials, comment, date, subject,
