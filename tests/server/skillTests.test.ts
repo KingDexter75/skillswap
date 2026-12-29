@@ -97,6 +97,14 @@ describe('lecture de la réponse de l’IA', () => {
   it('rend les accents écrits en codes HTML', () => {
     expect(toQuestions(draft(15).replace(/"Q/g, '"&#201;tat d&#39;')).every((q) => q.prompt.startsWith('État d\''))).toBe(true);
   });
+  it.each([
+    ['&Agrave; l&#xE9;gende, gar&ccedil;on, h&ocirc;te, No&euml;l', 'À légende, garçon, hôte, Noël'],
+    ['t&eacute;l&eacutecharger', 'télécharger'],
+    ['c&oelig;ur, &laquo; l&rsquo;image &raquo;', 'cœur, « l’image »'],
+    ['Que donne &lt;b&gt; ou &nbsp; ? /api?a=1&b=2', 'Que donne &lt;b&gt; ou &nbsp; ? /api?a=1&b=2'],
+  ])('lit « %s »', (written, read) => {
+    expect(toQuestions(draft(15).replace(/Q\d+/g, written))[0]!.prompt).toBe(read);
+  });
   it('refuse un test incomplet ou des choix en double', () => {
     expect(() => toQuestions(draft(14))).toThrow('Test incomplet');
     expect(() => toQuestions(draft(15, ['a', 'c', 'd']))).toThrow('Test incomplet');
